@@ -86,12 +86,13 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <li><a href="#played">After the game</a></li>
   <li><a href="#history">History and attendance</a></li>
   <li><a href="#log">Activity log</a></li>
-  <li><a href="#accounts">Accounts and levels</a></li>
+  <li><a href="#accounts">Accounts, levels and the Players page</a></li>
   <li><a href="#settings">Settings</a></li>
   <li><a href="#players">What players see and do</a></li>
   <li><a href="#rules">Rules in short</a></li>
   <li><a href="#trouble">Troubleshooting</a></li>
   <li><a href="#demo">Demo page</a></li>
+  <li><a href="#update">Updates: the page and the database rules</a></li>
   <li><a href="#changelog">Changelog</a></li>
 </ol></nav>
 
@@ -101,11 +102,11 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <h3>Becoming an organizer</h3>
 <ol>
   <li>Log in with the Google account that is on the organizer list (the <code>admins</code> collection in the Firebase console: one document per organizer, the document ID is the Google email in lowercase).</li>
-  <li>The first time, the page asks for your name and level like for any player, because organizers also play.</li>
+  <li>The first time, the page asks for your name like for any player, because organizers also play. Your level is set on the Players page like everyone's (section 12).</li>
   <li>From then on the status line says <span class="pill">Gürkan · organizer</span> and the Organizer panel appears below the list.</li>
 </ol>
 <div class="figs">
-  <figure class="wide"><img src="img/org-panel-head.png" alt="Organizer panel header"><figcaption>Top of the Organizer panel: Activity log and this guide.</figcaption></figure>
+  <figure class="wide"><img src="img/org-panel-head.png" alt="Organizer panel header"><figcaption>Top of the Organizer panel: Activity log, Players (levels and rules) and this guide.</figcaption></figure>
   <figure class="wide"><img src="img/org-panel-full.png" alt="The whole organizer panel"><figcaption>The panel, top to bottom: Session, Announcement, Payments, Final roster, Settings.</figcaption></figure>
 </div>
 <div class="note">Several organizers can exist; any of them can do everything described here. The page updates live for everyone, so two organizers can work at the same time.</div>
@@ -114,20 +115,40 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <section class="s" id="week">
 <h2>2. The weekly routine</h2>
 <ol class="steps">
-  <li><b>Start the session.</b> In the Organizer panel, fill in the session (or tap "Same as last time, +7 days") and tap "Start the session". After a game, "Start next week's session" does it in one tap.</li>
+  <li><b>Start the session.</b> In the Organizer panel, tap "+ New session" (or "Same as last time, +7 days"), check the form and tap "Create session". Sessions that are already open are not touched: several can be open at the same time (section 3). Right after "Mark as played", the note at the bottom offers "Start next week's" in one tap.</li>
   <li><b>Announce it.</b> Share the announcement on WhatsApp (text with the sign-up link, plus the QR image if you like).</li>
   <li><b>Let people sign up.</b> If you set an opening time, the page shows a countdown and opens by itself. Nothing to do.</li>
   <li><b>During the week:</b> confirm leave requests when they come in (more than 3 hours before the start), tick payments, add people by hand if needed.</li>
   <li><b>Before the game:</b> generate the roster (choose the courts, generate, adjust, save) and share it. Everyone sees the saved roster on the page.</li>
-  <li><b>After the game:</b> "Mark as played", tick no-shows, and start next week's session.</li>
+  <li><b>After the game:</b> "Mark as played" and tick no-shows. The session moves to Previous sessions, where you keep ticking payments (section 9).</li>
 </ol>
 </section>
 
 <section class="s" id="session">
 <h2>3. Sessions</h2>
-<p>A session is one game day. There is always one <b>current</b> session (the list everyone sees); older ones live in <b>Previous sessions</b>.</p>
+<p>A session is one game day. Several sessions can be <b>open</b> at the same time, for example the regular Thursday and a beginners' Saturday; each has its own list, bench, countdown, payments and roster. Finished ones live in <b>Previous sessions</b>.</p>
+<h3>Several open sessions: the tabs</h3>
 <div class="figs">
-  <figure class="wide"><img src="img/org-session-form.png" alt="Session form"><figcaption>The session form in the Organizer panel.</figcaption></figure>
+  <figure><img src="img/player-tabs.png" alt="Two open sessions as tabs"><figcaption>Two open sessions: one tab each, coloured by state. The band and the list below belong to the selected tab.</figcaption></figure>
+</div>
+<p>With more than one open session, a row of tabs appears at the top of the page for everyone, ordered by date. A tab shows the date, time and place, the state of the session and, for someone who is logged in, where they stand ("You: #5", "You: bench B2") or "Not for your level". Tapping a tab switches the band, the list and everything below it, and the Organizer panel then works on that session. With a single open session there are no tabs and the page looks as it always did.</p>
+<table>
+<tr><th>Colour</th><th>The tab says</th><th>Meaning</th></tr>
+<tr><td>Blue</td><td>Opens in 1d 02:15:10</td><td>Sign-ups are not open yet; the countdown runs in the tab.</td></tr>
+<tr><td>Green</td><td>6 spots left</td><td>Open, with playing spots left.</td></tr>
+<tr><td>Orange</td><td>Full · bench open</td><td>All playing spots are taken, the bench has room.</td></tr>
+<tr><td>Red</td><td>Full</td><td>Roster and bench are taken.</td></tr>
+<tr><td>Purple</td><td>Playing now</td><td>Between the start and the end (start + duration).</td></tr>
+<tr><td>Grey</td><td>Ended</td><td>Over, waiting for "Mark as played".</td></tr>
+</table>
+<ul>
+  <li>A session leaves the tabs when an organizer marks it as played (or deletes it). One organizer is enough for that.</li>
+  <li>The page remembers the tab a person picked last. A link ending in <code>#e=…</code> opens a specific session; the announcement uses such a link when several sessions are open.</li>
+  <li>Notices follow all open sessions, also the ones behind another tab, and then name the session: "Thu 26 Nov: You moved up", "Sign-ups are open for Sat 28 Nov!".</li>
+</ul>
+<h3>The session form</h3>
+<div class="figs">
+  <figure class="wide"><img src="img/org-session-form.png" alt="Session form"><figcaption>The session form in the Organizer panel. It edits the selected session.</figcaption></figure>
 </div>
 <table>
 <tr><th>Field</th><th>What it does</th></tr>
@@ -138,15 +159,20 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <tr><td>Roster (players)</td><td>How many play. The first that many on the list play; must be an even number (teams of equal size).</td></tr>
 <tr><td>Bench (max.)</td><td>How many may wait on the bench. Once roster + bench are taken, nobody else can join. Leave it empty for no limit.</td></tr>
 <tr><td>Price per person</td><td>Shown to players on their card ("Pay 8 € to Gürkan") and in the announcement.</td></tr>
+<tr><td>Who can join</td><td>"All levels", or a range of levels: the shortcuts Basics 1–3, Experienced 4–6, Expert 7–10, or any From / To. With a range, players outside it see a warning instead of the Join button, and the server refuses their sign-up. "Players whose level is not set yet can join too" decides about people no organizer has rated yet. You can change this at any time, also while people are signing up: nobody is taken off the list. The form and the list show who is on the list but outside the range, and you decide what to do. "Add to list" by an organizer is not limited by the range.</td></tr>
 <tr><td>Sign-ups open at</td><td>Optional, typed as <code>DD-MM-YYYY HH:MM</code>. Before that moment the page shows a countdown and refuses joins, enforced by the server, so a changed phone clock does not help anyone. The presets under the field set it to Monday before / 3 days before / 1 week before at 20:00, or clear it.</td></tr>
 <tr><td>Duration</td><td>For the calendar entry.</td></tr>
 <tr><td>Note for players</td><td>Free text, shown in the announcement and the calendar entry.</td></tr>
 </table>
-<h3>Update vs new session</h3>
+<h3>Update, new session, delete</h3>
+<div class="figs">
+  <figure class="wide"><img src="img/org-new-session.png" alt="New session form"><figcaption>"+ New session": a new session next to the open ones.</figcaption></figure>
+</div>
 <ul>
-  <li><b>Update this session</b> changes the current session in place (list stays). The button is only active when something changed; an odd roster count is flagged and blocked.</li>
-  <li><b>New session (resets the list)</b> moves the current list to Previous sessions (with who played, who paid, no-shows and the saved teams) and starts a fresh empty list. "Same as last time, +7 days" fills the form from the last session first.</li>
-  <li><b>Delete this session…</b> (small link under the session buttons) removes the current session for good, open or played: its sign-ups, payments and teams are deleted and it does not go to Previous sessions. A confirmation names how many sign-ups go with it; only the activity log keeps a line. Use "New session" instead when the game happened and you want it in the history.</li>
+  <li><b>Update this session</b> changes the selected session in place (its list stays). The button is only active when something changed; an odd roster count is flagged and blocked.</li>
+  <li><b>+ New session</b> switches the form to a new session: time, place, sizes and price are taken over from the selected one, the date is empty. "Create session" adds it next to the sessions that are open; nothing happens to those. "Cancel" goes back to the selected session, with any unsaved edits still in the form. <b>"Same as last time, +7 days"</b> does the same with a copy one week later (levels and opening time included).</li>
+  <li><b>Mark as played</b> ends a session and moves it to Previous sessions (section 9). There is no "new session resets the list" any more.</li>
+  <li><b>Delete this session…</b> (small link under the session buttons) removes the selected session for good: its sign-ups, payments and teams are deleted and it does not go to Previous sessions. A confirmation names how many sign-ups go with it; only the activity log keeps a line. Sessions under Previous sessions have the same link inside their entry.</li>
 </ul>
 <div class="note warn"><b>Changing the roster count mid-week</b> is fine: the list re-numbers by itself. If you lower it below the number of people already signed up, the extra people move to the bench in joining order.</div>
 </section>
@@ -158,7 +184,8 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 </div>
 <ul>
   <li><b>Share on WhatsApp</b> opens WhatsApp with the text; <b>Copy text</b> and <b>Copy link</b> put it on the clipboard.</li>
-  <li>The first line is the group name from Settings (for example "Volley Berlin | Beachvolleyball"). The link line needs the page link in Settings.</li>
+  <li>The first line is the group name from Settings (for example "Volley Berlin | Beachvolleyball"). The link line needs the page link in Settings. With several open sessions the link ends in <code>#e=…</code>, so it opens the tab of the session you are announcing.</li>
+  <li>A session that is limited to certain levels gets a line like "📊 Levels 4–6 · Experienced only" (or "… (or level not set yet)").</li>
   <li>After the venue line comes "🗺️" with the Google Maps link of the place (pasted in the session, or a Maps search for the place name).</li>
   <li>If an opening time is set, the text ends with "⏰ Sign-ups open …" (or "⏰ Sign-ups are open (since …)" once it has passed).</li>
   <li>The <b>QR code</b> under the text points to the page; "Save QR as image" downloads it so you can post it as a picture next to the text (WhatsApp cannot carry a picture inside a text message).</li>
@@ -175,6 +202,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <ul>
   <li>Emails (from the player's account, or the one you typed when adding someone).</li>
   <li>The <b>paid</b> box per person and <span class="pill warn">says paid</span> when a player ticked "I've paid" themselves.</li>
+  <li><span class="pill warn">level 8</span> or <span class="pill warn">level unknown</span> next to someone who is outside the level range of the session (the range was changed after they joined, or an organizer added them).</li>
   <li><b>×</b> to remove someone (asks once; the toast offers <b>Undo</b> for ten seconds).</li>
   <li><b>Copy list</b>: the list as numbered text for WhatsApp.</li>
 </ul>
@@ -213,6 +241,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <li>Players can tick <b>"I've paid"</b> on their own card after transferring. That does not count as paid yet: you see <span class="pill warn">says paid</span> next to the name and a "Says paid: …" banner in Payments with <b>Confirm</b>. Confirming sets paid.</li>
   <li><b>Remind on WhatsApp</b> / <b>Copy reminder</b> / <b>Email reminder</b> address the people who still owe. Email only works for people with an email on file.</li>
   <li>The totals (collected / outstanding) use the price from the session.</li>
+  <li>After "Mark as played" the session is under Previous sessions: open its entry there and keep ticking <b>paid</b> next to the names as the money comes in.</li>
 </ul>
 <div class="note">Payment information is organizer-only. Players see their own state ("Pay 8 € to Gürkan", "Paid? waiting for the organizer to confirm", "Paid") and nothing about others.</div>
 </section>
@@ -235,17 +264,32 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 </div>
 <h3>How the teams are made</h3>
 <ol>
-  <li><b>Groups first.</b> Players are split into court-sized groups so that people who shared a court in past sessions (saved teams) are together as much as possible.</li>
+  <li><b>Rules between players come first.</b> If you defined rules (see "Rules between players" below), the generator keeps them. If they cannot all be kept, it finds the arrangement that breaks the fewest and shows you which ones.</li>
+  <li><b>Groups.</b> Players are split into court-sized groups so that people who shared a court in past sessions (saved teams) are together as much as possible.</li>
   <li><b>Each group stays on one court.</b> Strength (average level) only breaks ties: among courts of the same size the stronger group gets the lower court number, and players without a shared past are placed on the smaller courts when they are stronger. Without any shared past at all, courts of different sizes are simply filled by level, strongest on the smallest court.</li>
-  <li><b>Balanced teams.</b> Each court is split into two teams with the closest average level. Keep-together pairs share a team; keep-apart pairs never do, when possible.</li>
+  <li><b>Balanced teams.</b> Each court is split into two teams with the closest average level (1 to 10; someone whose level is unknown counts as 5).</li>
 </ol>
-<h3>Ratings &amp; pairs</h3>
+<h3>Levels &amp; rules in the editor</h3>
 <div class="figs">
-  <figure><img src="img/org-ratings.png" alt="Ratings and pairs"><figcaption>Ratings &amp; pairs, inside the editor.</figcaption></figure>
+  <figure><img src="img/org-ratings.png" alt="Levels and rules"><figcaption>"Levels &amp; rules", under the editor.</figcaption></figure>
 </div>
 <ul>
-  <li>Players pick their level (1 = beginner … 5 = strong) once when they register. Here you can adjust it; for players with an account that changes their level for good, for people added by hand it is a rating kept for the roster.</li>
-  <li><b>Keep together</b> ("Ana + Jonas, Mia + Luca") and <b>Keep apart</b> ("Tom / Niko") are remembered across sessions. Names must match the list.</li>
+  <li>Every person on this list with their level as chips 1 to 10: tap to set it, tap the current number again for Unknown. For players with an account this is their level everywhere (the same value as on the Players page, section 12); for people added by hand it is kept for making teams.</li>
+  <li>Below that, the rules that are about two people on this list, each marked <b>kept</b>, <b>broken</b> or "not both in the roster". "Add or change rules" opens the Rules tab.</li>
+</ul>
+<h3>Rules between players</h3>
+<div class="figs">
+  <figure><img src="img/org-rules.png" alt="Rules between players"><figcaption>Organizer panel → Players → "Rules between players".</figcaption></figure>
+  <figure><img src="img/org-roster-broken.png" alt="A roster with a broken rule"><figcaption>Rules that cannot all be kept: the broken one is named and the two players are marked.</figcaption></figure>
+</div>
+<ul>
+  <li>A rule names two players and one of four things: <b>must be in the same team</b>, <b>must be on the same court</b>, <b>must not be in the same team</b>, <b>must not be on the same court</b>. Type the names (the suggestions cover every account and everyone who was ever added by hand), pick the rule, "Add rule". "Remove" deletes a rule; the note offers Undo.</li>
+  <li>Rules are not tied to a session. They count whenever both players are in a roster; a rule about someone who is not in it (not signed up, or not paid) is skipped.</li>
+  <li>A rule that contradicts another one for the same two players is refused when you add it ("same team" and "not on the same court", for example). Two rules that fit together are fine: "same court" plus "not the same team" makes two people opponents.</li>
+  <li><b>When they cannot all be kept.</b> Rules can clash across several players: Ana with Ben, Ben with Cem, but Ana and Cem apart. The generator then looks for the arrangement that breaks the fewest rules; it tries every way to place the players involved, so no arrangement keeps more. The note after generating says "1 of 7 rules could not be kept (no arrangement keeps more)", a red box above the courts lists each broken rule with where the two players stand, and their chips carry a "!".</li>
+  <li>Which rule gives way is the generator's pick. If you would rather give up a different one, swap players by hand: the box and the marks update with every move, and they tell you when an arrangement with fewer broken rules exists ("tap Regenerate").</li>
+  <li>Only organizers see rules, the red box and the marks. Players see the saved teams, nothing else.</li>
+  <li>The "Keep together / Keep apart" text fields of earlier versions are gone. Pairs that were in them still count (together = same team, apart = not the same team), and the Rules tab offers to turn them into rules.</li>
 </ul>
 <h3>Teams of past sessions</h3>
 <p>In Previous sessions, every session shows its stored teams; "Edit teams" (or "Set teams" when none are stored) opens the same editor for that session. Stored teams are what the "played together" grouping learns from, so it pays to save them every week.</p>
@@ -255,12 +299,13 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <h2>9. After the game</h2>
 <div class="figs">
   <figure class="wide"><img src="img/org-mark-played.png" alt="Mark as played"><figcaption>Mark as played: tick anyone who didn't show up.</figcaption></figure>
-  <figure class="wide"><img src="img/org-after-played.png" alt="After marking as played"><figcaption>Afterwards: reopen if needed, or start next week's session in one tap.</figcaption></figure>
+  <figure class="wide"><img src="img/org-after-played.png" alt="The session under Previous sessions"><figcaption>Afterwards, under Previous sessions: paid and no-show boxes next to every name, Reopen, Delete.</figcaption></figure>
 </div>
 <ul>
-  <li><b>Mark as played</b> closes joining and leaving, records no-shows (you can still tick paid and no-show in the list afterwards) and saves the teams if a draft was open.</li>
-  <li><b>Reopen</b> undoes that if you tapped too early.</li>
-  <li><b>Start next week's session</b> copies date + 7 days, time, place, roster and bench counts, price, note and opening time (+7 days), creates the session and has the announcement ready.</li>
+  <li><b>Mark as played</b> closes joining and leaving, records the no-shows you tick, saves the teams if a draft was open, and moves the session to <b>Previous sessions</b> right away. Its tab disappears for everyone; people who were on the list get a short notice. One organizer doing this is enough.</li>
+  <li>The note that appears offers <b>"Start next week's"</b>: a copy with date + 7 days, the same time, place, roster and bench counts, price, note, levels and opening time (+7 days), created at once and selected, with the announcement ready.</li>
+  <li><b>Payments and no-shows after the game:</b> open the session under Previous sessions and tick <b>paid</b> / <b>no-show</b> next to the names. Nothing needs to be reopened for that.</li>
+  <li><b>Reopen this session</b> (in its entry under Previous sessions) puts it back among the open sessions with its list, for example when you marked it too early or want to add someone. Mark it as played again when you are done.</li>
 </ul>
 </section>
 
@@ -270,7 +315,8 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <figure><img src="img/org-history.png" alt="Previous sessions and attendance stats"><figcaption>Previous sessions with the attendance table (organizer view includes the Late leave column).</figcaption></figure>
 </div>
 <ul>
-  <li>Each past session lists who played (with paid and no-show marks for organizers), who was on the bench, and the stored teams.</li>
+  <li>Each past session lists who played, who was on the bench, and the stored teams. Organizers have a <b>paid</b> and a <b>no-show</b> box next to every name, plus "Reopen this session" and "Delete this session…". Players see their own line marked "you" with their payment state.</li>
+  <li>An entry that says "not marked as played" is a session that an earlier version replaced by a new one without marking it. It can be ticked and reopened like the others.</li>
   <li><b>Attendance so far</b> counts played / bench / no-show per person across all past sessions. Organizers also see <b>Late leave</b>: how often someone left the list in the last 3 hours before a start.</li>
   <li>Players see their own numbers on their account page ("Your record").</li>
 </ul>
@@ -281,7 +327,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <div class="figs">
   <figure><img src="img/org-activity-log.png" alt="Activity log"><figcaption>The activity log, filtered to organizer changes.</figcaption></figure>
 </div>
-<p>Every join, rejoin, leave, leave request and decision, "I've paid" note, registration, rename, account deletion, and every organizer action (add, remove, undo, paid, no-show, session created or changed with a diff, marked as played, teams saved, level and rating changes) is written together with the change itself, so the log can't miss anything. "← Back to the list" stays at the top while you scroll.</p>
+<p>Every join, rejoin, leave, leave request and decision, "I've paid" note, registration, rename, account deletion, and every organizer action (add, remove, undo, paid, no-show, session created or changed with a diff, marked as played, reopened or deleted, teams saved, level changes and the one-time level conversion, rules between players added or removed) is written together with the change itself, so the log can't miss anything. "← Back to the list" stays at the top while you scroll.</p>
 <ul>
   <li>Filter by session, by kind (Joins, Leaves, Organizer changes, Accounts) and by name; newest first; the latest 400 entries.</li>
   <li><b>Download CSV</b> exports what is currently filtered.</li>
@@ -290,14 +336,35 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 </section>
 
 <section class="s" id="accounts">
-<h2>12. Accounts and levels</h2>
+<h2>12. Accounts, levels and the Players page</h2>
+<h3>Accounts</h3>
 <ul>
-  <li>Players register once with Google or with email and password ("Create an account" next to "Log in" at the top, or the link under the Join button), pick the name shown on the list and their level. Names are unique in the group, compared without regard to case or accents ("Doğa Çalışkan" and "Doga Caliskan" count as the same name); the page asks for a last name or initial when a name is taken.</li>
-  <li>One account can be on a session's list once. People can change their name and password on their account page; the list follows a rename immediately.</li>
-  <li>Levels are set once by the player; afterwards only organizers change them (Ratings &amp; pairs in the roster editor).</li>
+  <li>Players register once with Google or with email and password ("Create an account" next to "Log in" at the top, or the link under the Join button) and pick the name shown on the list. They are not asked for a level. Names are unique in the group, compared without regard to case or accents ("Doğa Çalışkan" and "Doga Caliskan" count as the same name); the page asks for a last name or initial when a name is taken.</li>
+  <li>One account can be on the list of each open session once. People can change their name and password on their account page; the lists follow a rename immediately.</li>
   <li>"Forgot password? Reset it by email" is on the login page; the mail comes from Firebase.</li>
-  <li>Players can delete their account themselves (account page). Past sessions keep the name in the history.</li>
+  <li>Players can delete their account themselves (account page), once they are off the list of every open session. Past sessions keep the name in the history.</li>
   <li>Organizers are not managed on the page: add or remove the Google email in the <code>admins</code> collection in the Firebase console.</li>
+</ul>
+<h3>Levels</h3>
+<ul>
+  <li>A level is a number from 1 to 10 in three bands: <b>Basics 1–3</b>, <b>Experienced 4–6</b>, <b>Expert 7–10</b>. Someone without a level is <b>Unknown</b>.</li>
+  <li><b>Only organizers set levels.</b> A new player is Unknown until an organizer sets a level. Each player sees the own level under the status line ("Your level 6 · Experienced") and on the account page; nobody but the organizers sees anyone else's.</li>
+  <li>Levels are used for two things: who can join a session that is limited to a range (section 3), and balanced teams (section 8; Unknown counts as 5 there).</li>
+</ul>
+<h3>The Players page</h3>
+<div class="figs">
+  <figure><img src="img/org-players.png" alt="Players page"><figcaption>Organizer panel → Players: every account with its level.</figcaption></figure>
+</div>
+<ul>
+  <li><b>Players</b> at the top of the Organizer panel lists every account, also people who are not on any list right now, with name, email and a level box (Unknown, 1 to 10). A change is saved at once and the player's own page follows by itself. The button shows how many levels are still unknown.</li>
+  <li>Search by name or email (accents do not matter); the chips filter by Unknown, Basics, Experienced, Expert.</li>
+  <li>The second tab, <b>Rules between players</b>, is described in section 8.</li>
+</ul>
+<h3>Levels from before version 2.0</h3>
+<ul>
+  <li>Earlier versions let people pick a level from 1 to 5 at sign-up. Those numbers are not levels any more: until you act, these players count as Unknown, and the page shows the old pick as a hint ("picked 3 of 5 at sign-up").</li>
+  <li>The Players page offers to <b>convert the old levels once</b>: 1→1, 2→3, 3→5, 4→7, 5→9. The old numbers stay stored; you can fine-tune every level afterwards. "No, I set every level by hand" dismisses the offer instead.</li>
+  <li>Do the conversion (or set levels by hand) before you limit a session to a range, otherwise players with only an old level cannot join it.</li>
 </ul>
 </section>
 
@@ -319,12 +386,16 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <figure><img src="img/player-login.png" alt="Login page"><figcaption>Login with Google or email; "How it works" explains the rules.</figcaption></figure>
   <figure><img src="img/player-card.png" alt="Player card"><figcaption>After joining: position, payment state, "I've paid", leave, calendar.</figcaption></figure>
   <figure><img src="img/player-leave-confirm.png" alt="Leave confirmation"><figcaption>Leaving asks for confirmation and explains the 3-hour rule.</figcaption></figure>
-  <figure><img src="img/player-account.png" alt="Account page"><figcaption>Account page: name, password, own record, delete account.</figcaption></figure>
+  <figure><img src="img/player-account.png" alt="Account page"><figcaption>Account page: name, level, password, own record, delete account.</figcaption></figure>
+  <figure><img src="img/player-level-warning.png" alt="Level warning"><figcaption>A session that is not open to the player's level: a warning instead of the Join button.</figcaption></figure>
 </div>
 <ul>
-  <li>Anyone can look at the list without an account; joining needs a login.</li>
+  <li>Anyone can look at the lists without an account; joining needs a login.</li>
+  <li>With several open sessions they pick one in the tabs at the top; each tab shows the state of that session and where they stand in it. They can be on the list of more than one.</li>
+  <li>"Your level" is shown under the status line. For a session that is limited to certain levels the card says who it is for, and a player outside the range gets a warning that names the range and the own level (or says that the level has not been set yet) instead of the Join button.</li>
   <li>Players see name, position and registration time for everyone, plus "wants to leave" markers and no-shows after a game. They do not see emails or who has paid.</li>
-  <li>The page tells them what happens to them: joined, moved up from the bench, marked paid, let go, kept, removed, list full, sign-ups open (with a short buzz on phones). The browser tab shows their position.</li>
+  <li>The page tells them what happens to them: joined, moved up from the bench, marked paid, let go, kept, removed, list full, sign-ups open, session marked as played (with a short buzz on phones). The browser tab shows their position.</li>
+  <li>Under Previous sessions their own line is marked "you", with "paid" or "payment open".</li>
   <li>Calendar links (Google Calendar, .ics) are on their card; the map snippet under the band and "Map ↗" open the place in Google Maps.</li>
 </ul>
 </section>
@@ -334,20 +405,22 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <table>
 <tr><th>Who</th><th>Can</th></tr>
 <tr><td>Anyone</td><td>See the list, the final roster, previous sessions and attendance (without payment info).</td></tr>
-<tr><td>Logged-in player</td><td>Join the current session once (when it is open and not full), ask to leave or leave in the 3-hour window, take a request back, rejoin at the back, tick "I've paid", change own name and password, see own record, delete own account.</td></tr>
-<tr><td>Organizer</td><td>Everything above, plus: sessions, announcement, add and remove people, undo, decide leave requests, paid and no-show marks, levels and ratings, roster and teams, mark as played, history teams, activity log, settings.</td></tr>
+<tr><td>Logged-in player</td><td>Join each open session once (when it is open, not full, and their level fits it), ask to leave or leave in the 3-hour window, take a request back, rejoin at the back, tick "I've paid", change own name and password, see own record, delete own account.</td></tr>
+<tr><td>Organizer</td><td>Everything above, plus: sessions, announcement, add and remove people, undo, decide leave requests, paid and no-show marks (also in Previous sessions), everyone's level, rules between players, roster and teams, mark as played, reopen, history teams, activity log, settings.</td></tr>
 </table>
-<p class="small muted">These limits are enforced by the server (Firebase security rules), not only by the page. Times are stamped by the server, so the order of the list and the opening time cannot be gamed with a device clock.</p>
+<p class="small muted">These limits are enforced by the server (Firebase security rules), not only by the page. Times are stamped by the server, so the order of the list and the opening time cannot be gamed with a device clock. A player cannot set the own level, and a sign-up outside a session's level range is refused by the server even if someone bypasses the page.</p>
 </section>
 
 <section class="s" id="trouble">
 <h2>16. Troubleshooting</h2>
 <table>
 <tr><th>You see</th><th>What it means</th></tr>
-<tr><td>"Firebase refused this change. Are you signed in as an organizer?"</td><td>Your account is not on the organizer list, or the security rules in the Firebase console are older than the page. Re-publish the rules from the repository (<code>firestore.rules</code>).</td></tr>
+<tr><td>"Firebase refused this change. Are you signed in as an organizer?"</td><td>Your account is not on the organizer list.</td></tr>
+<tr><td>"Firebase refused this change. If the page was updated recently, publish the current firestore.rules…" (organizers), or "The security rules may be out of date; tell the organizer." (a new sign-up)</td><td>The database rules in the Firebase console are older than the page. Publish the current <code>firestore.rules</code> (section 18). Until then new sign-ups and level changes are refused; joining, leaving and payments keep working.</td></tr>
+<tr><td>A session is gone from the page</td><td>It was marked as played and is under Previous sessions now. "Reopen this session" in its entry brings it back.</td></tr>
 <tr><td>"You're offline" banner</td><td>No connection. The list may be stale; your taps are sent once you are back. Refresh if it stays.</td></tr>
 <tr><td>The status line shows an older version than the newest release</td><td>The page updates itself once when a new version is served; otherwise reload. In rare cases GitHub's deployment takes 10 to 20 minutes.</td></tr>
-<tr><td>Someone cannot join</td><td>Check in this order: not logged in · sign-ups not open yet (countdown) · the list is full including the bench · the name is already on the list (added by hand) · the session is marked as played.</td></tr>
+<tr><td>Someone cannot join</td><td>Check in this order: not logged in · the wrong tab is selected · sign-ups not open yet (countdown) · the session is limited to levels and theirs is outside the range or not set yet (their card says which; set the level on the Players page or change "Who can join") · the list is full including the bench · the name is already on the list (added by hand) · the session is marked as played.</td></tr>
 <tr><td>"That name is already taken"</td><td>Names are unique in the group. Ask them to add a last name or initial.</td></tr>
 <tr><td>Countdown looks off on a phone</td><td>Logged-out visitors see the countdown in device time; after logging in it is corrected to server time. Joining is checked by the server either way.</td></tr>
 <tr><td>"Generate teams" stays disabled</td><td>The courts do not add up to the roster count. Add or remove courts, or change the roster count in the session (must be even).</td></tr>
@@ -358,18 +431,34 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 
 <section class="s" id="demo">
 <h2>17. Demo page</h2>
-<p>A copy of the page with example data runs at <b>…/volleyball/demo/</b>. Everything there stays on your device, the organizer tools open without a login ("Organizer (demo)"), and "Reset demo data" in Settings starts over. Good for trying things before doing them on the live page.</p>
+<p>A copy of the page with example data runs at <b>…/volleyball/demo/</b>. Everything there stays on your device, the organizer tools open without a login ("Organizer (demo)"), and "Reset demo data" in Settings starts over. Good for trying things before doing them on the live page. The example data has two open sessions (so the tabs show), levels for everyone and two rules between players.</p>
 <ul>
-  <li><code>/demo/#countdown</code> makes the demo session open 3 minutes from now, to see the countdown and the opening moment.</li>
-  <li><code>/demo/#soon</code> moves the demo session's start to 2 hours from now, to try an immediate leave.</li>
+  <li><code>/demo/#countdown</code> makes the selected demo session open 3 minutes from now, to see the countdown and the opening moment.</li>
+  <li><code>/demo/#soon</code> moves the selected demo session's start to 2 hours from now, to try an immediate leave.</li>
 </ul>
 </section>
 
+<section class="s" id="update">
+<h2>18. Updates: the page and the database rules</h2>
+<p>Most updates only change the page; it reloads itself once on every device. Some updates also need new <b>database rules</b> (the file <code>firestore.rules</code> in the repository), because the server enforces what the page offers. Then the order matters:</p>
+<ol class="steps">
+  <li><b>Publish the rules first.</b> Firebase console → Firestore Database → Rules → replace the text with the content of <code>firestore.rules</code> → Publish. New rules always keep the page that is live working, so nothing breaks in between.</li>
+  <li><b>Then the page goes live.</b> The status line shows the new build once it is there.</li>
+</ol>
+<table>
+<tr><th>Version 2.0 (build v27)</th><th></th></tr>
+<tr><td>Needs</td><td>The rules of November 2026 (levels set by organizers only, joining checks a session's level range). Without them new sign-ups are refused and levels cannot be set; joining, leaving, payments and sessions work either way.</td></tr>
+<tr><td>What it does to existing data</td><td>Nothing by itself: opening the page writes nothing. Levels are only added when you convert the old ones or set them (the old numbers stay stored). The old pair fields are only emptied when you turn them into rules. The list of open sessions is written the first time an organizer creates, plays or deletes a session with the new version. A running session carries on with its list, order, payments and requests untouched.</td></tr>
+<tr><td>Phones that have not reloaded yet</td><td>Keep working on the old build: they show the earliest open session and cannot see tabs, levels or level warnings (a sign-up outside a level range is still refused by the server).</td></tr>
+</table>
+</section>
+
 <section class="s" id="changelog">
-<h2>18. Changelog</h2>
-<p>The status line at the top of the page shows the version people see and, in brackets, the build: <b>Live · 1.0 (v26)</b>. The build number goes up with every deployment, so you can tell at a glance whether a change is live. The page reloads itself once when a newer build is published. The <a href="../docs/changelog-1.0.pdf">1.0 changelog with screenshots (PDF)</a> covers builds v11 to v16 in detail.</p>
+<h2>19. Changelog</h2>
+<p>The status line at the top of the page shows the version people see and, in brackets, the build: <b>Live · 2.0 (v27)</b>. The build number goes up with every deployment, so you can tell at a glance whether a change is live. The page reloads itself once when a newer build is published. The <a href="../docs/changelog-1.0.pdf">1.0 changelog with screenshots (PDF)</a> covers builds v11 to v16 in detail.</p>
 <table>
 <tr><th>Build</th><th>Date</th><th>What changed</th></tr>
+<tr><td>v27 · <b>2.0</b></td><td>22 Nov 2026</td><td>Version 2.0. <b>Levels</b> are 1 to 10 (Basics 1–3, Experienced 4–6, Expert 7–10) or Unknown and are set by organizers only; sign-up no longer asks for one; every player sees the own level on the main page; a Players page lists every account with its level; the old 1–5 levels can be converted once (1→1, 2→3, 3→5, 4→7, 5→9, old numbers kept). <b>Who can join</b> per session: all levels or a range, with or without players whose level is not set, changeable while the session runs; players outside the range get a warning, and the server refuses their sign-up. <b>Several open sessions</b> at the same time, each with its own countdown, list, payments and roster, shown as tabs coloured by state; "+ New session" adds one without touching the others; "Mark as played" moves a session to Previous sessions, where organizers tick paid and no-show, reopen or delete it. <b>Rules between players</b> (must / must not be in the same team or on the same court) for all users; the generator keeps them and, when they cannot all be kept, breaks as few as possible and shows which. Also: a keep-together pair could make one team a player too big (fixed); generating teams for large rosters is about ten times faster. Needs the rules of November 2026 (section 18).</td></tr>
 <tr><td>v26</td><td>8 Nov 2026</td><td>"← Back to the list" stays at the top of the activity log, the account page and the sign-up page while scrolling; the same for this guide ("← Back to the page").</td></tr>
 <tr><td>v25</td><td>8 Nov 2026</td><td>Organizers can delete the current session for good ("Delete this session…" under the session buttons, with a confirmation). Google Maps link per session (pasted from the Maps app, coordinates, or a Maps search for the place name): a map snippet under the band for everyone, "Map ↗" in the band, the link in the calendar entries and in the announcement, which now also carries the opening time whenever one is set.</td></tr>
 <tr><td>v24</td><td>8 Nov 2026</td><td>Typing in the roster, bench, duration and court-count boxes no longer jumps the cursor to the front (38 stayed 83). Date and time fields are typed the European way: DD-MM-YYYY, HH:MM (24-hour) and DD-MM-YYYY HH:MM, with separators added while you type, a clear hint when a value is not valid, and the native picker behind the icon.</td></tr>
@@ -393,7 +482,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <tr><td>—</td><td>30 Oct 2026</td><td>First version of the sign-up page.</td></tr>
 </table>
 <a class="back" href="../">← Back to the page</a>
-<footer>Organizer guide for version 1.0 · updated 8 November 2026 (build v26)</footer>
+<footer>Organizer guide for version 2.0 · updated 22 Nov 2026 (build v27)</footer>
 </section>
 </div>
 </body>

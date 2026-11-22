@@ -1,0 +1,126 @@
+// Screenshots for the organizer guide (demo page, 2x). Build v27: tabs, levels, Players page, rules between players.
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const fs = require('fs'); const path = require('path');
+const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
+const OUT = process.env.OUT || '/home/claude/volleyball/guide/img'; fs.mkdirSync(OUT, { recursive: true });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); await p.route('**/fonts.googleapis.com/**', r => r.abort());
+  const killToast = () => p.evaluate(() => { const t = document.querySelector('#vb-toast'); if (t) t.remove(); });
+  const save = async (name, el) => { if (!el) throw new Error('nothing to shoot for ' + name); await killToast(); await el.screenshot({ path: path.join(OUT, name + '.png') }); console.log('shot', name); };
+  const sub = async (prefix) => { const ss = await p.$$('.org .sub'); for (const s of ss) { if ((await s.textContent()).startsWith(prefix)) return s; } return null; };
+  const shotPage = async (name, h) => { await killToast(); await p.screenshot({ path: path.join(OUT, name + '.png'), clip: h ? { x: 0, y: 0, width: 390, height: h } : undefined }); console.log('shot', name); };
+  const scrollTo = async (sel, idx) => { await p.evaluate(([sel, idx]) => { const el = document.querySelectorAll(sel)[idx || 0]; if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 64); }, [sel, idx || 0]); await sleep(120); };
+  const top = async () => { await p.evaluate(() => window.scrollTo(0, 0)); await sleep(100); };
+  const asOrg = async () => { if (await p.$('.status [data-act="logout"]')) { await p.click('.status [data-act="logout"]'); await sleep(150); } await p.click('[data-act="org-open"]'); await p.click('[data-act="org-demo"]'); await sleep(250); };
+  const tabN = async n => { const t = await p.$$('.tab'); if (t[n]) { await t[n].click(); await sleep(200); } };
+  const addRule = async (a, t, b) => { await p.fill('#ruA', a); await p.selectOption('#ruT', t); await p.fill('#ruB', b); await p.click('[data-act="rule-add"]'); await sleep(250); };
+
+  await p.goto('file://' + SRC); await sleep(400);
+  // ---- group settings first, and the Saturday example session for Basics only (so a new player sees the level warning)
+  await asOrg();
+  await p.click('[data-act="setup-toggle"]'); await sleep(50); await p.fill('#suTitle', 'Volley Berlin | Beachvolleyball'); await p.fill('#suOrganizer', 'Gürkan'); await p.fill('#suPageUrl', 'https://koraykayir.github.io/volleyball/'); await p.click('[data-act="setup-save"]'); await sleep(150);
+  await save('org-settings', await sub('Settings'));
+  await p.click('[data-act="setup-toggle"]'); await sleep(80);
+  await tabN(1); await p.uncheck('#evLvUnknown'); await sleep(100); await p.click('[data-act="ev-update"]'); await sleep(200); await tabN(0);
+  await p.click('.status [data-act="logout"]'); await sleep(150);
+
+  // ---- player side: two open sessions in tabs, register, level warning, join, I've paid, leave
+  await top(); await shotPage('player-tabs', 470);
+  await p.click('.card button[data-act="auth-open"]'); await sleep(80);
+  await save('player-login', await p.$('.authcard'));
+  await p.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(80);
+  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'koray@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(200);
+  await tabN(1); await sleep(100);
+  await save('player-level-warning', await p.$('.wrap > section.card'));
+  await tabN(0);
+  await p.click('button[data-act="join"]'); await sleep(250);
+  await save('player-card', await p.$('.wrap > section.card'));
+  await p.click('input[data-act="paid-claim"]'); await sleep(150);
+  await p.click('[data-act="leave-ask"]'); await sleep(80);
+  await save('player-leave-confirm', await p.$('.wrap > section.card'));
+  await p.click('[data-act="leave-yes"]'); await sleep(200);
+  await save('player-leave-requested', await p.$('.wrap > section.card'));
+  await p.click('.status button[data-act="account-open"]'); await sleep(250);
+  await save('player-account', await p.$('.authcard'));
+  await p.click('[data-act="account-close"]'); await sleep(100);
+
+  // ---- organizer: the tabs from the organizer side, then one session only for the rest
+  await asOrg();
+  await p.click('[data-act="ev-new-open"]'); await sleep(150); await p.fill('#evDate', '05-12-2026'); await sleep(100);
+  await save('org-new-session', await sub('New session'));
+  await p.click('[data-act="ev-new-cancel"]'); await sleep(120);
+  await tabN(1); await p.click('[data-act="ev-delete-ask"]'); await sleep(80); await p.click('[data-act="ev-delete-yes"]'); await sleep(250); // the Saturday example goes; the rest shows the usual single session
+  await save('org-panel-head', await p.$('.orghead'));
+  await p.selectOption('#evVenueType', 'outdoor'); await p.fill('#evFormats', '3v3 / 4v4'); await p.click('.chip[data-act="ev-open-preset"][data-p="mon"]'); await sleep(80);
+  await save('org-session-form', await sub('Session'));
+  await p.click('[data-act="ev-update"]'); await sleep(200);
+  await save('org-announcement', await sub('Announcement'));
+  // list: notice + Let go/Keep, add row
+  await scrollTo('.note.warn', 0);
+  await shotPage('org-list-leave-request');
+  await p.click('[data-act="leave-decline"]'); await sleep(150);
+  await p.fill('#addName', 'Dana'); await p.fill('#addEmail', 'dana@example.com');
+  await scrollTo('#addName'); await shotPage('org-add-player');
+  await p.click('[data-act="add-player"]'); await sleep(200);
+  // payments
+  await save('org-payments', await sub('Payments'));
+  await p.click('[data-act="claims-confirm"]'); await sleep(150);
+  await p.click('[data-act="allpaid-ask"]'); await p.click('[data-act="allpaid-yes"]'); await sleep(200);
+  // players page: levels, rules
+  await p.click('.orgbtns [data-act="players-open"]'); await sleep(200); await top();
+  await p.selectOption('.prow select[data-label="Koray"]', '6'); await sleep(250);
+  await save('org-players', await p.$('.wrap > section.card'));
+  await p.click('[data-act="players-tab"][data-t="rules"]'); await sleep(150);
+  await addRule('Sara', 'sameCourt', 'Julia');
+  await p.fill('#ruA', 'Nik'); await sleep(60);
+  await save('org-rules', await p.$('.wrap > section.card'));
+  await p.fill('#ruA', ''); await p.click('.backbar [data-act="players-close"]'); await sleep(150);
+  // roster
+  await p.click('[data-act="roster-open"]'); await sleep(150);
+  await save('org-courts-step', await sub('Final roster'));
+  await p.click('[data-act="roster-generate"]'); await sleep(250);
+  await save('org-roster-editor', await sub('Final roster'));
+  await p.click('[data-act="ratings-toggle"]'); await sleep(120);
+  await p.evaluate(() => { const el = document.querySelector('.rulesbox'); window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY - 800); }); await sleep(150); await shotPage('org-ratings'); // the last levels and the rules of this list
+  await p.click('[data-act="ratings-toggle"]'); await sleep(80);
+  // rules that cannot all be kept: Ana with Jonas (example rule), Ana with Mia, but Jonas and Mia on different courts
+  await p.click('[data-act="ratings-toggle"]'); await sleep(80); await p.click('[data-act="rules-open"]'); await sleep(150);
+  await addRule('Ana', 'sameTeam', 'Mia'); await addRule('Jonas', 'diffCourt', 'Mia');
+  await p.click('.backbar [data-act="players-close"]'); await sleep(150); await p.click('[data-act="ratings-toggle"]'); await sleep(80);
+  await p.click('[data-act="roster-shuffle"]'); await sleep(250);
+  await save('org-roster-broken', await sub('Final roster'));
+  await p.click('[data-act="ratings-toggle"]'); await sleep(80); await p.click('[data-act="rules-open"]'); await sleep(150);
+  for (const txt of ['Ana and Mia', 'Jonas and Mia']) { const rows = await p.$$('.rrow'); for (const r of rows) { if ((await r.textContent()).includes(txt)) { await (await r.$('[data-act="rule-remove"]')).click(); await sleep(200); break; } } }
+  await p.click('.backbar [data-act="players-close"]'); await sleep(150); await p.click('[data-act="ratings-toggle"]'); await sleep(80);
+  await p.click('[data-act="roster-shuffle"]'); await sleep(250);
+  await p.click('[data-act="roster-preview"]'); await sleep(150);
+  await save('org-roster-preview', await sub('Final roster'));
+  await p.click('[data-act="roster-save"]'); await sleep(150); await p.click('[data-act="roster-close"]'); await sleep(120);
+  await scrollTo('h2.sec', 0); await shotPage('everyone-final-roster');
+  // the whole panel
+  await save('org-panel-full', await p.$('.org'));
+  // played
+  await p.click('[data-act="done-ask"]'); await sleep(100);
+  await save('org-mark-played', await sub('Session'));
+  const boxes = await p.$$('input[data-act="noshow-sel"]'); if (boxes[3]) await boxes[3].click();
+  await p.click('[data-act="done-yes"]'); await sleep(300);
+  // Previous sessions: ticks, reopen, delete
+  await p.click('[data-act="hist-toggle"]'); await sleep(150);
+  const entries = await p.$$('details.hist[data-id]'); await (await entries[0].$('summary')).click(); await sleep(150);
+  await p.evaluate(() => { const el = document.querySelector('details.hist[data-id][open]'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70); }); await sleep(120);
+  await save('org-after-played', await p.$('details.hist[data-id][open]'));
+  await (await entries[0].$('summary')).click(); await sleep(100);
+  if (await p.$('.hist.stats summary')) { await p.click('.hist.stats summary'); await sleep(300); }
+  await scrollTo('.histlist'); await shotPage('org-history');
+  // activity log
+  await p.click('[data-act="log-open"]'); await sleep(300);
+  await p.click('.chip[data-act="log-type"][data-t="org"]'); await sleep(100);
+  await save('org-activity-log', await p.$('.wrap > section.card'));
+  await p.click('[data-act="log-close"]'); await sleep(100);
+  if (errs.length) { console.error('PAGE ERRORS', errs); process.exit(1); }
+  await browser.close();
+})().catch(e => { console.error('CRASH', e); process.exit(2); });

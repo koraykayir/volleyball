@@ -29,7 +29,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   const logs = async type => { const d = await dump(); return Object.keys(d).filter(k => k.startsWith('log/')).map(k => d[k]).filter(e => !type || e.type === type); };
   // organizer in
   await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(300);
-  if (await page.$('[data-act="profile-save"]')) { await page.click('.lvl[data-n="3"]'); await page.click('[data-act="profile-save"]'); await sleep(300); }
+  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(300); }
   check('organizer logged in, 16 playing + 2 bench, 12 claims', (await page.textContent('.status')).includes('organizer') && (await page.$$('.row')).length === 18);
   // 1. confirm the 12 "I've paid" claims in one go
   await page.click('[data-act="claims-confirm"]'); await sleep(900);
@@ -46,7 +46,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   const picks = await page.$$('input[type="checkbox"][data-act="noshow-sel"]');
   for (let i = 0; i < Math.min(14, picks.length); i++) await picks[i].click();
   await page.click('[data-act="done-yes"]'); await sleep(1500);
-  const d = await dump(); const sid = d['config/app'].currentSessionId;
+  const d = await dump(); const sid = Object.keys(d).find(k => k.startsWith('sessions/')).slice(9); // the played session is no longer the "current" one in config
   check('mark played with 14 no-shows: session played, no-shows stored, no refusal', d['sessions/' + sid].status === 'played' && (await noshowCount()) === Math.min(14, picks.length) && (await denials()).length === 0, [d['sessions/' + sid].status, await noshowCount(), picks.length, await denials()]);
   console.log('RULESTATS ' + JSON.stringify(await stats()));
   check('no page errors', errs.length === 0, errs);

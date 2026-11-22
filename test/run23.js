@@ -17,7 +17,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   const dump = () => page.evaluate(() => window.__fake.dump());
   const denials = () => page.evaluate(() => (window.__fake.denials || []).map(d => d.join(' + ')));
   await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(400);
-  if (await page.$('[data-act="profile-save"]')) { await page.click('.lvl[data-n="3"]'); await page.click('[data-act="profile-save"]'); await sleep(400); }
+  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(400); }
   // field + pin
   check('Maps link field present, no pin while the place is empty', !!(await page.$('#evMapUrl')) && !(await page.$('a.pick')));
   await page.fill('#evDate', '24-12-2026'); await page.fill('#evTime', '19:00'); await page.fill('#evPlace', 'East61 Berlin'); await sleep(100);
@@ -52,7 +52,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   // next week's session copies the link
   await page.fill('#evMapUrl', 'https://maps.app.goo.gl/xyz'); await page.click('[data-act="ev-update"]'); await sleep(400);
   await page.click('[data-act="done-ask"]'); await sleep(100); await page.click('[data-act="done-yes"]'); await sleep(500);
-  await page.click('[data-act="ev-next-week"]'); await sleep(700);
+  await page.click('#vb-toast .tact'); await sleep(700); // "Start next week's" in the toast after marking as played
   const d3 = await dump();
   check('"Start next week\'s session" keeps the map link', d3['sessions/2026-12-31'] && d3['sessions/2026-12-31'].mapUrl === 'https://maps.app.goo.gl/xyz', d3['sessions/2026-12-31']);
   // map snippet under the band

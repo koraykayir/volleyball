@@ -12,9 +12,18 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(email()));
     }
     function sessionData(id) { return get(/databases/$(database)/documents/sessions/$(id)).data; }
-    function sessionOpen(id) {
+    // Joining: the event is open (and its opening time has passed) and the player's level fits it.
+    // An event may carry minLevel / maxLevel (1 to 10) and allowUnknown; without them everyone can join.
+    // A player's level (players/{uid}.lvl) is set by organizers only; a profile without it has an unknown level.
+    function mayJoin(id) {
       let s = sessionData(id);
-      return s.status == 'open' && (s.get('opensAtTs', null) == null || request.time >= s.opensAtTs);
+      let lv = profileAfter(request.auth.uid).get('lvl', null);
+      let lo = s.get('minLevel', null);
+      let hi = s.get('maxLevel', null);
+      return s.status == 'open' && (s.get('opensAtTs', null) == null || request.time >= s.opensAtTs)
+        && ((lo == null && hi == null)
+          || (lv == null && s.get('allowUnknown', false) == true)
+          || (lv != null && (lo == null || lv >= lo) && (hi == null || lv <= hi)));
     }
     function validName(n) { return n is string && n.size() > 0 && n.size() <= 60 && !n.matches('.*/.*'); }
     // The key of a name claim (names/{key}) is computed by the page (nameKey(): lowercase and accent-insensitive,
@@ -41,7 +50,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Group settings, sessions: public to read, organizers write.
+    // Group settings (with the list of active events), events: public to read, organizers write.
     match /config/{doc} {
       allow read: if true;
       allow write: if isAdmin();
@@ -82,20 +91,27 @@ service cloud.firestore {
           || profileKey(request.auth.uid) != key));
     }
 
-    // Player profiles: created once by the player with a level of 1 to 5 (together with their name claim).
-    // The player may rename themselves (the new name must be claimed in the same write); only the organizer changes the level.
+    // Player profiles: created once by the player (together with their name claim). The player may rename
+    // themselves (the new name must be claimed in the same write).
+    // The level on the 1-10 scale (lvl) is set by organizers only; a profile without it has an unknown level.
+    // `level` is the self-chosen 1-5 value of earlier builds: still accepted, so pages that have not reloaded
+    // yet keep working, and left as it is on existing profiles.
     match /players/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'level', 'email', 'createdAt', 'nameKey'])
         && validName(request.resource.data.name)
-        && request.resource.data.level is int && request.resource.data.level >= 1 && request.resource.data.level <= 5
+        && (!('level' in request.resource.data)
+          || (request.resource.data.level is int && request.resource.data.level >= 1 && request.resource.data.level <= 5))
         && request.resource.data.email == email()
         && request.resource.data.createdAt == request.time
         && (!('nameKey' in request.resource.data) || keyFits(request.resource.data.nameKey, request.resource.data.name));
       allow update: if (isAdmin()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['level', 'name'])
-          && request.resource.data.level is int && request.resource.data.level >= 1 && request.resource.data.level <= 5
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['level', 'name', 'lvl'])
+          && (!('level' in request.resource.data)
+            || (request.resource.data.level is int && request.resource.data.level >= 1 && request.resource.data.level <= 5))
+          && (!('lvl' in request.resource.data)
+            || (request.resource.data.lvl is int && request.resource.data.lvl >= 1 && request.resource.data.lvl <= 10))
           && validName(request.resource.data.name))
         || (signedIn() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nameKey'])
@@ -105,7 +121,7 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
-    // Skill ratings for people the organizer added by hand, and team pairs: organizers only.
+    // Levels of people the organizer added by hand, and the rules between players for making teams: organizers only.
     match /ratings/{doc} {
       allow read, write: if isAdmin();
     }
@@ -116,7 +132,8 @@ service cloud.firestore {
     }
 
     // Sign-ups: anyone can read the list. A logged-in player with a profile adds themselves
-    // (one entry per session, ID = sessionId_uid) while the session is open. Leaving is immediate in the
+    // (one entry per event, ID = sessionId_uid) while the event is open and their level fits it (mayJoin).
+    // Several events can be open at the same time. Leaving is immediate in the
     // last 3 hours before the start; before that it is a request ('leaving') that an organizer confirms.
     // A player can take a request back and can rejoin at the back of the queue. Organizers can change anything.
     match /signups/{id} {
@@ -132,7 +149,7 @@ service cloud.firestore {
         && request.resource.data.paid == false && request.resource.data.noshow == false
         && request.resource.data.guestOf == '' && request.resource.data.addedBy == 'self'
         && request.resource.data.createdAt == request.time
-        && sessionOpen(request.resource.data.sessionId));
+        && mayJoin(request.resource.data.sessionId));
       allow update: if isAdmin() || (signedIn()
         && resource.data.uid == request.auth.uid && resource.data.addedBy == 'self'
         && (
@@ -168,7 +185,7 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'createdAt', 'name'])
             && request.resource.data.status == 'active' && request.resource.data.createdAt == request.time
             && request.resource.data.name == profileAfter(request.auth.uid).name
-            && sessionOpen(resource.data.sessionId))
+            && mayJoin(resource.data.sessionId))
         ));
       allow delete: if isAdmin();
     }

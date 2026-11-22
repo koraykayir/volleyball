@@ -35,7 +35,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
       user: () => page.evaluate(() => window.__fake.user ? { uid: window.__fake.user.uid, email: window.__fake.user.email } : null),
       logout: async () => { if (await page.$('.status [data-act="logout"]')) { await page.click('.status [data-act="logout"]'); await sleep(150); } },
       openRegister: async () => { await h.logout(); if (!(await page.$('.authcard'))) { await page.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(80); } if (!(await page.$('#auName'))) { await page.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(60); } },
-      fillRegister: async ({ name, email, pw, level }) => { if (name != null) await page.fill('#auName', name); if (email != null) await page.fill('#auEmail', email); if (pw != null) await page.fill('#auPass', pw); if (level) await page.click('.lvl[data-n="' + level + '"]'); },
+      fillRegister: async ({ name, email, pw, level }) => { if (name != null) await page.fill('#auName', name); if (email != null) await page.fill('#auEmail', email); if (pw != null) await page.fill('#auPass', pw); if (level && (await page.$('.lvl'))) await page.click('.lvl[data-n="' + level + '"]'); },
       register: async (o) => { await h.openRegister(); await h.fillRegister(o); await page.click('[data-act="auth-register"]'); await sleep(400); },
       login: async (email, pw) => { await h.logout(); if (!(await page.$('.authcard'))) { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); } if (await page.$('#auName')) { await page.click('[data-act="auth-mode"][data-mode="login"]'); await sleep(60); } await page.fill('#auEmail', email); await page.fill('#auPass', pw); await page.click('[data-act="auth-login"]'); await sleep(300); },
       watchProfileStep: () => page.evaluate(() => { window.__sawProfileStep = false; new MutationObserver(() => { if ([...document.querySelectorAll('h3')].some(x => /One more step/.test(x.textContent))) window.__sawProfileStep = true; }).observe(document.querySelector('#app'), { childList: true, subtree: true }); }),
@@ -58,30 +58,8 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
     await t.ctx.close();
   }
 
-  // ---------- 1. the new build with the published (old) rules: sign-up works again
-  {
-    const t = await boot({ src: SRC, legacy: true, tag: 'legacy', seed: seedSession });
-    await t.watchProfileStep();
-    await t.register({ name: 'KK', email: 'koray@example.com', pw: 'secret12', level: 4 });
-    const d = await t.dump(); const u = await t.user();
-    check('v20 + old rules: account created and logged in', u && u.email === 'koray@example.com', u);
-    check('v20 + old rules: profile, name claim and register log written', u && d['players/' + u.uid] && d['players/' + u.uid].name === 'KK' && d['players/' + u.uid].level === 4 && d['players/' + u.uid].email === 'koray@example.com' && d['names/kk'] && d['names/kk'].uid === u.uid && (await t.logs('register')).length === 1 && (await t.logs('register'))[0].by === u.uid, Object.keys(d));
-    check('v20 + old rules: the only refusal was the harmless pre-check', JSON.stringify(await t.denials()) === JSON.stringify(['get names/kk']), await t.denials());
-    check('v20 + old rules: status bar shows the name, sign-up card closed', (await t.status()).includes('KK') && !(await t.page.$('.authcard')));
-    check('no "One more step" flash during sign-up', !(await t.sawProfileStep()));
-    await t.page.click('button[data-act="join"]'); await sleep(400);
-    const d2 = await t.dump(); const sid = d2['config/app'].currentSessionId;
-    check('can join right after signing up (rules: name == profile name)', d2['signups/' + sid + '_' + u.uid] && d2['signups/' + sid + '_' + u.uid].status === 'active' && (await t.app()).includes('KK'), Object.keys(d2).filter(k => k.startsWith('signups/')));
-    // a second person with a name that is taken: the account is created (old rules cannot pre-check), then the profile step asks for another name
-    await t.register({ name: 'kk', email: 'second@example.com', pw: 'secret12', level: 2 });
-    check('old rules, taken name: account exists, profile step shown with the name-taken message', (await t.user()) && (await t.user()).email === 'second@example.com' && /One more step/.test(await t.h3()) && /already taken/.test(await t.authErr()), [await t.h3(), await t.authErr()]);
-    check('old rules, taken name: the typed name and level carried over to the profile step', (await t.page.inputValue('#pfName')) === 'kk' && !!(await t.page.$('.lvl.sel[data-n="2"]')));
-    await t.page.fill('#pfName', 'KK 2'); await t.page.click('[data-act="profile-save"]'); await sleep(400);
-    const d3 = await t.dump(); const u2 = await t.user();
-    check('old rules, taken name: picking another name on the profile step completes the sign-up', d3['players/' + u2.uid] && d3['players/' + u2.uid].name === 'KK 2' && d3['names/kk 2'] && !(await t.page.$('.authcard')) && (await t.status()).includes('KK 2'), Object.keys(d3));
-    check('no page errors (old rules run)', t.errs.length === 0, t.errs);
-    await t.ctx.close();
-  }
+  // (scenario 1, the current build against the rules of before 7 Nov, is retired: profiles no longer carry a self-chosen level,
+  //  so the current build needs the current rules; run24 covers what people see when the rules are out of date)
 
   // ---------- 2. the new build with the new rules (public claim lookup, İ folding)
   for (const lower of ['full', 'simple']) {
@@ -102,12 +80,11 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
     check(`[${lower}] validation: email format`, /email doesn't look right/.test(await t.authErr()), await t.authErr());
     await t.fillRegister({ email: 'ana@example.com', pw: '12345' }); await P.click('[data-act="auth-register"]'); await sleep(80);
     check(`[${lower}] validation: password length`, /at least 6 characters/.test(await t.authErr()), await t.authErr());
-    await P.fill('#auPass', 'secret12'); await P.evaluate(() => { window.__vb.S.ui.auLevel = 0; }); await P.click('[data-act="auth-register"]'); await sleep(80);
-    check(`[${lower}] validation: level required`, /Pick your level/.test(await t.authErr()), await t.authErr());
+    check(`[${lower}] sign-up form: no level picker`, !(await P.$('.lvl')) && !(await P.$('.levels')));
+    await P.fill('#auPass', 'secret12');
     check(`[${lower}] validation never touched the backend`, (await t.user()) === null && (await t.denials()).length === 0, await t.denials());
     // success
-    await t.watchProfileStep();
-    await P.click('.lvl[data-n="3"]'); await P.focus('#auPass'); await P.keyboard.press('Enter'); await sleep(400); // Enter in the password field submits
+    await t.watchProfileStep(); await P.focus('#auPass'); await P.keyboard.press('Enter'); await sleep(400); // Enter in the password field submits
     let u = await t.user(); let d = await t.dump();
     check(`[${lower}] Enter in the password field creates the account`, u && u.email === 'ana@example.com' && d['players/' + u.uid] && d['names/ana'] && d['names/ana'].uid === u.uid, u);
     check(`[${lower}] no refusals at all with the new rules`, (await t.denials()).length === 0, await t.denials());
@@ -148,13 +125,12 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
     await P.evaluate(() => window.__fake.setGoogleEmail('gustav@example.com', 'Gustav Google'));
     await P.click('[data-act="auth-google"]'); await sleep(300);
     check(`[${lower}] Google, new account: profile step with the Google name prefilled`, /One more step/.test(await t.h3()) && (await P.inputValue('#pfName')) === 'Gustav Google' && /Signed in as gustav@example.com/.test(await P.textContent('.authcard')), await t.h3());
-    await P.click('[data-act="profile-save"]'); await sleep(80);
-    check(`[${lower}] profile step: level required`, /Pick your level/.test(await t.authErr()), await t.authErr());
-    await P.fill('#pfName', 'ana'); await P.click('.lvl[data-n="5"]'); await P.click('[data-act="profile-save"]'); await sleep(300);
+    check(`[${lower}] profile step: no level picker`, !(await P.$('.lvl')));
+    await P.fill('#pfName', 'ana'); await P.click('[data-act="profile-save"]'); await sleep(300);
     check(`[${lower}] profile step: taken name refused, still on the step`, /already taken/.test(await t.authErr()) && /One more step/.test(await t.h3()), await t.authErr());
     await P.fill('#pfName', 'Gustav'); await P.click('[data-act="profile-save"]'); await sleep(400);
     u = await t.user(); d = await t.dump();
-    check(`[${lower}] profile step done: profile + claim + log, main view with Join`, d['players/' + u.uid] && d['players/' + u.uid].name === 'Gustav' && d['players/' + u.uid].level === 5 && d['players/' + u.uid].email === 'gustav@example.com' && d['names/gustav'] && (await t.logs('register')).some(e => e.name === 'Gustav' && e.by === u.uid) && !(await P.$('.authcard')) && !!(await P.$('button[data-act="join"]')), Object.keys(d).filter(k => k.startsWith('players/')));
+    check(`[${lower}] profile step done: profile + claim + log, main view with Join`, d['players/' + u.uid] && d['players/' + u.uid].name === 'Gustav' && !('level' in d['players/' + u.uid]) && !('lvl' in d['players/' + u.uid]) && d['players/' + u.uid].email === 'gustav@example.com' && d['names/gustav'] && (await t.logs('register')).some(e => e.name === 'Gustav' && e.by === u.uid) && !(await P.$('.authcard')) && !!(await P.$('button[data-act="join"]')), Object.keys(d).filter(k => k.startsWith('players/')));
     await P.click('button[data-act="join"]'); await sleep(400);
     d = await t.dump(); const sid = d['config/app'].currentSessionId;
     check(`[${lower}] Google account joins the list`, d['signups/' + sid + '_' + u.uid] && d['signups/' + sid + '_' + u.uid].name === 'Gustav');
@@ -163,7 +139,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
     check(`[${lower}] Google, existing account: no profile step, name shown`, !(await P.$('.authcard')) && (await t.status()).includes('Gustav'));
     // log out clears the leftover profile-step fields
     await t.logout();
-    check(`[${lower}] after logout the profile-step fields are reset`, await P.evaluate(() => window.__vb.S.ui.pfName === null && window.__vb.S.ui.pfLevel === 0));
+    check(`[${lower}] after logout the profile-step fields are reset`, await P.evaluate(() => window.__vb.S.ui.pfName === null));
     check(`[${lower}] no page errors`, t.errs.length === 0, t.errs);
     await t.ctx.close();
   }

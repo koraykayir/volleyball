@@ -27,7 +27,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   const toastText = () => page.evaluate(() => { const t = document.querySelector('#vb-toast'); return t ? t.textContent : ''; });
   const logout = async () => { if (await page.$('.status [data-act="logout"]')) { await page.click('.status [data-act="logout"]'); await sleep(150); } };
   const openRegister = async () => { await logout(); if (!(await page.$('.authcard'))) { await page.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(80); } if (!(await page.$('#auName'))) { await page.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(60); } };
-  const register = async (name, email, pw) => { await openRegister(); await page.fill('#auName', name); await page.fill('#auEmail', email); await page.fill('#auPass', pw || 'secret12'); await page.click('.lvl[data-n="3"]'); await page.click('[data-act="auth-register"]'); await sleep(450); };
+  const register = async (name, email, pw) => { await openRegister(); await page.fill('#auName', name); await page.fill('#auEmail', email); await page.fill('#auPass', pw || 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(450); };
   const profileName = async () => { const u = await user(); const d = await dump(); return u && d['players/' + u.uid] ? d['players/' + u.uid].name : null; };
   const claims = async () => { const d = await dump(); return Object.keys(d).filter(k => k.startsWith('names/')).map(k => k.slice(6)).sort(); };
 
@@ -69,7 +69,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   check('6-character password accepted', (await user()) && (await user()).email === 'dan@example.com');
   // ---- organizer: add to list with odd inputs, duplicates without accents
   await logout(); await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(300);
-  if (await page.$('[data-act="profile-save"]')) { await page.click('.lvl[data-n="3"]'); await page.click('[data-act="profile-save"]'); await sleep(300); }
+  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(300); }
   await page.fill('#addName', ' Doğukan '); await page.click('[data-act="add-player"]'); await sleep(300);
   check('organizer adds Doğukan by hand (he has an account but is not on the list)', (await page.$$('.row')).length === 2 && (await denials()).length === 0, await denials());
   await page.fill('#addName', 'DOGUKAN'); await page.click('[data-act="add-player"]'); await sleep(200);

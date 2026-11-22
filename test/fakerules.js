@@ -1,16 +1,20 @@
 // JavaScript port of firestore.rules for the in-memory stand-in (fakefirebase.js), so tests run with the
 // permission checks the real database applies. Options (set before this script runs):
-//   window.__rulesVersion = 'v19' | 'v20' | 'v21' (default): which generation of the rules to apply
+//   window.__rulesVersion = 'v19' | 'v20' | 'v21' | 'v27' (default): which generation of the rules to apply
 //     v19 = published before 7 Nov (names: get needs a login, key == name.lower())
 //     v20 = sent 7 Nov evening (public get, key == name.replace('İ','i').lower())
-//     v21 = current (page-computed key stored as players.nameKey; strict check for ASCII names only)
+//     v21 = published 8 Nov, live with builds v21-v26 (page-computed key stored as players.nameKey; strict check for
+//           ASCII names only; profiles need a self-chosen level 1-5)
+//     v27 = current file (level 1-10 in players.lvl, organizers only; profile level optional; joining checks the
+//           event's minLevel / maxLevel / allowUnknown)
 //   window.__rulesLower = 'ascii' (default; what the real engine evidently does: only A-Z are lowercased)
 //                       | 'full' (like JavaScript) | 'simple' (full, but İ -> i)
 if (window.top !== window) { /* frames (the map embed) don't get the stand-in */ } else (function () {
   const F = window.__fake;
   const lowerMode = window.__rulesLower || 'ascii';
   const lower = s => lowerMode === 'ascii' ? String(s).replace(/[A-Z]/g, c => c.toLowerCase()) : lowerMode === 'simple' ? String(s).replace(/\u0130/g, 'i').toLowerCase() : String(s).toLowerCase();
-  const V = window.__rulesVersion || (window.__rulesLegacy ? 'v19' : 'v21');
+  const V = window.__rulesVersion || (window.__rulesLegacy ? 'v19' : 'v27');
+  const v21p = V === 'v21' || V === 'v27'; // v21 and later
   const legacy = V === 'v19';
   const nameKeyOf = n => legacy ? lower(n) : lower(String(n).replace(/\u0130/g, 'i')); // v19 / v20 server-side key
   const asciiOnly = s => /^[ -~]*$/.test(String(s));
@@ -49,19 +53,21 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
     if (col === 'clock') return signedIn(u) && u.uid === id && hasOnly(['t']) && F.isServerTs(data.t);
     const profileKey = () => { const p = profileAfter(); return 'nameKey' in p ? p.nameKey : lower(profileAfter().name); }; // v21: profileAfter(uid).get('nameKey', profileAfter(uid).name.lower()) — two getAfter() calls, like the real rule
     if (col === 'names') {
-      if (op.type === 'delete') return adminQ() || (signedIn(u) && !!cur && cur.uid === u.uid && (!after.has('players/' + u.uid) || (V === 'v21' ? profileKey() : nameKeyOf(profileAfter().name)) !== id));
+      if (op.type === 'delete') return adminQ() || (signedIn(u) && !!cur && cur.uid === u.uid && (!after.has('players/' + u.uid) || (v21p ? profileKey() : nameKeyOf(profileAfter().name)) !== id));
       if (cur !== undefined) return false;
-      if (V === 'v21') return signedIn(u) && hasOnly(['uid', 'name']) && data.uid === u.uid && validName(data.name) && data.name === profileAfter().name && id === profileKey() && keyFits(id, data.name);
+      if (v21p) return signedIn(u) && hasOnly(['uid', 'name']) && data.uid === u.uid && validName(data.name) && data.name === profileAfter().name && id === profileKey() && keyFits(id, data.name);
       return signedIn(u) && hasOnly(['uid', 'name']) && data.uid === u.uid && validName(data.name) && id === nameKeyOf(data.name) && nameKeyOf(profileAfter().name) === id;
     }
     if (col === 'players') {
       if (op.type === 'delete') return adminQ() || (signedIn(u) && u.uid === id);
-      if (cur === undefined) return signedIn(u) && u.uid === id && hasOnly(V === 'v21' ? ['name', 'level', 'email', 'createdAt', 'nameKey'] : ['name', 'level', 'email', 'createdAt']) && validName(data.name)
-        && Number.isInteger(data.level) && data.level >= 1 && data.level <= 5 && data.email === (u.email || '') && F.isServerTs(data.createdAt)
-        && (V !== 'v21' || !('nameKey' in data) || keyFits(data.nameKey, data.name));
+      const old5 = v => Number.isInteger(v) && v >= 1 && v <= 5; const lvl10 = v => Number.isInteger(v) && v >= 1 && v <= 10;
+      if (cur === undefined) return signedIn(u) && u.uid === id && hasOnly(v21p ? ['name', 'level', 'email', 'createdAt', 'nameKey'] : ['name', 'level', 'email', 'createdAt']) && validName(data.name)
+        && (V === 'v27' ? (!('level' in data) || old5(data.level)) : old5(data.level)) && data.email === (u.email || '') && F.isServerTs(data.createdAt)
+        && (!v21p || !('nameKey' in data) || keyFits(data.nameKey, data.name));
       const ch = changed();
-      if (adminQ() && ch.every(k => ['level', 'name'].includes(k)) && Number.isInteger(next.level) && next.level >= 1 && next.level <= 5 && validName(next.name)) return true;
-      if (V === 'v21') {
+      if (V === 'v27') { if (adminQ() && ch.every(k => ['level', 'name', 'lvl'].includes(k)) && (!('level' in next) || old5(next.level)) && (!('lvl' in next) || lvl10(next.lvl)) && validName(next.name)) return true; }
+      else if (adminQ() && ch.every(k => ['level', 'name'].includes(k)) && old5(next.level) && validName(next.name)) return true;
+      if (v21p) {
         if (signedIn(u) && u.uid === id && ch.every(k => ['name', 'nameKey'].includes(k)) && validName(next.name) && (!('nameKey' in next) || keyFits(next.nameKey, next.name))) { const claim = after.get('names/' + profileKey()); if (!claim) throw new Error('no claim after'); return claim.uid === id; }
         return false;
       }
@@ -69,12 +75,21 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
       return false;
     }
     if (col === 'signups') {
+      // v27 mayJoin(): one get() of the event and one getAfter() of the profile; open, and the level fits
+      const mayJoin = sid => {
+        if (V !== 'v27') return sessionOpen(before, sid);
+        const s = before.get('sessions/' + sid); if (!s) throw new Error('no session'); const p = profileAfter();
+        const lv = p.lvl == null ? null : p.lvl, lo = s.minLevel == null ? null : s.minLevel, hi = s.maxLevel == null ? null : s.maxLevel;
+        const num = (a, b) => { if (typeof a !== 'number' || typeof b !== 'number') throw new Error('type'); return true; };
+        return s.status === 'open' && (ms(s.opensAtTs) == null || now() >= ms(s.opensAtTs))
+          && ((lo == null && hi == null) || (lv == null && s.allowUnknown === true) || (lv != null && (lo == null || (num(lv, lo) && lv >= lo)) && (hi == null || (num(lv, hi) && lv <= hi))));
+      };
       if (op.type === 'delete') return adminQ();
       if (cur === undefined) return adminQ() || (signedIn(u) && id === data.sessionId + '_' + u.uid
         && hasOnly(['sessionId', 'name', 'uid', 'createdAt', 'status', 'paid', 'noshow', 'guestOf', 'addedBy'])
         && data.uid === u.uid && before.has('players/' + u.uid) && validName(data.name) && data.name === profileAfter().name
         && data.status === 'active' && data.paid === false && data.noshow === false && data.guestOf === '' && data.addedBy === 'self'
-        && F.isServerTs(data.createdAt) && sessionOpen(before, data.sessionId));
+        && F.isServerTs(data.createdAt) && mayJoin(data.sessionId));
       if (adminQ()) return true;
       if (!(signedIn(u) && cur.uid === u.uid && cur.addedBy === 'self')) return false;
       const ch = changed(); const only = ks => ch.every(k => ks.includes(k));
@@ -84,7 +99,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
         || (cur.status === 'active' && sessOpen() && only(['status', 'leaveRequestedAt']) && next.status === 'leaving' && F.isServerTs(data.leaveRequestedAt))
         || ((cur.status === 'active' || cur.status === 'leaving') && only(['paidClaimedAt']) && (!('paidClaimedAt' in next) || F.isServerTs(data.paidClaimedAt)))
         || (cur.status === 'leaving' && only(['status']) && next.status === 'active')
-        || (cur.status === 'left' && only(['status', 'createdAt', 'name']) && next.status === 'active' && F.isServerTs(data.createdAt) && next.name === profileAfter().name && sessionOpen(before, cur.sessionId));
+        || (cur.status === 'left' && only(['status', 'createdAt', 'name']) && next.status === 'active' && F.isServerTs(data.createdAt) && next.name === profileAfter().name && mayJoin(cur.sessionId));
     }
     if (col === 'log') {
       if (op.type !== 'set' || cur !== undefined) return false;

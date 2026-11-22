@@ -23,7 +23,8 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
   let bc = null; try { bc = new BroadcastChannel('fake-firestore-' + (window.__fakeChannel || 'default')); } catch (e) {}
   const serialize = ops => JSON.stringify(ops, (k, v) => v === SERVER_TS ? { __sts: true } : v === DELETE ? { __del: true } : v instanceof Timestamp ? { __tsv: v.ms, __ns: v.nanoseconds } : v);
   const unserialize = txt => JSON.parse(txt, (k, v) => v && typeof v === 'object' ? (v.__sts ? SERVER_TS : v.__del ? DELETE : '__tsv' in v ? new Timestamp(v.__tsv, v.__ns) : v) : v);
-  function applyRemote(ops, now) {
+  function applyRemote(ops0, now) {
+    const ops = resolveArrays(ops0); // arrayUnion / arrayRemove arrive as such and are applied to this page's copy (like the server applies them to the stored value)
     ops.forEach(op => {
       if (op.type === 'delete') { store.delete(op.path); return; }
       const data = resolveTs(op.data, now); const cur = store.get(op.path);
@@ -35,9 +36,21 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
     notify();
   }
   if (bc) bc.onmessage = ev => { try { const m = ev.data; applyRemote(unserialize(m.ops), m.now); } catch (e) { console.error('fake sync', e); } };
-  function apply(ops) {
+  // arrayUnion / arrayRemove are turned into the resulting array against the stored value before anything else
+  const isArr = v => v && typeof v === 'object' && (Array.isArray(v.__au) || Array.isArray(v.__ar));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function resolveArrays(ops) {
+    return ops.map(op => { if (!op.data || !Object.keys(op.data).some(k => isArr(op.data[k]))) return op; const cur = store.get(op.path) || {}; const data = {};
+      for (const k of Object.keys(op.data)) { const v = op.data[k]; if (!isArr(v)) { data[k] = v; continue; } const base = Array.isArray(cur[k]) && !(op.type === 'set' && !op.merge) ? cur[k].slice() : [];
+        if (v.__au) { v.__au.forEach(x => { if (!base.some(y => same(x, y))) base.push(x); }); data[k] = base; } else data[k] = base.filter(y => !v.__ar.some(x => same(x, y))); }
+      return Object.assign({}, op, { data }); });
+  }
+  function apply(ops0) {
+    const ops = resolveArrays(ops0);
     if (failNext) { const e = failNext; failNext = null; return Promise.reject(e); }
     if (rules && rules.write) { let ok = false; try { ok = rules.write(ops, currentUser, store, afterOf(ops)); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([ops.map(o => o.type + ' ' + o.path)]); return denied(); } }
+    // an update of a document that does not exist fails the whole write, after the rules had their say (unless an earlier operation of the batch creates it)
+    { const made = new Set(); for (const op of ops) { if (op.type === 'set') made.add(op.path); else if (op.type === 'delete') made.delete(op.path); else if (op.type === 'update' && !store.has(op.path) && !made.has(op.path)) { window.__fake.notFound = (window.__fake.notFound || []).concat([op.path]); return Promise.reject(Object.assign(new Error('No document to update: ' + op.path), { code: 'not-found' })); } } }
     const now = (window.__serverNow || Date.now)();
     // optimistic local write: mark pending, serverTimestamp estimated
     ops.forEach(op => {
@@ -58,7 +71,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
         for (const k of Object.keys(cur)) fixed[k] = cur[k] && cur[k].__pending ? new Timestamp(now) : cur[k];
         store.set(op.path, fixed); pendingPaths.delete(op.path);
       });
-      if (bc) { try { bc.postMessage({ ops: serialize(ops), now }); } catch (e) {} }
+      if (bc) { try { bc.postMessage({ ops: serialize(ops0), now }); } catch (e) {} }
       notify(); res();
     }, latency));
   }
@@ -115,7 +128,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
   };
   function GoogleAuthProvider() { this.setCustomParameters = () => {}; }
   const EmailAuthProvider = { credential: (email, password) => ({ email, password }) };
-  const firestoreFn = () => db; firestoreFn.FieldValue = { serverTimestamp: () => SERVER_TS, delete: () => DELETE }; firestoreFn.Timestamp = Timestamp;
+  const firestoreFn = () => db; firestoreFn.FieldValue = { serverTimestamp: () => SERVER_TS, delete: () => DELETE, arrayUnion: (...xs) => ({ __au: xs }), arrayRemove: (...xs) => ({ __ar: xs }) }; firestoreFn.Timestamp = Timestamp;
   const authFn = () => auth; authFn.GoogleAuthProvider = GoogleAuthProvider; authFn.EmailAuthProvider = EmailAuthProvider;
   window.firebase = { apps: [], initializeApp(c) { this.apps.push({ options: c }); window.__fbConfig = c; return this.apps[0]; }, app() { return this.apps[0]; }, firestore: firestoreFn, auth: authFn };
   window.__fake = {

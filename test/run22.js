@@ -33,10 +33,10 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   await page.click('.status [data-act="logout"]'); await sleep(200);
   // organizer
   await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(400);
-  if (await page.$('[data-act="profile-save"]')) { await page.click('.lvl[data-n="3"]'); await page.click('[data-act="profile-save"]'); await sleep(400); }
+  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(400); }
   check('organizer sees the delete button under the session', !!(await page.$('[data-act="ev-delete-ask"]')) && (await signupsOf(sid)) === 23);
   await page.click('[data-act="ev-delete-ask"]'); await sleep(100);
-  check('confirm step names the consequences and the number of sign-ups', /Delete this session for good/.test(await page.textContent('.note.warn')) && /23 sign-ups will be deleted/.test(await page.textContent('.note.warn')) && !!(await page.$('[data-act="ev-delete-yes"]')));
+  check('confirm step names the consequences and the number of sign-ups', /Delete this session for good/.test(await page.textContent('.note.warn:has([data-act="ev-delete-yes"])')) && /23 sign-ups will be deleted/.test(await page.textContent('.note.warn:has([data-act="ev-delete-yes"])')) && !!(await page.$('[data-act="ev-delete-yes"]')));
   await page.click('[data-act="ev-delete-no"]'); await sleep(100);
   check('cancel keeps everything', !(await page.$('[data-act="ev-delete-yes"]')) && (await signupsOf(sid)) === 23);
   await page.click('[data-act="ev-delete-ask"]'); await sleep(100); await page.click('[data-act="ev-delete-yes"]'); await sleep(1200);
@@ -52,10 +52,17 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   await page.fill('#evDate', '24-12-2026'); await page.fill('#evTime', '19:00'); await page.fill('#evPlace', 'Hall'); await page.click('[data-act="ev-new-ask"]'); await sleep(100); if (await page.$('[data-act="ev-new-yes"]')) await page.click('[data-act="ev-new-yes"]'); await sleep(500);
   check('a new session can be started afterwards', (await page.evaluate(() => window.__fake.store.get('config/app').currentSessionId)) === '2026-12-24' && /24 December/.test(await page.textContent('.band')));
   await page.click('[data-act="done-ask"]'); await sleep(100); await page.click('[data-act="done-yes"]'); await sleep(500);
-  check('played session still offers deletion', !!(await page.$('[data-act="ev-delete-ask"]')) && /Marked as played/.test(await page.textContent('#app')));
-  await page.click('[data-act="ev-delete-ask"]'); await sleep(100); await page.click('[data-act="ev-delete-yes"]'); await sleep(800);
+  // a played session is under Previous sessions; it can be deleted from there
+  if (!(await page.$('details.hist[data-id]'))) { await page.click('[data-act="hist-toggle"]'); await sleep(150); }
+  await page.click('details.hist[data-id="2026-12-24"] summary'); await sleep(100);
+  check('played session: Previous sessions offers Reopen and Delete', !!(await page.$('details.hist[data-id="2026-12-24"] [data-act="reopen"]')) && !!(await page.$('details.hist[data-id="2026-12-24"] [data-act="hist-delete-ask"]')) && !(await page.$('details.hist[data-id="2026-10-01"][open]')));
+  await page.click('details.hist[data-id="2026-12-24"] [data-act="hist-delete-ask"]'); await sleep(100);
+  check('…with a confirmation first; Cancel keeps it', /Delete this session for good/.test(await page.textContent('details.hist[data-id="2026-12-24"] .note.warn')) && !!(await page.$('[data-act="hist-delete-yes"]')));
+  await page.click('[data-act="hist-delete-no"]'); await sleep(100);
+  check('cancelled: still there', !!(await dump())['sessions/2026-12-24'] && !(await page.$('[data-act="hist-delete-yes"]')));
+  await page.click('details.hist[data-id="2026-12-24"] [data-act="hist-delete-ask"]'); await sleep(100); await page.click('[data-act="hist-delete-yes"]'); await sleep(800);
   const d2 = await dump();
-  check('played session deleted as well, nothing refused', !d2['sessions/2026-12-24'] && d2['config/app'].currentSessionId === '' && (await denials()).length === 0, await denials());
+  check('played session deleted as well, the older one untouched, nothing refused', !d2['sessions/2026-12-24'] && !!d2['sessions/2026-10-01'] && !!d2['signups/2026-10-01_u0'] && d2['config/app'].currentSessionId === '' && Object.values(d2).some(v => v && v.type === 'session-delete' && v.sessionId === '2026-12-24') && (await denials()).length === 0, await denials());
   check('no page errors', errs.length === 0, errs);
   await browser.close(); console.log('\n' + (fails ? fails + ' FAILURE(S)' : 'all delete-session checks passed')); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });

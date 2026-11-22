@@ -50,7 +50,7 @@ const seedWorld = () => { if (window.top !== window) return;
       clearDenials: () => page.evaluate(() => { window.__fake.denials = []; }),
       logout: async () => { if (await page.$('.status [data-act="logout"]')) { await page.click('.status [data-act="logout"]'); await sleep(150); } },
       openAuth: async (mode) => { await h.logout(); if (!(await page.$('.authcard'))) { await page.click(mode === 'register' ? '.status [data-act="auth-open"][data-mode="register"]' : '.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); } const want = mode === 'register' ? '#auName' : '#auEmail:not(#auName ~ *)'; if (mode === 'register' && !(await page.$('#auName'))) { await page.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(60); } if (mode !== 'register' && (await page.$('#auName'))) { await page.click('[data-act="auth-mode"][data-mode="login"]'); await sleep(60); } },
-      register: async ({ name, email, pw, level }) => { await h.openAuth('register'); await page.fill('#auName', name); await page.fill('#auEmail', email); await page.fill('#auPass', pw || 'secret12'); await page.click('.lvl[data-n="' + (level || 3) + '"]'); await page.click('[data-act="auth-register"]'); await sleep(450); },
+      register: async ({ name, email, pw, level }) => { await h.openAuth('register'); await page.fill('#auName', name); await page.fill('#auEmail', email); await page.fill('#auPass', pw || 'secret12'); if (await page.$('.lvl')) await page.click('.lvl[data-n="' + (level || 3) + '"]'); /* only builds before v27 ask for a level */ await page.click('[data-act="auth-register"]'); await sleep(450); },
       login: async (email, pw) => { await h.openAuth('login'); await page.fill('#auEmail', email); await page.fill('#auPass', pw || 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(450); },
       google: async (email, name) => { await h.openAuth('login'); await page.evaluate(([e, n]) => window.__fake.setGoogleEmail(e, n), [email, name || 'Someone']); await page.click('[data-act="auth-google"]'); await sleep(450); },
       rename: async (name) => { await page.click('.status [data-act="account-open"]'); await sleep(200); await page.fill('#acName', name); await page.click('[data-act="account-rename"]'); await sleep(450); },
@@ -62,7 +62,7 @@ const seedWorld = () => { if (window.top !== window) return;
   }
 
   for (const lower of ['ascii', 'full', 'simple']) {
-    const t = await boot({ src: SRC, version: 'v21', lower, tag: 'v21-' + lower }); const L = `[v21 rules, ${lower} lower]`;
+    const t = await boot({ src: SRC, version: 'v27', lower, tag: 'v27-' + lower }); const L = `[current rules, ${lower} lower]`;
     // 1. Deniz: registered as "Deniz Doga Caliskan" with the old build; now wants the proper spelling
     await t.google('deniz@example.com', 'Deniz Doğa Çalışkan');
     check(`${L} Deniz logs in: ASCII profile untouched, claim unchanged, no refusals`, !('nameKey' in (await t.profile('g5'))) && (await t.claims())['deniz doga caliskan'] === 'g5' && (await t.denials()).length === 0, [await t.profile('g5'), await t.denials()]);
@@ -72,7 +72,7 @@ const seedWorld = () => { if (window.top !== window) return;
     check(`${L} Deniz joins with the new spelling`, (await t.app()).includes('Deniz Doğa Çalışkan') && (await t.denials()).length === 0);
     // 2. a second Deniz, typed with or without accents, is refused
     await t.google('deniz2@example.com', 'Deniz Doğa Çalışkan');
-    await t.page.click('.lvl[data-n="2"]'); await t.page.click('[data-act="profile-save"]'); await sleep(300);
+    await t.page.click('[data-act="profile-save"]'); await sleep(300);
     check(`${L} another "Deniz Doğa Çalışkan" is refused as taken`, /already taken/.test(await t.authErr()), await t.authErr());
     await t.page.fill('#pfName', 'DENIZ DOGA CALISKAN'); await t.page.click('[data-act="profile-save"]'); await sleep(300);
     check(`${L} "DENIZ DOGA CALISKAN" is refused as taken too`, /already taken/.test(await t.authErr()), await t.authErr());
@@ -83,7 +83,7 @@ const seedWorld = () => { if (window.top !== window) return;
     let u = await t.user();
     check(`${L} "Çağla Öztürk" can register by email (the bug of 7 Nov)`, u && u.email === 'cagla@example.com' && (await t.claims())['cagla ozturk'] === u.uid && (await t.profile(u.uid)).nameKey === 'cagla ozturk' && (await t.denials()).length === 0, [await t.claims(), await t.denials(), await t.authErr()]);
     await t.join(); check(`${L} Çağla joins`, (await t.app()).includes('Çağla Öztürk') && (await t.denials()).length === 0);
-    await t.google('ozlem@example.com', 'Özlem Ş.'); await t.page.click('.lvl[data-n="4"]'); await t.page.click('[data-act="profile-save"]'); await sleep(400);
+    await t.google('ozlem@example.com', 'Özlem Ş.'); await t.page.click('[data-act="profile-save"]'); await sleep(400);
     u = await t.user();
     check(`${L} "Özlem Ş." can register with Google`, u && (await t.claims())['ozlem s.'] === u.uid && !(await t.page.$('.authcard')) && (await t.denials()).length === 0, [await t.claims(), await t.denials()]);
     await t.register({ name: 'İrem', email: 'irem@example.com' }); u = await t.user();
@@ -125,9 +125,9 @@ const seedWorld = () => { if (window.top !== window) return;
     await t.ctx.close();
   }
 
-  // ---- cross-version: the published v20 page with the v21 rules (the minutes between publishing rules and the deploy)
+  // ---- cross-version: an old page (v20) with the current rules (phones that have not reloaded since)
   {
-    const t = await boot({ src: V20, version: 'v21', lower: 'ascii', tag: 'v20page-v21rules' }); const L = '[v20 page, v21 rules]';
+    const t = await boot({ src: V20, version: 'v27', lower: 'ascii', tag: 'v20page-v27rules' }); const L = '[v20 page, current rules]';
     await t.register({ name: 'Ana', email: 'ana@example.com' });
     check(`${L} ASCII name registers`, (await t.user()) && (await t.claims())['ana'] && (await t.denials()).length === 0, [await t.claims(), await t.denials()]);
     await t.register({ name: 'Doğukan Two', email: 'd2@example.com' });
@@ -138,13 +138,15 @@ const seedWorld = () => { if (window.top !== window) return;
     check(`${L} existing player renames`, (await t.claims())['deniz dc'] === 'g5' && (await t.denials()).length === 0, [await t.claims(), await t.denials()]);
     await t.ctx.close();
   }
-  // ---- cross-version: the new page with the rules published before 7 Nov (if the rules are not updated first)
+  // ---- cross-version: the current page with the rules that are live today (v21), in case the page is updated first
   {
-    const t = await boot({ src: SRC, version: 'v19', lower: 'ascii', tag: 'v21page-v19rules' }); const L = '[v21 page, old rules]';
-    await t.register({ name: 'Ana', email: 'ana@example.com' });
-    check(`${L} ASCII name still registers (no nameKey field for ASCII names)`, (await t.user()) && (await t.claims())['ana'] && !!(await t.profile((await t.user()).uid)) && JSON.stringify(await t.denials()) === JSON.stringify(['get names/ana']), [await t.claims(), await t.denials()]);
+    const t = await boot({ src: SRC, version: 'v21', lower: 'ascii', tag: 'v27page-v21rules' }); const L = '[current page, v21 rules]';
+    await t.login('deniz@example.com'); await t.join();
+    check(`${L} existing player logs in and joins`, (await t.app()).includes('Deniz Doga Caliskan') && (await t.denials()).length === 0, await t.denials());
+    await t.rename('Deniz Doğa Ç'); await t.page.click('[data-act="account-close"]'); await sleep(100);
+    check(`${L} existing player renames (Turkish letters)`, (await t.claims())['deniz doga c'] === 'g5' && (await t.denials()).length === 0, [await t.claims(), await t.denials()]);
     await t.register({ name: 'Çağla', email: 'cagla@example.com' });
-    check(`${L} a Turkish name fails gracefully (profile step, "taken" message) until the rules are published`, /already taken/.test(await t.authErr()) && t.errs.length === 0, [await t.authErr(), t.errs]);
+    check(`${L} a new sign-up is refused with the "rules out of date" message (profiles no longer carry a level), nothing half-written`, /rules may be out of date/.test(await t.authErr()) && !(await t.claims())['cagla'] && t.errs.length === 0, [await t.authErr(), t.errs]);
     await t.ctx.close();
   }
   await browser.close();
