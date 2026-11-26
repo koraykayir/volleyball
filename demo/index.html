@@ -65,6 +65,7 @@ a{color:var(--court)}
 .tabs.one .tab{max-width:none}
 .tab.skel{cursor:default; pointer-events:none; opacity:.55}
 .tab.skel .ts::before{display:none}
+.lvact{margin-top:10px}
 .tab:focus-visible{outline:2px solid var(--zone); outline-offset:2px}
 .tab .td{font:700 18px/1.1 var(--display); letter-spacing:.01em}
 .tab .tp{font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -649,6 +650,7 @@ const store = {
 'wants to leave': 'ayrılmak istiyor',
 'Also open to players whose level is not set yet.': 'Seviyesi henüz belirlenmemiş oyunculara da açık.',
 'Only for players in this range.': 'Yalnızca bu aralıktaki oyuncular için.',
+'Your level is not set yet': 'Seviyen henüz belirlenmedi',
 '{0} spots, first come first served from the moment it opens. The server decides the order, so a changed clock on a phone makes no difference.': '{0} kişilik; açıldığı andan itibaren ilk gelen yerini alır. Sırayı sunucu belirler, bu yüzden telefonun saatini değiştirmek bir şey değiştirmez.',
 'Full · the bench is full too': 'Dolu · yedek listesi de dolu',
 'Full · join the bench': 'Dolu · yedek listesine katıl',
@@ -661,6 +663,7 @@ const store = {
 'Create one': 'Hesap oluştur',
 'The organizer took you off this session\'s list. Message them if that\'s a mistake.': 'Organizatör seni bu etkinliğin listesinden çıkardı. Bir yanlışlık varsa ona yaz.',
 '<b>You can\'t join this session: it is not open to your level.</b> It is for {0}, and your level is {1}. If you think your level is wrong, talk to an organizer.': '<b>Bu etkinliğe katılamazsın: senin seviyene açık değil.</b> Etkinlik şunlar için: {0}; senin seviyen: {1}. Seviyenin yanlış olduğunu düşünüyorsan bir organizatörle konuş.',
+'<b>You can\'t join this session yet: your level has not been set.</b> It is for {0}. Answer the 10 level questions to get your level; it takes about a minute.': '<b>Bu etkinliğe henüz katılamazsın: seviyen belirlenmemiş.</b> Etkinlik şunlar için: {0}. Seviyeni belirlemek için 10 seviye sorusunu yanıtla; yaklaşık bir dakika sürer.',
 '<b>You can\'t join this session yet: your level has not been set.</b> It is for {0}, so an organizer has to set your level first. Ask an organizer.': '<b>Bu etkinliğe henüz katılamazsın: seviyen belirlenmemiş.</b> Etkinlik şunlar için: {0}; bu yüzden önce bir organizatörün seviyeni belirlemesi gerekiyor. Bir organizatöre sor.',
 'The list is full': 'Liste dolu',
 'Join button appears when it opens': 'Katıl düğmesi kayıtlar açılınca görünür',
@@ -1506,7 +1509,7 @@ function parsePairs(ctx) {
 }
 /* ================= backends ================= */
 const FB_VERSION = '10.12.2';
-const APP_VERSION = 'v28'; // build tag for the self-update check
+const APP_VERSION = 'v29'; // build tag for the self-update check
 const APP_LABEL = '2.1'; // what people see
 const APP_SHOWN = APP_LABEL + ' (' + APP_VERSION + ')'; // in the status bar, so a new build is recognisable at a glance
 // Key of a name claim (names/{key}), stored in the profile as nameKey: lowercase and accent-insensitive, so
@@ -2767,13 +2770,17 @@ function meHTML(vm) {
   const myName = (S.data.profile && S.data.profile.name) || '';
   const rng = levelRange(ev); const myLv = lvlOf(S.data.profile); const blk = loggedIn() && S.data.profile ? levelBlock(ev, myLv) : '';
   const forWhom = rng ? '<div class="lvfor"><span class="pill lv">' + esc(rangeText(rng)) + '</span><span class="small muted">' + (rng.unknown ? tt('Also open to players whose level is not set yet.') : tt('Only for players in this range.')) + '</span></div>' : '';
-  const head = closed ? '<h3>' + tt('Not open yet') + '</h3><p class="muted small">' + tt('{0} spots, first come first served from the moment it opens. The server decides the order, so a changed clock on a phone makes no difference.', vm.capacity) + '</p>' + countdownHTML(ev)
+  // not open to this player (level outside the range, or no level yet): the heading says so; free spots and countdown are beside the point
+  const lvHead = blk && !removed ? '<h3>' + (blk === 'range' ? tt('Not for your level') : tt('Your level is not set yet')) + '</h3>' : '';
+  const head = lvHead ? lvHead : closed ? '<h3>' + tt('Not open yet') + '</h3><p class="muted small">' + tt('{0} spots, first come first served from the moment it opens. The server decides the order, so a changed clock on a phone makes no difference.', vm.capacity) + '</p>' + countdownHTML(ev)
     : '<h3>' + (benchFull ? tt('Full · the bench is full too') : full ? tt('Full · join the bench') : tt('Join this session')) + '</h3><p class="muted small">' + (benchFull ? tt('All {0} spots and the {1} bench places are taken. A place frees up when someone leaves.', vm.capacity, vm.benchCap) : full ? tt('You\'ll be B{0}{1} and move up when someone leaves.', (vm.bench.length + 1), (vm.benchCap != null ? ' ' + tt('of {0}', vm.benchCap) : '')) : tt('{0} spot{1} left. First come, first served.', (vm.capacity - vm.attendees.length), (vm.capacity - vm.attendees.length === 1 ? '' : 's'))) + '</p>';
   let btn;
   if (!loggedIn()) btn = '<button type="button" class="btn big" data-act="auth-open">' + (closed ? tt('Log in now, so you\'re ready') : tt('Log in to join')) + '</button><div class="actions small"><span class="muted">' + tt('No account yet?') + '</span><button type="button" class="link" data-act="auth-open" data-mode="register">' + tt('Create one') + '</button></div>' + howHTML(vm);
   else if (removed) btn = '<div class="note">' + tt('The organizer took you off this session\'s list. Message them if that\'s a mistake.') + '</div>';
   else if (blk === 'range') btn = '<div class="note warn lvwarn">' + tt('<b>You can\'t join this session: it is not open to your level.</b> It is for {0}, and your level is {1}. If you think your level is wrong, talk to an organizer.', esc(rangeText(rng).replace(/^L/, 'l')), esc(levelText(myLv))) + '</div>';
-  else if (blk === 'unknown') btn = '<div class="note warn lvwarn">' + tt('<b>You can\'t join this session yet: your level has not been set.</b> It is for {0}, so an organizer has to set your level first. Ask an organizer.', esc(rangeText(rng).replace(/^[LA]/, c => c.toLowerCase()))) + '</div>';
+  else if (blk === 'unknown') btn = '<div class="note warn lvwarn">' + (canSurvey()   // the questions are still open to this person: that is the way to a level
+    ? tt('<b>You can\'t join this session yet: your level has not been set.</b> It is for {0}. Answer the 10 level questions to get your level; it takes about a minute.', esc(rangeText(rng).replace(/^[LA]/, c => c.toLowerCase()))) + '<div class="actions lvact"><button type="button" class="btn sm" data-act="survey-open">' + tt('Answer the 10 questions') + '</button></div>'
+    : tt('<b>You can\'t join this session yet: your level has not been set.</b> It is for {0}, so an organizer has to set your level first. Ask an organizer.', esc(rangeText(rng).replace(/^[LA]/, c => c.toLowerCase())))) + '</div>';
   else if (benchFull) btn = '<button type="button" class="btn big" disabled>' + tt('The list is full') + '</button>';
   else if (closed) btn = '<button type="button" class="btn big" disabled>' + tt('Join button appears when it opens') + '</button><p class="small muted">' + tt('You\'re logged in as {0}. Keep this page open; it switches to the Join button by itself.', esc(myName)) + '</p>';
   else btn = '<button type="button" class="btn big' + (S.pulseUntil && Date.now() < S.pulseUntil ? ' pulse' : '') + '" data-act="join"' + (ui.joining ? ' disabled' : '') + '>' + (ui.joining ? tt('Saving…') : (full ? tt('Put me on the bench') : tt('Join as {0}', esc(myName)))) + '</button>';

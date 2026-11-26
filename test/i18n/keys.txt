@@ -1,747 +1,749 @@
-0	1101	Use DD-MM-YYYY, e.g. 14-11-2026.
-1	1101	Use HH:MM (24-hour), e.g. 19:00.
-2	1101	Use DD-MM-YYYY HH:MM, e.g. 10-11-2026 20:00.
-3	1108	DD-MM-YYYY
-4	1108	HH:MM
-5	1108	DD-MM-YYYY HH:MM
-6	1111	Open the picker
-7	1136	Map: {0}
-8	1137	Open in Google Maps ↗
-9	1157	just now
-10	1157	{0}s ago
-11	1157	{0} min ago
-12	1157	{0} h ago
-13	1177	{0} court{1} · {2}
-14	1183	{0} spots{1}
-15	1183	· bench {0}
-16	1229	saving…
-17	1365	Unknown
-18	1395	All levels
-19	1395	Any set level
-20	1397	Level {0}
-21	1397	Levels {0}–{1}
-22	1414	must be in the same team
-23	1414	must be on the same court
-24	1414	must not be in the same team
-25	1414	must not be on the same court
-26	1061	{0} and {1} {2}
-27	1474	Enter a name with at least one letter.
-28	1474	That name can't be used here. Add a letter.
-29	1477	This sign-in method is switched off. Turn it on in Firebase → Authentication → Sign-in method.
-30	1478	This website may not sign in yet. Add it in Firebase → Authentication → Settings → Authorized domains.
-31	1479	Sign-in was cancelled.
-32	1480	Please log in first.
-33	1481	The list did not accept this. Sign-ups may be closed or not open yet, or the session is not open to your level.
-34	1481	Firebase refused to show the data. Check that the security rules are published.
-35	1481	Firebase refused this. The security rules may be out of date; tell the organizer.
-36	1481	Firebase refused this change. If the page was updated recently, publish the current firestore.rules in the Firebase console first (guide: "Updating the page").
-37	1481	Firebase refused this change. Are you signed in as an organizer?
-38	1482	The Firestore database does not exist yet. Create it in Firebase → Firestore Database.
-39	1483	No connection to Firebase right now. Try again in a moment.
-40	1488	Wrong email or password.
-41	1489	There is already an account with this email. Log in instead (with Google if you used Google before), or use "Forgot password?".
-42	1490	That name is already taken in this group. Add your last name or an initial so people can tell you apart.
-43	1491	This account logs in with Google, so there is no password to change here.
-44	1492	For safety, log out and log in again before changing the password.
-45	1493	Use a password with at least 6 characters.
-46	1494	That email doesn't look right.
-47	1495	Too many attempts. Wait a few minutes and try again.
-48	1496	This way of logging in is switched off in Firebase (Authentication → Sign-in method).
-49	1497	Something went wrong
-50	1626	Could not load Firebase. Check your connection and reload.
-51	2819	Organizer
-52	1961	{0} asks to leave. Use "Let go" or "Keep" in the list.
-53	1965	The list is full now, including the bench.
-54	1965	A place is free again.
-55	1976	{0} is marked as played. You find it under Previous sessions.
-56	1985	You're on the bench · {0}. You move up when someone leaves.
-57	1985	You're in · {0}.
-58	1987	The organizer took you off the list.
-59	1988	You left the list.
-60	1989	An organizer let you leave. You are off the list now.
-61	1991	Request sent. An organizer will confirm it.
-62	1991	Leave requested.
-63	1992	You're staying on the list.
-64	1992	An organizer kept you on the list.
-65	1993	You moved up: you're in · {0}.
-66	1994	You're on the bench now · {0}.
-67	1996	You're marked as paid. Thanks!
-68	1996	Your payment mark was removed.
-69	2002	Volleyball
-70	2005	Played
-71	2007	Opens {0}
-72	2007	Not open
-73	2008	Full
-74	2008	Bench open
-75	2008	Open
-76	2015	{0} joined
-77	2016	{0} left
-78	2020	Recent:
-79	2033	Saving…
-80	2033	Sending…
-81	2033	Adding…
-82	2033	Starting…
-83	2033	Creating…
-84	2033	Deleting…
-85	2033	Removing…
-86	2033	Converting…
-87	2033	Logging in…
-88	2033	Opening Google…
-89	2033	Resetting…
-90	2044	Copied
-91	2045	Select the text and copy it manually
-92	2055	Saved {0}
-93	2062	Could not save the file here.
-94	2213	{0} of {1} rule{2} could not be kept{3}
-95	2213	(no arrangement keeps more)
-96	2213	the rule is kept
-97	2213	all {0} rules are kept
-98	2353	Court {0}{1}
-99	2353	A: {0}
-100	2353	B: {0}
-101	2354	Bench: {0}
-102	2359	Team A
-103	2359	Team B
-104	2360	{0} roster · {1}
-105	2374	Print / save as PDF
-106	2375	Final roster{0} · {1}
-107	2372	<b>Bench</b>
-108	2389	COURT {0}
-109	2397	TEAM A
-110	2397	TEAM B
-111	2402	BENCH
-112	2407	Final roster{0} | {1}
-113	2413	← Back to the list
-114	2430	Not open yet
-115	2430	Bench only
-116	2430	Playing now
-117	2430	Ended
-118	2441	Opens in
-119	2442	{0} spot{1} left
-120	2442	Full · bench open
-121	2444	You: bench {0}
-122	2444	You: {0}
-123	2444	Not for your level
-124	2451	Open sessions
-125	2460	Loading…
-126	2460	Getting the latest list.
-127	2461	No session scheduled yet
-128	2461	The organizer will post the next date here.
-129	2463	Map ↗
-130	2464	played
-131	2464	spots taken
-132	2464	<br>+{0}{1} on the bench
-133	2464	of {0}
-134	2503	Continue with Google
-135	2504	or
-136	2505	Back to the list
-137	2507	Create your account
+0	1150	Use DD-MM-YYYY, e.g. 14-11-2026.
+1	1150	Use HH:MM (24-hour), e.g. 19:00.
+2	1150	Use DD-MM-YYYY HH:MM, e.g. 10-11-2026 20:00.
+3	1157	DD-MM-YYYY
+4	1157	HH:MM
+5	1157	DD-MM-YYYY HH:MM
+6	1160	Open the picker
+7	1185	Map: {0}
+8	1186	Open in Google Maps ↗
+9	1206	just now
+10	1206	{0}s ago
+11	1206	{0} min ago
+12	1206	{0} h ago
+13	1226	{0} court{1} · {2}
+14	1232	{0} spots{1}
+15	1232	· bench {0}
+16	1278	saving…
+17	1414	Unknown
+18	1444	All levels
+19	1444	Any set level
+20	1446	Level {0}
+21	1446	Levels {0}–{1}
+22	1463	must be in the same team
+23	1463	must be on the same court
+24	1463	must not be in the same team
+25	1463	must not be on the same court
+26	1110	{0} and {1} {2}
+27	1523	Enter a name with at least one letter.
+28	1523	That name can't be used here. Add a letter.
+29	1526	This sign-in method is switched off. Turn it on in Firebase → Authentication → Sign-in method.
+30	1527	This website may not sign in yet. Add it in Firebase → Authentication → Settings → Authorized domains.
+31	1528	Sign-in was cancelled.
+32	1529	Please log in first.
+33	1530	The list did not accept this. Sign-ups may be closed or not open yet, or the session is not open to your level.
+34	1530	Firebase refused to show the data. Check that the security rules are published.
+35	1530	Firebase refused this. The security rules may be out of date; tell the organizer.
+36	1530	Firebase refused this change. If the page was updated recently, publish the current firestore.rules in the Firebase console first (guide: "Updating the page").
+37	1530	Firebase refused this change. Are you signed in as an organizer?
+38	1531	The Firestore database does not exist yet. Create it in Firebase → Firestore Database.
+39	1532	No connection to Firebase right now. Try again in a moment.
+40	1537	Wrong email or password.
+41	1538	There is already an account with this email. Log in instead (with Google if you used Google before), or use "Forgot password?".
+42	1539	That name is already taken in this group. Add your last name or an initial so people can tell you apart.
+43	1540	This account logs in with Google, so there is no password to change here.
+44	1541	For safety, log out and log in again before changing the password.
+45	1542	Use a password with at least 6 characters.
+46	1543	That email doesn't look right.
+47	1544	Too many attempts. Wait a few minutes and try again.
+48	1545	This way of logging in is switched off in Firebase (Authentication → Sign-in method).
+49	1546	Something went wrong
+50	1675	Could not load Firebase. Check your connection and reload.
+51	2872	Organizer
+52	2010	{0} asks to leave. Use "Let go" or "Keep" in the list.
+53	2014	The list is full now, including the bench.
+54	2014	A place is free again.
+55	2025	{0} is marked as played. You find it under Previous sessions.
+56	2034	You're on the bench · {0}. You move up when someone leaves.
+57	2034	You're in · {0}.
+58	2036	The organizer took you off the list.
+59	2037	You left the list.
+60	2038	An organizer let you leave. You are off the list now.
+61	2040	Request sent. An organizer will confirm it.
+62	2040	Leave requested.
+63	2041	You're staying on the list.
+64	2041	An organizer kept you on the list.
+65	2042	You moved up: you're in · {0}.
+66	2043	You're on the bench now · {0}.
+67	2045	You're marked as paid. Thanks!
+68	2045	Your payment mark was removed.
+69	2051	Volleyball
+70	2054	Played
+71	2056	Opens {0}
+72	2056	Not open
+73	2057	Full
+74	2057	Bench open
+75	2057	Open
+76	2064	{0} joined
+77	2065	{0} left
+78	2069	Recent:
+79	2082	Saving…
+80	2082	Sending…
+81	2082	Adding…
+82	2082	Starting…
+83	2082	Creating…
+84	2082	Deleting…
+85	2082	Removing…
+86	2082	Converting…
+87	2082	Logging in…
+88	2082	Opening Google…
+89	2082	Resetting…
+90	2093	Copied
+91	2094	Select the text and copy it manually
+92	2104	Saved {0}
+93	2111	Could not save the file here.
+94	2262	{0} of {1} rule{2} could not be kept{3}
+95	2262	(no arrangement keeps more)
+96	2262	the rule is kept
+97	2262	all {0} rules are kept
+98	2402	Court {0}{1}
+99	2402	A: {0}
+100	2402	B: {0}
+101	2403	Bench: {0}
+102	2408	Team A
+103	2408	Team B
+104	2409	{0} roster · {1}
+105	2423	Print / save as PDF
+106	2424	Final roster{0} · {1}
+107	2421	<b>Bench</b>
+108	2438	COURT {0}
+109	2446	TEAM A
+110	2446	TEAM B
+111	2451	BENCH
+112	2456	Final roster{0} | {1}
+113	2462	← Back to the list
+114	2479	Not open yet
+115	2479	Bench only
+116	2479	Playing now
+117	2479	Ended
+118	2490	Opens in
+119	2491	{0} spot{1} left
+120	2491	Full · bench open
+121	2493	You: bench {0}
+122	2493	You: {0}
+123	2493	Not for your level
+124	2500	Open sessions
+125	2509	Loading…
+126	2509	Getting the latest list.
+127	2510	No session scheduled yet
+128	2510	The organizer will post the next date here.
+129	2512	Map ↗
+130	2513	played
+131	2513	spots taken
+132	2513	<br>+{0}{1} on the bench
+133	2513	of {0}
+134	2552	Continue with Google
+135	2553	or
+136	2554	Back to the list
+137	2556	Create your account
 138	gone	One account per person, and one account to join every session. Names are unique in the group, so add a last name or initial if yours is common. An organizer sets your level (1 to 10) after seeing you play; until then you can join every session that is open to all levels.
-139	2508	Name (shown on the list)
-140	2509	Email
-141	2510	Password
-142	2510	(at least 6 characters)
-143	2513	Already have an account?
-144	2513	Log in
-145	2512	Create account
-146	2514	Reset your password
-147	2514	We'll email you a link to set a new one.
-148	2517	Send reset link
-149	2518	Back to log in
-150	2519	Log in to join
-151	2519	You need an account to put your name on the list. Anyone can look at it without one.
-152	2523	Forgot password? Reset it by email
-153	2524	New here?
-154	2524	Create an account
-155	2530	Welcome! One more step
+139	2557	Name (shown on the list)
+140	2558	Email
+141	2559	Password
+142	2559	(at least 6 characters)
+143	2562	Already have an account?
+144	2562	Log in
+145	2561	Create account
+146	2563	Reset your password
+147	2563	We'll email you a link to set a new one.
+148	2566	Send reset link
+149	2567	Back to log in
+150	2568	Log in to join
+151	2568	You need an account to put your name on the list. Anyone can look at it without one.
+152	2572	Forgot password? Reset it by email
+153	2573	New here?
+154	2573	Create an account
+155	2579	Welcome! One more step
 156	gone	Pick the name that is shown on the list. An organizer sets your level (1 to 10); until then you can join every session that is open to all levels.
-157	2533	Save and continue
-158	2481	Signed in as {0}
-159	2481	Log out
-160	2540	Your account
-161	2540	· organizer
-162	2543	the first
-163	2544	How it works
+157	2582	Save and continue
+158	2530	Signed in as {0}
+159	2530	Log out
+160	2589	Your account
+161	2589	· organizer
+162	2592	the first
+163	2593	How it works
 164	gone	Create an account once. After that, joining a session is one tap. An organizer sets your level; some sessions are only for certain levels.
-165	2546	First come, first served: the first {0} on the list play, everyone after that waits on the bench and moves up automatically when someone leaves.
-166	2547	Pay the organizer before the game and tap "I've paid"; the teams are made from players who have paid.
-167	2548	Can't make it? In the last 3 hours before the start you can leave right away; earlier, an organizer confirms your request so the spot can be given to the next person.
-168	2557	Save name
-169	2557	Names are unique in the group. The list updates for everyone.
-170	2559	Level: <b>{0}</b>
-171	2560	Email: <b>{0}</b>
+165	2595	First come, first served: the first {0} on the list play, everyone after that waits on the bench and moves up automatically when someone leaves.
+166	2596	Pay the organizer before the game and tap "I've paid"; the teams are made from players who have paid.
+167	2597	Can't make it? In the last 3 hours before the start you can leave right away; earlier, an organizer confirms your request so the spot can be given to the next person.
+168	2606	Save name
+169	2606	Names are unique in the group. The list updates for everyone.
+170	2608	Level: <b>{0}</b>
+171	2609	Email: <b>{0}</b>
 172	gone	set by the organizers
 173	gone	an organizer will set it
-174	2562	Change password
-175	2563	Current password
-176	2564	New password
-177	2564	Repeat new password
-178	2565	Save password
-179	2565	Forgot it? Reset by email
-180	2566	You log in with Google, so there is no separate password for this page.
-181	2585	Your record
-182	2585	Counted from past sessions. "Late" = left in the last 3 hours before the start.
-183	2585	bench
-184	2585	no-show
-185	2585	left the list
-186	2585	of them late
-187	2589	Delete my account
-188	2590	<b>Delete your account?</b> This removes your login, your profile and your name from the group. Your name stays in the history of past sessions. {0}
-189	2592	Delete for good
-190	2592	Keep my account
-191	2590	You are on the list of an open session: leave it first.
-192	2591	Your password, to confirm
-193	2591	Google will ask you to confirm your account once more.
-194	2596	Demo mode · data stays on this device · {0}
-195	2597	Something went wrong with Firebase.
-196	2599	Connecting…
-197	2600	· last change {0}
-198	2601	Offline · showing the last data · {0}{1}
-199	2602	Live · {0}{1}
-200	2609	You're offline. The list may be outdated; changes are sent when you're back online.
-201	2609	Refresh
-202	2610	Dismiss
-203	2616	Your level
+174	2611	Change password
+175	2612	Current password
+176	2613	New password
+177	2613	Repeat new password
+178	2614	Save password
+179	2614	Forgot it? Reset by email
+180	2615	You log in with Google, so there is no separate password for this page.
+181	2634	Your record
+182	2634	Counted from past sessions. "Late" = left in the last 3 hours before the start.
+183	2634	bench
+184	2634	no-show
+185	2634	left the list
+186	2634	of them late
+187	2638	Delete my account
+188	2639	<b>Delete your account?</b> This removes your login, your profile and your name from the group. Your name stays in the history of past sessions. {0}
+189	2641	Delete for good
+190	2641	Keep my account
+191	2639	You are on the list of an open session: leave it first.
+192	2640	Your password, to confirm
+193	2640	Google will ask you to confirm your account once more.
+194	2645	Demo mode · data stays on this device · {0}
+195	2646	Something went wrong with Firebase.
+196	2648	Connecting…
+197	2649	· last change {0}
+198	2650	Offline · showing the last data · {0}{1}
+199	2651	Live · {0}{1}
+200	2658	You're offline. The list may be outdated; changes are sent when you're back online.
+201	2658	Refresh
+202	2659	Dismiss
+203	2665	Your level
 204	gone	An organizer sets it. Until then you can join every session that is open to all levels.
-205	2620	Example data, so you can try the page. Everything here is editable.
-206	2620	Clear examples
-207	2632	Not paid
-208	2631	Part of a broken rule
-209	2634	Move here
-210	2634	+ add
-211	2635	· ø {0}
-212	2638	Court {0}
-213	2646	Final roster
-214	2648	Share on WhatsApp
-215	2648	Copy as text
-216	2647	<b>Bench:</b> {0}
-217	2660	now
-218	2666	Sign-ups open in
-219	2666	· synced with the server clock
-220	2666	· log in to sync with the server clock
-221	2678	{0} per person
-222	2689	Add to calendar:
-223	2689	Google Calendar
-224	2689	.ics file
-225	2697	You played this one{0}
-226	2697	· payment still open
-227	2697	You were on the bench for this one
-228	2697	This session has been played
-229	2698	Sign-ups are closed. The next date will appear here when the organizer opens it.
-230	2702	You're on the bench · B{0}
-231	2702	{0}You move up as soon as someone leaves.
-232	2702	You're first in line.
-233	2702	{0} ahead of you.
-234	2703	You're in · #{0}
-235	2703	Registered at {0} (server time). The list is in the order the server received sign-ups.
-236	2704	Saving your spot…
-237	2704	Your place counts from the moment it reaches the list, usually within a second.
-238	2705	Paid
-239	2705	Paid? waiting for the organizer to confirm
-240	2705	Pay {0}{1}
-241	2705	to {0}
-242	2705	Not paid yet
-243	2706	Not paid yet, take it back
-244	2706	I've paid
-245	2708	<b>Leave requested.</b> An organizer has to confirm it. Until then you keep your spot, so nobody moves up yet.
-246	2708	Changed your mind? Stay on the list
-247	2711	Your spot goes to the next person{0} right away.
-248	2711	on the bench
-249	2712	An organizer has to confirm this{0} You keep your spot until they confirm.
-250	2712	until {0} (3 hours before the start). After that you can leave right away.
-251	2713	<b>Leave the list?</b> {0}
-252	2713	No, stay
-253	2713	Yes, leave
-254	2713	Yes, ask to leave
-255	2714	Can't make it? Leave the list
-256	2714	An organizer kept you on the list. Talk to them if you really can't make it.
-257	2715	wants to leave
-258	2721	Also open to players whose level is not set yet.
-259	2721	Only for players in this range.
-260	2722	{0} spots, first come first served from the moment it opens. The server decides the order, so a changed clock on a phone makes no difference.
-261	2723	Full · the bench is full too
-262	2723	Full · join the bench
-263	2723	Join this session
-264	2723	All {0} spots and the {1} bench places are taken. A place frees up when someone leaves.
-265	2723	You'll be B{0}{1} and move up when someone leaves.
-266	2723	{0} spot{1} left. First come, first served.
-267	2725	No account yet?
-268	2725	Create one
-269	2725	Log in now, so you're ready
-270	2726	The organizer took you off this session's list. Message them if that's a mistake.
-271	2727	<b>You can't join this session: it is not open to your level.</b> It is for {0}, and your level is {1}. If you think your level is wrong, talk to an organizer.
-272	2728	<b>You can't join this session yet: your level has not been set.</b> It is for {0}, so an organizer has to set your level first. Ask an organizer.
-273	2729	The list is full
-274	2730	Join button appears when it opens
-275	2730	You're logged in as {0}. Keep this page open; it switches to the Join button by itself.
-276	2731	Put me on the bench
-277	2731	Join as {0}
-278	2737	you
-279	2741	The player says they have paid
-280	2741	says paid
-281	2742	Outside the level range of this session
-282	2743	paid
-283	2744	Remove
-284	2744	Keep
-285	2744	Remove from list
-286	2745	pending
-287	2749	· guest of {0}
-288	2749	joined {0}
-289	2749	wants to leave · waiting for an organizer
-290	2750	Wants to leave.
-291	2750	Let go
-292	2750	Keep on the list
-293	2754	level {0}
-294	2754	level unknown
-295	2755	Nobody yet. Be the first.
-296	2757	Name
-297	2757	Email (optional)
-298	2757	Add to list
-299	2759	<b>{0}{1} to leave:</b> {2}. Use "Let go" or "Keep" next to the name. More than 3 hours before the start, leaving needs an organizer's okay; closer to it people leave by themselves.
-300	2759	person wants
-301	2759	people want
-302	2760	Playing
-303	2760	{0} of {1}
-304	2761	Bench
-305	2760	Copy list
-306	2761	Empty. Anyone who joins after the list is full lands here, in order.
-307	2782	Attendance so far
-308	2782	{0} people
-309	2782	<b>Name</b><b>Played</b><b>Bench</b><b>No-show</b>{0}{1}
-310	2782	Left in the last 3 hours before the start
-311	2782	Late leave</b>
-312	2782	Late leave = left the list in the last 3 hours before the start. Only organizers see this column.
-313	2786	Previous sessions
-314	2787	Nothing yet. Each session lands here once the organizer marks it as played.
-315	2791	Last: {0}{1} · {2} signed up
-316	2791	Show all {0}
-317	2798	Teams for this session
-318	2799	Teams · {0}
-319	2799	Edit teams
-320	2800	No teams stored for this session.
-321	2800	Set teams
-322	2801	payment open
-323	2804	Delete this session for good? Its list, payments and teams are removed and it disappears from Previous sessions. Only the activity log keeps a line about it.{0}
-324	2804	Delete this session
-325	2804	Cancel
-326	2804	{0} sign-up{1} will be deleted.
-327	2805	Reopen this session
-328	2805	Delete this session…
-329	2805	Reopen puts it back among the open sessions with its list, for example to add someone. Payments and no-shows can be ticked right here.
-330	2806	{0} played{1}{2}{3}{4}
-331	2806	, {0} no-show
-332	2806	, {0} bench
-333	2806	· teams
-334	2806	· not marked as played
-335	2807	· {0} paid
-336	2810	Hide
-337	2816	Organizer (demo)
-338	2817	Organizer tools
-339	2817	This copy runs in demo mode on this device, so the organizer tools open without a login. On the live page the organizer just logs in with the account on the organizer list.
-340	2817	Open organizer tools
-341	2819	Activity log
-342	2819	Players{0}
-343	2819	Guide
-344	2819	· {0} unknown
-345	2819	Levels are now 1 to 10. {0} player{1} a level on the old 1–5 scale.
-346	2819	Open Players
-347	2819	still has
-348	2819	s still have
-349	2824	No session yet. Fill this in and start one.
-350	2825	<b>A new session, next to the {0}.</b> Nothing changes for {1}; players switch between the sessions with the tabs at the top of the page.
-351	2825	{0} open ones
-352	2825	open one
-353	2825	them
-354	2826	{0}: {1}{2} · {3} signed up ({4} paid){5}
-355	2826	Selected
-356	2826	Current
-357	2826	· the tabs at the top switch between the {0} open sessions
-358	2829	Place
-359	2829	Hall or beach court
-360	2830	Google Maps link
-361	2830	(optional)
-362	2833	Indoor / outdoor
-363	2833	Indoor
-364	2833	Outdoor
-365	2833	Games
-366	2833	(for the announcement)
-367	2833	e.g. 3v3 / 4v4
-368	2834	Roster
-369	2834	(players)
-370	2834	(max.)
-371	2834	Price per person
-372	2836	Duration (minutes)
-373	2837	Open:
-374	2837	Monday before, 20:00
-375	2837	3 days before, 20:00
-376	2837	1 week before, 20:00
-377	2837	Right away
-378	2838	Note for players (optional)
-379	2838	Bring a white or dark shirt
-380	2839	{0}</b> players play; after that
-381	2839	. The courts (2v2 to 5v5) are chosen when you generate the roster.{0}
-382	2827	New session
-383	2827	Session
-384	2828	Date
-385	2828	Time
-386	2831	Find the place on Google Maps
-387	2832	Paste a full link starting with https:// (or coordinates like 52.52, 13.40).
-388	2832	Open the place in Google Maps, tap Share, copy the link and paste it here (coordinates like 52.52, 13.40 work too). The map under the band and the announcement use it; without a link they use the place name.
-389	2836	Sign-ups open at
-390	2839	anyone can wait on the bench
-391	2839	up to <b>{0}</b> wait on the bench
-392	2839	Joins before the opening time don't count.
-393	2840	An odd roster count ({0}) can't be split into courts: teams need an even number. Use {1} or {2}.
-394	2842	Create session
-395	2842	Start the session
-396	2842	Enter the date first.
-397	2843	Update this session
-398	2843	+ New session
-399	2843	Unsaved changes
-400	2844	Same as last time, +7 days
-401	2851	Any
-402	2853	Everyone can join, also players whose level is not set yet.
-403	2854	<b>{0}</b> can join{1}{2} You can still add anyone yourself with "Add to list".
-404	2854	(every player whose level is set)
-405	2854	, and players whose level is not set yet.
-406	2854	. Players whose level is not set yet cannot.
-407	2855	Who can join
-408	2856	From level
-409	2856	To level
-410	2857	Players whose level is not set yet can join too
-411	2859	<b>On the list but outside this range:</b> {0}. They keep their spot; remove them from the list if they should not play.
-412	2859	unknown
-413	2876	🏐 Mixed games{0}
-414	2877	👥 {0} spots
-415	2878	(or level not set yet)
-416	2878	only
-417	2879	💶 {0} per person
-418	2879	{0} EUR
-419	2881	Spots are filled in sign-up order. If we’re full, we’ll add you to the waitlist. If a spot opens up, we’ll contact the next person on the list.
-420	2883	👉 Sign up: {0}
-421	2884	⏰ Sign-ups open {0}
-422	2884	⏰ Sign-ups are open (since {0})
-423	2891	Announcement
-424	2892	Copy text
-425	2891	Add the public link of the page in Settings so the announcement includes it.
-426	2892	Copy link
-427	2893	QR code of the sign-up page, to post with the announcement:
-428	2893	Save QR as image
-429	2902	The QR code could not be loaded; share the link instead.
-430	2908	Hi all, still to pay for {0}: {1}.{2} Thanks! 🙏
-431	2913	Paid: <b>{0}</b> of {1}{2}
-432	2913	· collected <b>{0}</b> · outstanding <b>{1}</b>
-433	2915	<b>Says paid:</b> {0}
+205	2669	Example data, so you can try the page. Everything here is editable.
+206	2669	Clear examples
+207	2681	Not paid
+208	2680	Part of a broken rule
+209	2683	Move here
+210	2683	+ add
+211	2684	· ø {0}
+212	2687	Court {0}
+213	2695	Final roster
+214	2697	Share on WhatsApp
+215	2697	Copy as text
+216	2696	<b>Bench:</b> {0}
+217	2709	now
+218	2715	Sign-ups open in
+219	2715	· synced with the server clock
+220	2715	· log in to sync with the server clock
+221	2727	{0} per person
+222	2738	Add to calendar:
+223	2738	Google Calendar
+224	2738	.ics file
+225	2746	You played this one{0}
+226	2746	· payment still open
+227	2746	You were on the bench for this one
+228	2746	This session has been played
+229	2747	Sign-ups are closed. The next date will appear here when the organizer opens it.
+230	2751	You're on the bench · B{0}
+231	2751	{0}You move up as soon as someone leaves.
+232	2751	You're first in line.
+233	2751	{0} ahead of you.
+234	2752	You're in · #{0}
+235	2752	Registered at {0} (server time). The list is in the order the server received sign-ups.
+236	2753	Saving your spot…
+237	2753	Your place counts from the moment it reaches the list, usually within a second.
+238	2754	Paid
+239	2754	Paid? waiting for the organizer to confirm
+240	2754	Pay {0}{1}
+241	2754	to {0}
+242	2754	Not paid yet
+243	2755	Not paid yet, take it back
+244	2755	I've paid
+245	2757	<b>Leave requested.</b> An organizer has to confirm it. Until then you keep your spot, so nobody moves up yet.
+246	2757	Changed your mind? Stay on the list
+247	2760	Your spot goes to the next person{0} right away.
+248	2760	on the bench
+249	2761	An organizer has to confirm this{0} You keep your spot until they confirm.
+250	2761	until {0} (3 hours before the start). After that you can leave right away.
+251	2762	<b>Leave the list?</b> {0}
+252	2762	No, stay
+253	2762	Yes, leave
+254	2762	Yes, ask to leave
+255	2763	Can't make it? Leave the list
+256	2763	An organizer kept you on the list. Talk to them if you really can't make it.
+257	2764	wants to leave
+258	2770	Also open to players whose level is not set yet.
+259	2770	Only for players in this range.
+260	2773	{0} spots, first come first served from the moment it opens. The server decides the order, so a changed clock on a phone makes no difference.
+261	2774	Full · the bench is full too
+262	2774	Full · join the bench
+263	2774	Join this session
+264	2774	All {0} spots and the {1} bench places are taken. A place frees up when someone leaves.
+265	2774	You'll be B{0}{1} and move up when someone leaves.
+266	2774	{0} spot{1} left. First come, first served.
+267	2776	No account yet?
+268	2776	Create one
+269	2776	Log in now, so you're ready
+270	2777	The organizer took you off this session's list. Message them if that's a mistake.
+271	2778	<b>You can't join this session: it is not open to your level.</b> It is for {0}, and your level is {1}. If you think your level is wrong, talk to an organizer.
+272	2781	<b>You can't join this session yet: your level has not been set.</b> It is for {0}, so an organizer has to set your level first. Ask an organizer.
+273	2782	The list is full
+274	2783	Join button appears when it opens
+275	2783	You're logged in as {0}. Keep this page open; it switches to the Join button by itself.
+276	2784	Put me on the bench
+277	2784	Join as {0}
+278	2790	you
+279	2794	The player says they have paid
+280	2794	says paid
+281	2795	Outside the level range of this session
+282	2796	paid
+283	2797	Remove
+284	2797	Keep
+285	2797	Remove from list
+286	2798	pending
+287	2802	· guest of {0}
+288	2802	joined {0}
+289	2802	wants to leave · waiting for an organizer
+290	2803	Wants to leave.
+291	2803	Let go
+292	2803	Keep on the list
+293	2807	level {0}
+294	2807	level unknown
+295	2808	Nobody yet. Be the first.
+296	2810	Name
+297	2810	Email (optional)
+298	2810	Add to list
+299	2812	<b>{0}{1} to leave:</b> {2}. Use "Let go" or "Keep" next to the name. More than 3 hours before the start, leaving needs an organizer's okay; closer to it people leave by themselves.
+300	2812	person wants
+301	2812	people want
+302	2813	Playing
+303	2813	{0} of {1}
+304	2814	Bench
+305	2813	Copy list
+306	2814	Empty. Anyone who joins after the list is full lands here, in order.
+307	2835	Attendance so far
+308	2835	{0} people
+309	2835	<b>Name</b><b>Played</b><b>Bench</b><b>No-show</b>{0}{1}
+310	2835	Left in the last 3 hours before the start
+311	2835	Late leave</b>
+312	2835	Late leave = left the list in the last 3 hours before the start. Only organizers see this column.
+313	2839	Previous sessions
+314	2840	Nothing yet. Each session lands here once the organizer marks it as played.
+315	2844	Last: {0}{1} · {2} signed up
+316	2844	Show all {0}
+317	2851	Teams for this session
+318	2852	Teams · {0}
+319	2852	Edit teams
+320	2853	No teams stored for this session.
+321	2853	Set teams
+322	2854	payment open
+323	2857	Delete this session for good? Its list, payments and teams are removed and it disappears from Previous sessions. Only the activity log keeps a line about it.{0}
+324	2857	Delete this session
+325	2857	Cancel
+326	2857	{0} sign-up{1} will be deleted.
+327	2858	Reopen this session
+328	2858	Delete this session…
+329	2858	Reopen puts it back among the open sessions with its list, for example to add someone. Payments and no-shows can be ticked right here.
+330	2859	{0} played{1}{2}{3}{4}
+331	2859	, {0} no-show
+332	2859	, {0} bench
+333	2859	· teams
+334	2859	· not marked as played
+335	2860	· {0} paid
+336	2863	Hide
+337	2869	Organizer (demo)
+338	2870	Organizer tools
+339	2870	This copy runs in demo mode on this device, so the organizer tools open without a login. On the live page the organizer just logs in with the account on the organizer list.
+340	2870	Open organizer tools
+341	2872	Activity log
+342	2872	Players{0}
+343	2872	Guide
+344	2872	· {0} unknown
+345	2872	Levels are now 1 to 10. {0} player{1} a level on the old 1–5 scale.
+346	2872	Open Players
+347	2872	still has
+348	2872	s still have
+349	2877	No session yet. Fill this in and start one.
+350	2878	<b>A new session, next to the {0}.</b> Nothing changes for {1}; players switch between the sessions with the tabs at the top of the page.
+351	2878	{0} open ones
+352	2878	open one
+353	2878	them
+354	2879	{0}: {1}{2} · {3} signed up ({4} paid){5}
+355	2879	Selected
+356	2879	Current
+357	2879	· the tabs at the top switch between the {0} open sessions
+358	2882	Place
+359	2882	Hall or beach court
+360	2883	Google Maps link
+361	2883	(optional)
+362	2886	Indoor / outdoor
+363	2886	Indoor
+364	2886	Outdoor
+365	2886	Games
+366	2886	(for the announcement)
+367	2886	e.g. 3v3 / 4v4
+368	2887	Roster
+369	2887	(players)
+370	2887	(max.)
+371	2887	Price per person
+372	2889	Duration (minutes)
+373	2890	Open:
+374	2890	Monday before, 20:00
+375	2890	3 days before, 20:00
+376	2890	1 week before, 20:00
+377	2890	Right away
+378	2891	Note for players (optional)
+379	2891	Bring a white or dark shirt
+380	2892	{0}</b> players play; after that
+381	2892	. The courts (2v2 to 5v5) are chosen when you generate the roster.{0}
+382	2880	New session
+383	2880	Session
+384	2881	Date
+385	2881	Time
+386	2884	Find the place on Google Maps
+387	2885	Paste a full link starting with https:// (or coordinates like 52.52, 13.40).
+388	2885	Open the place in Google Maps, tap Share, copy the link and paste it here (coordinates like 52.52, 13.40 work too). The map under the band and the announcement use it; without a link they use the place name.
+389	2889	Sign-ups open at
+390	2892	anyone can wait on the bench
+391	2892	up to <b>{0}</b> wait on the bench
+392	2892	Joins before the opening time don't count.
+393	2893	An odd roster count ({0}) can't be split into courts: teams need an even number. Use {1} or {2}.
+394	2895	Create session
+395	2895	Start the session
+396	2895	Enter the date first.
+397	2896	Update this session
+398	2896	+ New session
+399	2896	Unsaved changes
+400	2897	Same as last time, +7 days
+401	2904	Any
+402	2906	Everyone can join, also players whose level is not set yet.
+403	2907	<b>{0}</b> can join{1}{2} You can still add anyone yourself with "Add to list".
+404	2907	(every player whose level is set)
+405	2907	, and players whose level is not set yet.
+406	2907	. Players whose level is not set yet cannot.
+407	2908	Who can join
+408	2909	From level
+409	2909	To level
+410	2910	Players whose level is not set yet can join too
+411	2912	<b>On the list but outside this range:</b> {0}. They keep their spot; remove them from the list if they should not play.
+412	2912	unknown
+413	2929	🏐 Mixed games{0}
+414	2930	👥 {0} spots
+415	2931	(or level not set yet)
+416	2931	only
+417	2932	💶 {0} per person
+418	2932	{0} EUR
+419	2934	Spots are filled in sign-up order. If we’re full, we’ll add you to the waitlist. If a spot opens up, we’ll contact the next person on the list.
+420	2936	👉 Sign up: {0}
+421	2937	⏰ Sign-ups open {0}
+422	2937	⏰ Sign-ups are open (since {0})
+423	2944	Announcement
+424	2945	Copy text
+425	2944	Add the public link of the page in Settings so the announcement includes it.
+426	2945	Copy link
+427	2946	QR code of the sign-up page, to post with the announcement:
+428	2946	Save QR as image
+429	2955	The QR code could not be loaded; share the link instead.
+430	2961	Hi all, still to pay for {0}: {1}.{2} Thanks! 🙏
+431	2966	Paid: <b>{0}</b> of {1}{2}
+432	2966	· collected <b>{0}</b> · outstanding <b>{1}</b>
+433	2968	<b>Says paid:</b> {0}
 434	gone	Confirm {0}
-435	3046	it
+435	3099	it
 436	gone	all {0}
-437	2916	Payments
-438	2916	Everyone who plays has paid.
-439	2918	Email reminder ({0})
-440	2918	{0} · payment for {1}
-441	2919	Mark all {0} as paid?
-442	2919	Yes, all paid
-443	2919	Mark everyone paid
-444	2920	Still to pay: {0}
-445	2921	Remind on WhatsApp
-446	2921	Copy reminder
-447	2927	Delete this session for good? Its list, payments and teams are removed and it will not appear in Past sessions. Only the activity log keeps a line about it.{0}
-448	2935	Mark this session as played? Joining and leaving close and it moves to Previous sessions right away. Payments and no-shows can still be ticked there, and you can reopen it.
-449	2935	Tick anyone who didn't show up:
-450	2935	Mark as played
-451	2937	After the game: closes the list, records no-shows and moves the session to Previous sessions.
-452	2941	Levels & rules
-453	2941	Only organizers see these. Generating teams uses them.
-454	2943	· from the old pair fields
-455	2945	Hide levels & rules
-456	2945	Levels 1 to 10 ({0}). Tap the current number again for Unknown; unknown counts as {1} when teams are made. Everyone, also people who are not on this list:
-457	2945	Players
-458	2947	Rules between players on this list
-459	2948	Add or change rules
-460	2947	None of the rules is about two people on this list.
-461	2948	{0} more rule{1} about people who are not both here.
-462	2953	Email to players ({0})
-463	2953	{0} · teams for {1}
-464	2961	{0} paid of {1} signed up{2}.
-465	2961	· not paid yet: {0}
-466	2962	Open the roster
-467	2962	Generate roster
-468	2962	Teams are saved{0}.
-469	2962	· draft has unsaved changes
-470	2970	({0} players)
-471	2971	This session has no roster count. Set it in the session form first.
-472	2972	{0}: room for exactly {1} players.
-473	2973	These courts hold <b>{0}</b> players, but the roster is <b>{1}</b>. {2}{3}
-474	2973	Add room for {0} more.
-475	2973	That is {0} too many.
-476	2973	An odd roster count can never match; change it in the session form.
-477	2974	How many courts of each type? The roster has <b>{0}</b> spots{1}. People who often played together are grouped first and stay together on one court; strength only decides among what is left.
-478	2975	Generate teams
-479	2974	({0} paid so far)
-480	2979	{0}teams are split so their average levels are as close as possible.
-481	2979	People who often played together are grouped first and each group stays on one court (from {0} past session{1} with saved teams){2};
-482	2979	; players without a shared past go to the smaller courts when they are stronger
-483	2979	; the stronger group gets the lower court number
-484	2979	no saved teams from past sessions yet, so the strongest players (by rating) go to the smallest courts;
-485	2979	no saved teams from past sessions yet, so courts are mixed randomly;
-486	2985	court {0} {1}
-487	2988	<b>{0} of {1} rule{2} broken</b>
-488	2989	These rules cannot all be kept with these players and courts: no arrangement breaks fewer. Swap players by hand if a different rule should give way.
-489	2990	An arrangement with {0} exists: tap Regenerate, or swap the marked players.
-490	2990	only {0} broken
-491	2990	every rule kept
-492	2991	Swap the marked players, or tap Regenerate to let the page look for the arrangement that breaks the fewest rules.
-493	2992	The rule between these players is kept.
-494	2992	All {0} rules between these players are kept.
-495	3002	· not paid
-496	3002	Everyone is placed.
-497	3003	{0}. {1} Tap a player, then tap another to swap them, or tap "Move here" on a team. Dashed chips haven't paid.
-498	3005	Not in the roster
-499	3006	Regenerate
-500	3006	Pick other courts and generate again
-501	3006	Change courts
-502	3006	Close
-503	3006	Preview
-504	3006	Remove from roster
-505	3012	Back to editing
-506	3013	Export
-507	3014	PDF
-508	3014	HTML file
-509	3012	Saved
-510	3012	Save teams
-511	3012	Stored with the session{0}.
-512	3012	and shown to everyone on this page
-513	3012	Exporting also saves them.
-514	3020	Demo mode: everything is stored on this device only.
-515	3020	Connected to Firebase project <code>{0}</code>. Changes reach everyone instantly.
-516	3021	Reset the demo data on this device?
-517	3021	Reset
-518	3021	Reset demo data
-519	3022	Settings
-520	3022	Edit group settings
-521	3022	Organizer guide
-522	3024	Group name
-523	3024	Organizer name (shown next to the price)
-524	3025	Public link of this page (used in the announcement and calendar)
-525	3026	Save for everyone
-526	3027	Saved.
-527	3040	Level of {0}
+437	2969	Payments
+438	2969	Everyone who plays has paid.
+439	2971	Email reminder ({0})
+440	2971	{0} · payment for {1}
+441	2972	Mark all {0} as paid?
+442	2972	Yes, all paid
+443	2972	Mark everyone paid
+444	2973	Still to pay: {0}
+445	2974	Remind on WhatsApp
+446	2974	Copy reminder
+447	2980	Delete this session for good? Its list, payments and teams are removed and it will not appear in Past sessions. Only the activity log keeps a line about it.{0}
+448	2988	Mark this session as played? Joining and leaving close and it moves to Previous sessions right away. Payments and no-shows can still be ticked there, and you can reopen it.
+449	2988	Tick anyone who didn't show up:
+450	2988	Mark as played
+451	2990	After the game: closes the list, records no-shows and moves the session to Previous sessions.
+452	2994	Levels & rules
+453	2994	Only organizers see these. Generating teams uses them.
+454	2996	· from the old pair fields
+455	2998	Hide levels & rules
+456	2998	Levels 1 to 10 ({0}). Tap the current number again for Unknown; unknown counts as {1} when teams are made. Everyone, also people who are not on this list:
+457	2998	Players
+458	3000	Rules between players on this list
+459	3001	Add or change rules
+460	3000	None of the rules is about two people on this list.
+461	3001	{0} more rule{1} about people who are not both here.
+462	3006	Email to players ({0})
+463	3006	{0} · teams for {1}
+464	3014	{0} paid of {1} signed up{2}.
+465	3014	· not paid yet: {0}
+466	3015	Open the roster
+467	3015	Generate roster
+468	3015	Teams are saved{0}.
+469	3015	· draft has unsaved changes
+470	3023	({0} players)
+471	3024	This session has no roster count. Set it in the session form first.
+472	3025	{0}: room for exactly {1} players.
+473	3026	These courts hold <b>{0}</b> players, but the roster is <b>{1}</b>. {2}{3}
+474	3026	Add room for {0} more.
+475	3026	That is {0} too many.
+476	3026	An odd roster count can never match; change it in the session form.
+477	3027	How many courts of each type? The roster has <b>{0}</b> spots{1}. People who often played together are grouped first and stay together on one court; strength only decides among what is left.
+478	3028	Generate teams
+479	3027	({0} paid so far)
+480	3032	{0}teams are split so their average levels are as close as possible.
+481	3032	People who often played together are grouped first and each group stays on one court (from {0} past session{1} with saved teams){2};
+482	3032	; players without a shared past go to the smaller courts when they are stronger
+483	3032	; the stronger group gets the lower court number
+484	3032	no saved teams from past sessions yet, so the strongest players (by rating) go to the smallest courts;
+485	3032	no saved teams from past sessions yet, so courts are mixed randomly;
+486	3038	court {0} {1}
+487	3041	<b>{0} of {1} rule{2} broken</b>
+488	3042	These rules cannot all be kept with these players and courts: no arrangement breaks fewer. Swap players by hand if a different rule should give way.
+489	3043	An arrangement with {0} exists: tap Regenerate, or swap the marked players.
+490	3043	only {0} broken
+491	3043	every rule kept
+492	3044	Swap the marked players, or tap Regenerate to let the page look for the arrangement that breaks the fewest rules.
+493	3045	The rule between these players is kept.
+494	3045	All {0} rules between these players are kept.
+495	3055	· not paid
+496	3055	Everyone is placed.
+497	3056	{0}. {1} Tap a player, then tap another to swap them, or tap "Move here" on a team. Dashed chips haven't paid.
+498	3058	Not in the roster
+499	3059	Regenerate
+500	3059	Pick other courts and generate again
+501	3059	Change courts
+502	3059	Close
+503	3059	Preview
+504	3059	Remove from roster
+505	3065	Back to editing
+506	3066	Export
+507	3067	PDF
+508	3067	HTML file
+509	3065	Saved
+510	3065	Save teams
+511	3065	Stored with the session{0}.
+512	3065	and shown to everyone on this page
+513	3065	Exporting also saves them.
+514	3073	Demo mode: everything is stored on this device only.
+515	3073	Connected to Firebase project <code>{0}</code>. Changes reach everyone instantly.
+516	3074	Reset the demo data on this device?
+517	3074	Reset
+518	3074	Reset demo data
+519	3075	Settings
+520	3075	Edit group settings
+521	3075	Organizer guide
+522	3077	Group name
+523	3077	Organizer name (shown next to the price)
+524	3078	Public link of this page (used in the announcement and calendar)
+525	3079	Save for everyone
+526	3080	Saved.
+527	3093	Level of {0}
 528	gone	<b>{0} player{1} a level on the old 1–5 scale.</b> Convert {2} to the new scale (1→1, 2→3, 3→5, 4→7, 5→9)? The old numbers stay stored, and you can fine-tune every level afterwards. Until then these players count as Unknown.
-529	3046	has
-530	3046	s have
-531	3047	Yes, convert {0}
-532	3047	Convert the old levels
-533	3047	No, I set every level by hand
-534	3052	Everyone
-535	3053	picked {0} of 5 at sign-up (old scale)
-536	3054	Levels
-537	3054	Rules between players
+529	3099	has
+530	3099	s have
+531	3100	Yes, convert {0}
+532	3100	Convert the old levels
+533	3100	No, I set every level by hand
+534	3105	Everyone
+535	3106	picked {0} of 5 at sign-up (old scale)
+536	3107	Levels
+537	3107	Rules between players
 538	gone	Everyone with an account. A level is 1 to 10 ({0}) or Unknown. Only organizers set levels; each player sees their own on the main page. A session can be limited to certain levels.
-539	3058	Search name or email
-540	3060	Nobody matches.
-541	3060	No accounts yet.
-542	3066	{0} as
-543	3067	<b>{0}</b> and <b>{1}</b> {2}
-544	3067	No rules yet.
-545	3068	For making the teams: two players who must, or must not, be in the same team or on the same court. A rule counts whenever both are in a roster. If the rules cannot all be kept, the generator breaks as few as possible and shows you which ones.
-546	3069	Player
-547	3070	Rule
-548	3071	Other player
-549	3074	Add rule
-550	3074	Type a name and pick it from the suggestions.
-551	3075	Rules
-552	3076	<b>Pairs from the old "Keep together / Keep apart" fields</b> still count when teams are made{0}{1}. Turn them into rules to manage them here (together = same team, apart = not the same team).
-553	3076	Turn into {0} rule{1}
-554	3076	· together: {0}
-555	3076	· apart: {0}
-556	3083	an organizer
-557	3086	{0} rejoined (back of the queue)
-558	3087	{0} left the list{1}
-559	3088	{0} asked to leave
-560	3089	{0} took the leave request back
-561	3090	{0} let {1} leave{2}
-562	3091	{0} kept {1} on the list
-563	3092	{0} added {1} to the list
-564	3093	{0} removed {1} from the list{2}
-565	3094	{0} marked {1} as paid
-566	3095	{0} marked {1} as not paid
-567	3096	{0} marked {1} as no-show
-568	3097	{0} cleared the no-show for {1}
-569	3098	{0} marked the session as played{1}
-570	3099	{0} reopened the session
-571	3100	{0} started the session{1}
-572	3101	{0} deleted the session{1}
-573	3102	{0} changed the session{1}
-574	3103	{0} saved the teams
-575	3104	{0} set the level of {1}{2}
-576	3105	{0} rated {1}{2}
-577	3106	{0} converted the old levels to the 1–10 scale{1}
-578	3107	{0} added a rule{1}
-579	3108	{0} removed a rule{1}
-580	3109	{0} turned the old keep-together / keep-apart pairs into rules{1}
-581	3111	{0} created an account{1}
-582	3112	{0} is now {1}
-583	3112	{0} changed name
-584	3113	{0} says they have paid
-585	3114	{0} took back the payment note
-586	3115	{0} put {1} back on the list
-587	3116	{0} deleted their account
-588	3129	What happened
-589	3129	Type
-590	3129	Person
-591	3129	By
-592	3129	Detail
-593	3137	All sessions
-594	3137	· current
-595	3138	Everything
-596	3138	Joins
-597	3138	Leaves
-598	3138	Organizer changes
-599	3138	Accounts
-600	3141	Nothing matches these filters.
-601	3141	Nothing logged yet. Joins, leaves and organizer changes land here from now on.
-602	3142	Activity
-603	3142	Every join, leave and change, newest first. Only organizers can see this.
-604	3143	Filter by name
-605	3145	{0} entr{1}{2}
-606	3145	· showing the latest {0}
-607	3145	Download CSV
-608	3149	First come, first served. The first {0} on the list play; everyone after that is on the bench and moves up when someone leaves. The final roster is made from players who have paid.
-609	3160	Sign-ups are open for {0}!
-610	3160	Sign-ups are open!
-611	3198	: paid ✓
-612	3198	: not paid
-613	3198	: no-show
-614	3198	: was there
-615	3215	Playing ({0}/{1}):
-616	3216	Bench:
-617	3216	B{0}. {1}
-618	3217	Sign up: {0}
+539	3111	Search name or email
+540	3113	Nobody matches.
+541	3113	No accounts yet.
+542	3119	{0} as
+543	3120	<b>{0}</b> and <b>{1}</b> {2}
+544	3120	No rules yet.
+545	3121	For making the teams: two players who must, or must not, be in the same team or on the same court. A rule counts whenever both are in a roster. If the rules cannot all be kept, the generator breaks as few as possible and shows you which ones.
+546	3122	Player
+547	3123	Rule
+548	3124	Other player
+549	3127	Add rule
+550	3127	Type a name and pick it from the suggestions.
+551	3128	Rules
+552	3129	<b>Pairs from the old "Keep together / Keep apart" fields</b> still count when teams are made{0}{1}. Turn them into rules to manage them here (together = same team, apart = not the same team).
+553	3129	Turn into {0} rule{1}
+554	3129	· together: {0}
+555	3129	· apart: {0}
+556	3136	an organizer
+557	3139	{0} rejoined (back of the queue)
+558	3140	{0} left the list{1}
+559	3141	{0} asked to leave
+560	3142	{0} took the leave request back
+561	3143	{0} let {1} leave{2}
+562	3144	{0} kept {1} on the list
+563	3145	{0} added {1} to the list
+564	3146	{0} removed {1} from the list{2}
+565	3147	{0} marked {1} as paid
+566	3148	{0} marked {1} as not paid
+567	3149	{0} marked {1} as no-show
+568	3150	{0} cleared the no-show for {1}
+569	3151	{0} marked the session as played{1}
+570	3152	{0} reopened the session
+571	3153	{0} started the session{1}
+572	3154	{0} deleted the session{1}
+573	3155	{0} changed the session{1}
+574	3156	{0} saved the teams
+575	3157	{0} set the level of {1}{2}
+576	3158	{0} rated {1}{2}
+577	3159	{0} converted the old levels to the 1–10 scale{1}
+578	3160	{0} added a rule{1}
+579	3161	{0} removed a rule{1}
+580	3162	{0} turned the old keep-together / keep-apart pairs into rules{1}
+581	3164	{0} created an account{1}
+582	3165	{0} is now {1}
+583	3165	{0} changed name
+584	3166	{0} says they have paid
+585	3167	{0} took back the payment note
+586	3168	{0} put {1} back on the list
+587	3169	{0} deleted their account
+588	3182	What happened
+589	3182	Type
+590	3182	Person
+591	3182	By
+592	3182	Detail
+593	3190	All sessions
+594	3190	· current
+595	3191	Everything
+596	3191	Joins
+597	3191	Leaves
+598	3191	Organizer changes
+599	3191	Accounts
+600	3194	Nothing matches these filters.
+601	3194	Nothing logged yet. Joins, leaves and organizer changes land here from now on.
+602	3195	Activity
+603	3195	Every join, leave and change, newest first. Only organizers can see this.
+604	3196	Filter by name
+605	3198	{0} entr{1}{2}
+606	3198	· showing the latest {0}
+607	3198	Download CSV
+608	3202	First come, first served. The first {0} on the list play; everyone after that is on the bench and moves up when someone leaves. The final roster is made from players who have paid.
+609	3213	Sign-ups are open for {0}!
+610	3213	Sign-ups are open!
+611	3251	: paid ✓
+612	3251	: not paid
+613	3251	: no-show
+614	3251	: was there
+615	3268	Playing ({0}/{1}):
+616	3269	Bench:
+617	3269	B{0}. {1}
+618	3270	Sign up: {0}
 619	gone	opens {0}
 620	gone	levels {0}
 621	gone	unlimited
-622	3242	The list is full, including the bench.
-623	3245	Your profile has no name yet.
-624	3247	There is already a {0} on the list. If that is you from another account, log in with that account instead; otherwise ask the organizer.
-625	3266	Enter your email and password.
-626	3271	Enter the name to show on the list.
-627	3280	Enter your email.
-628	3282	If there is an account for {0}, a reset link is on its way. Check spam too.
-629	3313	Leave the list of every open session first.
-630	3315	Your account has been deleted.
-631	3316	The password is wrong.
-632	3316	For safety, log out, log in again and try once more.
-633	3319	Noted. The organizer will confirm it.
-634	3321	Confirmed: {0}
-635	3324	The QR code is not ready yet.
-636	3324	Could not save the QR code.
-637	3338	Reset link sent to {0}. Check spam too.
-638	3342	Enter a name.
-639	3344	That is already your name.
-640	3346	Name changed to {0}.
-641	3351	Enter your current password.
-642	3352	Use a new password with at least 6 characters.
-643	3353	The new passwords do not match.
-644	3355	Password changed.
-645	3356	The current password is wrong.
-646	3376	· {0} moves up from the bench
-647	3377	{0} stays on the list.
-648	3390	Enter both players.
-649	3392	Nobody here is called "{0}". Pick a name from the suggestions.
-650	3394	Pick two different players.
-651	3396	That rule already exists.
-652	3397	That contradicts a rule you already have: {0}. Remove that one first.
-653	3400	Rule added: {0}.
-654	3405	Rule removed: {0}.
-655	3405	Undo
-656	3410	The old pairs are rules now.
-657	3422	Converted {0} level{1} to the new scale.
-658	3432	{0} removed from the list{1}
-659	3432	{0} is back on the list.
-660	3435	Enter a name first.
-661	3436	Start a session first.
-662	3438	{0} is already on the list.
-663	3439	{0} added to the list.
-664	3441	Session updated
-665	3466	{0}. The announcement below is ready to share.
-666	3481	Session marked as played. It is under Previous sessions now.
-667	3481	Start next week's
-668	3487	Session reopened. It is back among the open sessions.
-669	3495	Session deleted{0}.
-670	3507	Filled in from the last session. Check it, then start the new session.
-671	3512	Marked {0} as paid
-672	3523	New teams generated
-673	3528	The courts have to hold exactly {0} players.
-674	3529	Teams generated
-675	3543	Tap a player first, then "Move here".
-676	3549	Teams saved
-677	3549	Already saved
-678	3553	Building PDF…
-679	3553	Could not build the PDF. Try the HTML file.
-680	3562	Demo data reset
-681	3581	Back online.
-682	3608	Demo: sign-ups open in 3 minutes
-683	3612	Demo: the session now starts in 2 hours
-684	2662	{0}d
-685	3466	Session started:
-686	3466	Session created:
+622	3295	The list is full, including the bench.
+623	3298	Your profile has no name yet.
+624	3300	There is already a {0} on the list. If that is you from another account, log in with that account instead; otherwise ask the organizer.
+625	3319	Enter your email and password.
+626	3324	Enter the name to show on the list.
+627	3333	Enter your email.
+628	3335	If there is an account for {0}, a reset link is on its way. Check spam too.
+629	3366	Leave the list of every open session first.
+630	3368	Your account has been deleted.
+631	3369	The password is wrong.
+632	3369	For safety, log out, log in again and try once more.
+633	3372	Noted. The organizer will confirm it.
+634	3374	Confirmed: {0}
+635	3377	The QR code is not ready yet.
+636	3377	Could not save the QR code.
+637	3391	Reset link sent to {0}. Check spam too.
+638	3395	Enter a name.
+639	3397	That is already your name.
+640	3399	Name changed to {0}.
+641	3404	Enter your current password.
+642	3405	Use a new password with at least 6 characters.
+643	3406	The new passwords do not match.
+644	3408	Password changed.
+645	3409	The current password is wrong.
+646	3429	· {0} moves up from the bench
+647	3430	{0} stays on the list.
+648	3443	Enter both players.
+649	3445	Nobody here is called "{0}". Pick a name from the suggestions.
+650	3447	Pick two different players.
+651	3449	That rule already exists.
+652	3450	That contradicts a rule you already have: {0}. Remove that one first.
+653	3453	Rule added: {0}.
+654	3458	Rule removed: {0}.
+655	3458	Undo
+656	3463	The old pairs are rules now.
+657	3475	Converted {0} level{1} to the new scale.
+658	3485	{0} removed from the list{1}
+659	3485	{0} is back on the list.
+660	3488	Enter a name first.
+661	3489	Start a session first.
+662	3491	{0} is already on the list.
+663	3492	{0} added to the list.
+664	3494	Session updated
+665	3519	{0}. The announcement below is ready to share.
+666	3534	Session marked as played. It is under Previous sessions now.
+667	3534	Start next week's
+668	3540	Session reopened. It is back among the open sessions.
+669	3548	Session deleted{0}.
+670	3560	Filled in from the last session. Check it, then start the new session.
+671	3565	Marked {0} as paid
+672	3576	New teams generated
+673	3581	The courts have to hold exactly {0} players.
+674	3582	Teams generated
+675	3596	Tap a player first, then "Move here".
+676	3602	Teams saved
+677	3602	Already saved
+678	3606	Building PDF…
+679	3606	Could not build the PDF. Try the HTML file.
+680	3615	Demo data reset
+681	3634	Back online.
+682	3661	Demo: sign-ups open in 3 minutes
+683	3665	Demo: the session now starts in 2 hours
+684	2711	{0}d
+685	3519	Session started:
+686	3519	Session created:
 687	gone	
-688	2915	Confirm it
-689	2915	Confirm all {0}
-690	3129	Time~log
-691	1373	I can't do it yet.
-692	1373	I can do it in practice or in easy conditions.
-693	1373	I can do it most of the time at normal match pace.
-694	1373	I can do it consistently, even in difficult conditions and at a fast match pace.
-695	1375	How long have you been playing volleyball regularly?
-696	1375	I haven't played regularly yet
-697	1375	Less than 6 months
-698	1375	6 months to 2 years
-699	1375	More than 2 years
-700	1376	How often have you played beach volleyball?
-701	1376	I have never played
-702	1376	I have played a few times
-703	1376	I play now and then
-704	1376	I play regularly
-705	1377	Can you direct an incoming ball to a teammate with a forearm pass?
-706	1378	Can you give a teammate a ball they can attack, using an overhand pass with your fingers?
-707	1379	Can you get your serve into the opponent's court consistently in a match?
-708	1379	I can get my serve into the opponent's court consistently, even under match pressure.
-709	1380	Can you receive the opponent's serve so that your teammate can set it?
-710	1381	Do you know where to move on the court when your team receives and when it attacks?
-711	1382	When attacking, can you send the ball to the area of the opponent's court that you choose?
-712	1383	Can you adjust your position to the opponent's hit and dig hard or short balls?
-713	1384	In a fast rally, can you read where the opponents stand and choose between a hard hit, a placed shot and a controlled ball?
-714	2482	Your suggested starting level · {0} — {1}
-715	2483	of 10 levels
-716	2484	This is where you start. An organizer can change your level at any time, for example after seeing you play.
-717	2485	Continue
-718	2486	Not now
-719	2487	Find your playing level
-720	2488	{0} of {1} answered
-721	2489	That was the last question. You answer only once: go back now if you want to change an answer.
-722	2491	Show my level
-723	2492	Back
-724	2492	Continue without a level
-725	2495	10 short questions about your volleyball. Your answers give your starting level (1 to 10), which decides which sessions you can join. You answer only once; an organizer can change the level later.
-726	2496	Question {0} of {1}
-727	2499	Next
-728	2507	One account per person, and one account to join every session. Names are unique in the group, so add a last name or initial if yours is common. After signing up you answer 10 short questions that give your starting level (1 to 10).
-729	2530	Pick the name that is shown on the list. After that come 10 short questions that give your starting level (1 to 10).
-730	2545	Create an account once and answer 10 questions about your level. After that, joining a session is one tap. Some sessions are only for certain levels; an organizer can change your level.
-731	2559	an organizer can change it
-732	2559	not set yet
-733	2616	Not set yet. Until then you can join every session that is open to all levels.
-734	2616	Answer the 10 questions
-735	3046	<b>{0} player{1} a level on the old 1–5 scale.</b> Convert {2} to the new scale (1→1, 2→3, 3→5, 4→7, 5→9)? The old numbers stay stored, and you can fine-tune every level afterwards. Until then these players count as Unknown and get the 10 level questions at their next visit.
-736	3053	answered the level questions
-737	3056	Everyone with an account. A level is 1 to 10 ({0}) or Unknown. A new player gets a starting level from the 10 questions; you can change every level here at any time. Each player sees their own on the main page. A session can be limited to certain levels.
-738	3110	{0} answered the level questions{1}
-739	3297	Your level could not be saved: this page is newer than the database rules. Please tell an organizer. You can continue without a level for now.
-740	1876	You can't rejoin after being removed.
-741	2451	Open session
-742	2899	The QR code could not be made; share the link instead.
-743	2943	not both in the roster
-744	2943	broken~rule
-745	2943	kept~rule
-746	2495	Only the level is saved, not your answers.
+688	2968	Confirm it
+689	2968	Confirm all {0}
+690	3182	Time~log
+691	1422	I can't do it yet.
+692	1422	I can do it in practice or in easy conditions.
+693	1422	I can do it most of the time at normal match pace.
+694	1422	I can do it consistently, even in difficult conditions and at a fast match pace.
+695	1424	How long have you been playing volleyball regularly?
+696	1424	I haven't played regularly yet
+697	1424	Less than 6 months
+698	1424	6 months to 2 years
+699	1424	More than 2 years
+700	1425	How often have you played beach volleyball?
+701	1425	I have never played
+702	1425	I have played a few times
+703	1425	I play now and then
+704	1425	I play regularly
+705	1426	Can you direct an incoming ball to a teammate with a forearm pass?
+706	1427	Can you give a teammate a ball they can attack, using an overhand pass with your fingers?
+707	1428	Can you get your serve into the opponent's court consistently in a match?
+708	1428	I can get my serve into the opponent's court consistently, even under match pressure.
+709	1429	Can you receive the opponent's serve so that your teammate can set it?
+710	1430	Do you know where to move on the court when your team receives and when it attacks?
+711	1431	When attacking, can you send the ball to the area of the opponent's court that you choose?
+712	1432	Can you adjust your position to the opponent's hit and dig hard or short balls?
+713	1433	In a fast rally, can you read where the opponents stand and choose between a hard hit, a placed shot and a controlled ball?
+714	2531	Your suggested starting level · {0} — {1}
+715	2532	of 10 levels
+716	2533	This is where you start. An organizer can change your level at any time, for example after seeing you play.
+717	2534	Continue
+718	2535	Not now
+719	2536	Find your playing level
+720	2537	{0} of {1} answered
+721	2538	That was the last question. You answer only once: go back now if you want to change an answer.
+722	2540	Show my level
+723	2541	Back
+724	2541	Continue without a level
+725	2544	10 short questions about your volleyball. Your answers give your starting level (1 to 10), which decides which sessions you can join. You answer only once; an organizer can change the level later.
+726	2545	Question {0} of {1}
+727	2548	Next
+728	2556	One account per person, and one account to join every session. Names are unique in the group, so add a last name or initial if yours is common. After signing up you answer 10 short questions that give your starting level (1 to 10).
+729	2579	Pick the name that is shown on the list. After that come 10 short questions that give your starting level (1 to 10).
+730	2594	Create an account once and answer 10 questions about your level. After that, joining a session is one tap. Some sessions are only for certain levels; an organizer can change your level.
+731	2608	an organizer can change it
+732	2608	not set yet
+733	2665	Not set yet. Until then you can join every session that is open to all levels.
+734	2665	Answer the 10 questions
+735	3099	<b>{0} player{1} a level on the old 1–5 scale.</b> Convert {2} to the new scale (1→1, 2→3, 3→5, 4→7, 5→9)? The old numbers stay stored, and you can fine-tune every level afterwards. Until then these players count as Unknown and get the 10 level questions at their next visit.
+736	3106	answered the level questions
+737	3109	Everyone with an account. A level is 1 to 10 ({0}) or Unknown. A new player gets a starting level from the 10 questions; you can change every level here at any time. Each player sees their own on the main page. A session can be limited to certain levels.
+738	3163	{0} answered the level questions{1}
+739	3350	Your level could not be saved: this page is newer than the database rules. Please tell an organizer. You can continue without a level for now.
+740	1925	You can't rejoin after being removed.
+741	2500	Open session
+742	2952	The QR code could not be made; share the link instead.
+743	2996	not both in the roster
+744	2996	broken~rule
+745	2996	kept~rule
+746	2544	Only the level is saved, not your answers.
+747	2772	Your level is not set yet
+748	2780	<b>You can't join this session yet: your level has not been set.</b> It is for {0}. Answer the 10 level questions to get your level; it takes about a minute.

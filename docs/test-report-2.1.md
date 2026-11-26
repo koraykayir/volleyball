@@ -163,3 +163,27 @@ So the order for the release is as before: **rules first, then the page.**
   sandbox. The demo page is the place to try the questions and the Turkish page on a phone.
 - In the PDF export the letters ş, ğ, ı and İ are written as s, g, i and I (its built-in font lacks them), as
   before for names.
+
+## Build v29 (26 November 2026, a few hours after 2.1 went live)
+
+Two changes to the card of a session that is not open to the player, made after looking at that warning on the
+live page:
+
+- The card was headed "Join this session" with "8 spots left. First come, first served." right above "You can't
+  join this session". It is now headed **"Not for your level"** (level outside the range) or **"Your level is not
+  set yet"** (no level), without the count of free spots, and without "Not open yet" and the countdown while
+  sign-ups are still closed.
+- Someone without a level who can still answer the level questions (an organizer who tapped "Not now") was told
+  that an organizer has to set the level. The warning now points to the ten questions and has a button that opens
+  them. A player who answered before and was set back to Unknown keeps the old text, because for them an organizer
+  does have to set it.
+
+Nothing changes in the rules or in the data; the page that was live (v28) and this one read and write the same
+things.
+
+New checks: run25 +3 (the heading for a level outside the range; the same before sign-ups open, without a
+countdown; heading and text for a player who was set back to Unknown) and run31 +4 (heading, text and button for an
+organizer after "Not now", in English and in Turkish; the button opens the questions; the Join button is back once
+the session is open to all levels). The two new texts are in the Turkish dictionary (735 texts).
+
+Full run on build v29: **34 suites, 1,145 checks, 0 failures.**

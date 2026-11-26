@@ -741,5 +741,7 @@ module.exports = {
  "not both in the roster": "ikisi birlikte kadroda değil",
  "broken~rule": "bozuldu",
  "kept~rule": "tutuldu",
- "Only the level is saved, not your answers.": "Yalnızca seviyen kaydedilir, cevapların kaydedilmez."
+ "Only the level is saved, not your answers.": "Yalnızca seviyen kaydedilir, cevapların kaydedilmez.",
+ "Your level is not set yet": "Seviyen henüz belirlenmedi",
+ "<b>You can't join this session yet: your level has not been set.</b> It is for {0}. Answer the 10 level questions to get your level; it takes about a minute.": "<b>Bu etkinliğe henüz katılamazsın: seviyen belirlenmemiş.</b> Etkinlik şunlar için: {0}. Seviyeni belirlemek için 10 seviye sorusunu yanıtla; yaklaşık bir dakika sürer."
 };

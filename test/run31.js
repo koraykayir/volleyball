@@ -145,6 +145,19 @@ const pick = async (page, v) => { await sleep(430); await (await page.$$('.svopt
   check('an organizer without a level gets the questions too, with "Not now"', /Question 1 of 10/.test(t) && !!(await org.$('[data-act="survey-skip"]')), t.slice(0, 120));
   await org.click('[data-act="survey-skip"]'); await sleep(200);
   check('"Not now": the organizer tools are reachable; the main page offers the questions', !(await org.$('.svcard')) && !!(await org.$('.org')) && !!(await org.$('.mylevel [data-act="survey-open"]')) && !('lvl' in (await dump())['players/uOrg2']));
+  // a session limited to levels, people without a level not allowed: the organizer's own card names the way out (v29)
+  await org.click('.lvfield .chip[data-lo="5"]'); await sleep(120); await org.uncheck('#evLvUnknown'); await sleep(80); await org.click('[data-act="ev-update"]'); await sleep(450);
+  const wOrg = await org.$eval('.lvwarn', e => { const c = e.closest('.card'); return { h3: [...c.querySelectorAll('h3')].map(h => h.textContent.trim()).join('|'), warn: e.textContent.replace(/\s+/g, ' ').trim(), card: c.textContent.replace(/\s+/g, ' ').trim(), btn: !!e.querySelector('[data-act="survey-open"]') }; }).catch(() => null);
+  check('no level yet and the questions still open: heading "Your level is not set yet", the warning points to the 10 questions with a button instead of "ask an organizer"', !!wOrg && wOrg.h3 === 'Your level is not set yet' && /You can't join this session yet: your level has not been set\./.test(wOrg.warn) && /levels 5–6 · Experienced/.test(wOrg.warn) && /Answer the 10 level questions to get your level/.test(wOrg.warn) && !/organizer/i.test(wOrg.warn) && wOrg.btn && !/Join this session/.test(wOrg.card) && !/spots? left/.test(wOrg.card) && !(await org.$('[data-act="join"]')), wOrg);
+  await org.click('.lang .lg[data-l="tr"]'); await sleep(200);
+  const wTr = await org.$eval('.lvwarn', e => ({ h3: e.closest('.card').querySelector('h3').textContent.trim(), warn: e.textContent.replace(/\s+/g, ' ').trim() }));
+  check('… the same in Turkish', wTr.h3 === 'Seviyen henüz belirlenmedi' && /seviyen belirlenmemiş\./.test(wTr.warn) && /10 seviye sorusunu yanıtla/.test(wTr.warn) && /10 soruyu yanıtla$/.test(wTr.warn), wTr);
+  await org.click('.lang .lg[data-l="en"]'); await sleep(200);
+  await org.click('.lvwarn [data-act="survey-open"]'); await sleep(200);
+  check('the button in the warning opens the questions', /Question 1 of 10/.test(await card(org)) && !!(await org.$('[data-act="survey-skip"]')));
+  await org.click('[data-act="survey-skip"]'); await sleep(150);
+  await org.click('.lvfield .chip[data-lo="0"]'); await sleep(120); await org.click('[data-act="ev-update"]'); await sleep(450); // open to all levels again for the rest
+  check('(the session is open to all levels again: Join button back, no warning)', !(await org.$('.lvwarn')) && !!(await org.$('[data-act="join"]')) && org.__errs.length === 0, org.__errs);
   await org.click('.mylevel [data-act="survey-open"]'); await sleep(150);
   check('"Answer the 10 questions" opens them again', /Question 1 of 10/.test(await card(org)));
   await org.click('[data-act="survey-skip"]'); await sleep(150);

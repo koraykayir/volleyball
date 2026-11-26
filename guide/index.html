@@ -414,13 +414,13 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <figure><img src="img/player-card.png" alt="Player card"><figcaption>After joining: position, payment state, "I've paid", leave, calendar.</figcaption></figure>
   <figure><img src="img/player-leave-confirm.png" alt="Leave confirmation"><figcaption>Leaving asks for confirmation and explains the 3-hour rule.</figcaption></figure>
   <figure><img src="img/player-account.png" alt="Account page"><figcaption>Account page: name, level, password, own record, delete account.</figcaption></figure>
-  <figure><img src="img/player-level-warning.png" alt="Level warning"><figcaption>A session that is not open to the player's level: a warning instead of the Join button.</figcaption></figure>
+  <figure><img src="img/player-level-warning.png" alt="Level warning"><figcaption>A session that is not open to the player's level: the card says so and explains why, instead of the Join button.</figcaption></figure>
 </div>
 <ul>
   <li>Anyone can look at the lists without an account; joining needs a login.</li>
   <li>A new player creates an account and answers the 10 level questions once (section 12); after that the page shows "Your level" and the Join button. Players who were already in the group and have no level get the same questions at their next visit.</li>
   <li>The card of each open session is at the top; with several open sessions they pick one there. A card shows the state of that session and where they stand in it. They can be on the list of more than one.</li>
-  <li>"Your level" is shown under the status line. For a session that is limited to certain levels the card says who it is for, and a player outside the range gets a warning that names the range and the own level (or says that the level has not been set yet) instead of the Join button.</li>
+  <li>"Your level" is shown under the status line. For a session that is limited to certain levels the card says who it is for, and a player outside the range gets a warning that names the range and the own level instead of the Join button; the card is then headed "Not for your level". Someone without a level reads "Your level is not set yet": if the level questions are still open to them (an organizer who tapped "Not now"), the warning has a button to the questions; if they answered before and an organizer set them back to Unknown, it tells them to ask an organizer.</li>
   <li>Players see name, position and registration time for everyone, plus "wants to leave" markers and no-shows after a game. They do not see emails or who has paid.</li>
   <li>The page tells them what happens to them: joined, moved up from the bench, marked paid, let go, kept, removed, list full, sign-ups open, session marked as played (with a short buzz on phones). The browser tab shows their position.</li>
   <li>Under Previous sessions their own line is marked "you", with "paid" or "payment open".</li>
@@ -490,7 +490,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <li><b>Then the page goes live.</b> The status line shows the new build once it is there.</li>
 </ol>
 <table>
-<tr><th>Version 2.1 (build v28)</th><th></th></tr>
+<tr><th>Version 2.1 (from build v28)</th><th></th></tr>
 <tr><td>Needs</td><td>The rules of 26 November 2026. They add one thing: a player may store the result of the level questions on the own profile, once (a level from 1 to 10 plus the server's time), with a line in the activity log. Everything else is unchanged, so the 2.0 page keeps working with them.</td></tr>
 <tr><td>If the page goes live before the rules</td><td>The level questions cannot be saved: the player gets a message, taps "Continue without a level" and uses the page as Unknown; the questions come back at the next visit. Joining, leaving, payments, sessions and levels set by organizers work either way.</td></tr>
 <tr><td>What it does to existing data</td><td>Nothing by itself: opening the page writes nothing. A profile gets a level and the time of the answer when its player answers the questions. Levels that exist stay as they are; players who have one are not asked. Running sessions carry on with their lists, order, payments and requests untouched, and their level ranges keep their numbers (only the group names changed).</td></tr>
@@ -506,9 +506,10 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 
 <section class="s" id="changelog">
 <h2>19. Changelog</h2>
-<p>The status line at the top of the page shows the version people see and, in brackets, the build: <b>Live · 2.1 (v28)</b>. The build number goes up with every deployment, so you can tell at a glance whether a change is live. The page reloads itself once when a newer build is published. The <a href="../docs/changelog-1.0.pdf">1.0 changelog with screenshots (PDF)</a> covers builds v11 to v16 in detail.</p>
+<p>The status line at the top of the page shows the version people see and, in brackets, the build: <b>Live · 2.1 (v29)</b>. The build number goes up with every deployment, so you can tell at a glance whether a change is live. The page reloads itself once when a newer build is published. The <a href="../docs/changelog-1.0.pdf">1.0 changelog with screenshots (PDF)</a> covers builds v11 to v16 in detail.</p>
 <table>
 <tr><th>Build</th><th>Date</th><th>What changed</th></tr>
+<tr><td>v29 · <b>2.1</b></td><td>26 Nov 2026</td><td>The card of a session that is not open to a player is headed "Not for your level" (or "Your level is not set yet") instead of "Join this session" with a count of free spots or a countdown. Someone without a level who can still answer the level questions (an organizer who tapped "Not now") is pointed to the questions, with a button, instead of being told to ask an organizer. Nothing changes in the rules or the data.</td></tr>
 <tr><td>v28 · <b>2.1</b></td><td>26 Nov 2026</td><td>Version 2.1. <b>Level questions:</b> every player without a level answers 10 short questions once (new players right after signing up, existing ones at their next visit); the answers give the starting level 1 to 10, shown as "Your suggested starting level · 4 — Developing". Only the level and the time of the answer are stored, not the answers; organizers can change the level at any time and can put their own questions off with "Not now". <b>Level groups</b> are now Basics 1–2, Developing 3–4, Experienced 5–6, Advanced 7–10 (the numbers of players and sessions stay as they are). <b>Turkish:</b> EN | TR in the top right corner of every screen switches the whole page; the first visit follows the phone's language, the choice is remembered per device; announcement, reminders, list and roster exports are written in the organizer's language. <b>Session card with one session too:</b> the card at the top (date, place, state, where you stand) is now also shown when only one session is open. Also: a message that is on screen follows the language switch; a double tap cannot answer two level questions; the demo's example log reads like a real one. Needs the rules of 26 November 2026 (section 18).</td></tr>
 <tr><td>v27 · <b>2.0</b></td><td>22 Nov 2026</td><td>Version 2.0. <b>Levels</b> are 1 to 10 (Basics 1–3, Experienced 4–6, Expert 7–10) or Unknown and are set by organizers only; sign-up no longer asks for one; every player sees the own level on the main page; a Players page lists every account with its level; the old 1–5 levels can be converted once (1→1, 2→3, 3→5, 4→7, 5→9, old numbers kept). <b>Who can join</b> per session: all levels or a range, with or without players whose level is not set, changeable while the session runs; players outside the range get a warning, and the server refuses their sign-up. <b>Several open sessions</b> at the same time, each with its own countdown, list, payments and roster, shown as tabs coloured by state; "+ New session" adds one without touching the others; "Mark as played" moves a session to Previous sessions, where organizers tick paid and no-show, reopen or delete it. <b>Rules between players</b> (must / must not be in the same team or on the same court) for all users; the generator keeps them and, when they cannot all be kept, breaks as few as possible and shows which. Also: a keep-together pair could make one team a player too big (fixed); generating teams for large rosters is about ten times faster. Needs the rules of November 2026 (section 18).</td></tr>
 <tr><td>v26</td><td>8 Nov 2026</td><td>"← Back to the list" stays at the top of the activity log, the account page and the sign-up page while scrolling; the same for this guide ("← Back to the page").</td></tr>
@@ -534,7 +535,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <tr><td>—</td><td>30 Oct 2026</td><td>First version of the sign-up page.</td></tr>
 </table>
 <a class="back" href="../">← Back to the page</a>
-<footer>Organizer guide for version 2.1 · updated 26 Nov 2026 (build v28)</footer>
+<footer>Organizer guide for version 2.1 · updated 26 Nov 2026 (build v29)</footer>
 </section>
 </div>
 </body>

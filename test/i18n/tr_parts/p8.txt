@@ -1,0 +1,2 @@
+747: Seviyen henüz belirlenmedi
+748: <b>Bu etkinliğe henüz katılamazsın: seviyen belirlenmemiş.</b> Etkinlik şunlar için: {0}. Seviyeni belirlemek için 10 seviye sorusunu yanıtla; yaklaşık bir dakika sürer.

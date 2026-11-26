@@ -1,4 +1,4 @@
-// The built files of build v28, as they would be published: the live page (real Firebase config, stand-in for the
+// The built files of build v29, as they would be published: the live page (real Firebase config, stand-in for the
 // SDK), the demo page, the version files, the rules file and its port, and nothing private in the repository.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const fs = require('fs'); const path = require('path'); const { execSync } = require('child_process');
@@ -10,7 +10,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const live = fs.readFileSync(REPO + '/index.html', 'utf8'), demo = fs.readFileSync(REPO + '/demo/index.html', 'utf8'), src = fs.readFileSync('/home/claude/fbwork/v12/index.html', 'utf8');
   const ver = /const APP_VERSION = '(v\d+)'/.exec(src)[1];
   check('demo/index.html is the source as it is; index.html differs from it only in the config line', demo === src && live.split('\n').length === demo.split('\n').length && live.split('\n').filter((l, i) => l !== demo.split('\n')[i]).length === 1 && /<script id="vb-config" type="application\/json">\{"firebase":\{/.test(live) && /"projectId":"volleyball-5fd70"/.test(live) && demo.includes('<script id="vb-config" type="application/json">{}</script>'));
-  check('build tag ' + ver + ' in the page, in version.txt and in demo/version.txt; label 2.1', ver === 'v28' && fs.readFileSync(REPO + '/version.txt', 'utf8').trim() === ver && fs.readFileSync(REPO + '/demo/version.txt', 'utf8').trim() === ver && /const APP_LABEL = '2\.1'/.test(src));
+  check('build tag ' + ver + ' in the page, in version.txt and in demo/version.txt; label 2.1', ver === 'v29' && fs.readFileSync(REPO + '/version.txt', 'utf8').trim() === ver && fs.readFileSync(REPO + '/demo/version.txt', 'utf8').trim() === ver && /const APP_LABEL = '2\.1'/.test(src));
   const rules = fs.readFileSync(REPO + '/firestore.rules', 'utf8');
   check('firestore.rules: level-gated joining and organizer-only levels are in; braces balance', /function mayJoin\(id\)/.test(rules) && (rules.match(/mayJoin\(/g) || []).length === 3 && /affectedKeys\(\)\.hasOnly\(\['level', 'name', 'lvl'\]\)/.test(rules) && !/sessionOpen\(/.test(rules) && (rules.match(/\{/g) || []).length === (rules.match(/\}/g) || []).length && (rules.match(/\(/g) || []).length === (rules.match(/\)/g) || []).length);
   check('firestore.rules: a player may store the level from the questions once (lvl + surveyAt, own profile, server time), with its log line', /affectedKeys\(\)\.hasOnly\(\['lvl', 'surveyAt'\]\)/.test(rules) && /!\('lvl' in resource\.data\) && !\('surveyAt' in resource\.data\)/.test(rules) && /request\.resource\.data\.surveyAt == request\.time/.test(rules) && /e\.type == 'level-self'/.test(rules));
@@ -38,7 +38,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); const reqs = []; p.on('request', r => { if (/^https?:/.test(r.url())) reqs.push(r.url()); });
   await p.route('**/*', r => (/^file:/.test(r.request().url()) ? r.continue() : r.abort()));
   await p.goto('file://' + REPO + '/index.html'); await sleep(500);
-  check('live build: runs in Firebase mode against project volleyball-5fd70 and shows "Live · 2.1 (v28)"', (await p.evaluate(() => window.__vb.S.data.mode)) === 'firebase' && (await p.evaluate(() => window.__fbConfig.projectId)) === 'volleyball-5fd70' && /Live · 2\.1 \(v28\)/.test(await p.textContent('.status')), await p.textContent('.status'));
+  check('live build: runs in Firebase mode against project volleyball-5fd70 and shows "Live · 2.1 (v29)"', (await p.evaluate(() => window.__vb.S.data.mode)) === 'firebase' && (await p.evaluate(() => window.__fbConfig.projectId)) === 'volleyball-5fd70' && /Live · 2\.1 \(v29\)/.test(await p.textContent('.status')), await p.textContent('.status'));
   check('live build: shows the session, Guide link would be guide/, no page errors', /Thursday 10 January/.test(await p.textContent('.band')) && errs.length === 0, errs);
   check('live build: only talks to Google Fonts, the Firebase SDK host and Google Maps (all blocked here)', reqs.every(u => /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|maps\.google\.com)\//.test(u)), [...new Set(reqs.map(u => u.split('/')[2]))]);
   await browser.close(); console.log('\n' + (fails ? fails + ' FAILURE(S)' : 'all build checks passed')); process.exit(fails ? 1 : 0);
