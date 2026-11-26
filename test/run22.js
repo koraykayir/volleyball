@@ -2,6 +2,7 @@
 // log line, page shows "No session scheduled yet", history unaffected, the organizer can start a new one; a played
 // session can be deleted too; players are not offered the button; rules enforced throughout.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8'); const RULES = fs.readFileSync(path.join(__dirname, 'fakerules.js'), 'utf8');
@@ -28,12 +29,12 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   const signupsOf = async sid => Object.keys(await dump()).filter(k => k.startsWith('signups/' + sid + '_')).length;
   const sid = await page.evaluate(() => window.__fake.store.get('config/app').currentSessionId);
   // a player sees no delete button
-  await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.fill('#auEmail', 'u1@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(400);
+  await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.fill('#auEmail', 'u1@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(400); await SV(page);
   check('player: no "Delete this session" anywhere', !(await page.$('[data-act="ev-delete-ask"]')) && (await page.textContent('.status')).includes('Player 02'));
   await page.click('.status [data-act="logout"]'); await sleep(200);
   // organizer
-  await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(400);
-  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(400); }
+  await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(400); await SV(page);
+  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(400); await SV(page); }
   check('organizer sees the delete button under the session', !!(await page.$('[data-act="ev-delete-ask"]')) && (await signupsOf(sid)) === 23);
   await page.click('[data-act="ev-delete-ask"]'); await sleep(100);
   check('confirm step names the consequences and the number of sign-ups', /Delete this session for good/.test(await page.textContent('.note.warn:has([data-act="ev-delete-yes"])')) && /23 sign-ups will be deleted/.test(await page.textContent('.note.warn:has([data-act="ev-delete-yes"])')) && !!(await page.$('[data-act="ev-delete-yes"]')));

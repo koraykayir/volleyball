@@ -1,6 +1,7 @@
 // Google Maps link: field with a "find on Maps" pin, validation, stored on the session, shown in the band,
 // in the announcement (with the opening time), in the calendar entries; copied to next week's session; demo page.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8'); const RULES = fs.readFileSync(path.join(__dirname, 'fakerules.js'), 'utf8');
@@ -16,8 +17,8 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   await page.goto('file://' + p); await sleep(300);
   const dump = () => page.evaluate(() => window.__fake.dump());
   const denials = () => page.evaluate(() => (window.__fake.denials || []).map(d => d.join(' + ')));
-  await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(400);
-  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(400); }
+  await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(400); await SV(page);
+  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(400); await SV(page); }
   // field + pin
   check('Maps link field present, no pin while the place is empty', !!(await page.$('#evMapUrl')) && !(await page.$('a.pick')));
   await page.fill('#evDate', '24-12-2026'); await page.fill('#evTime', '19:00'); await page.fill('#evPlace', 'East61 Berlin'); await sleep(100);

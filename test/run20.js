@@ -2,6 +2,7 @@
 // no-shows at "Mark as played" write one batch each. Firestore allows at most 20 rule document-access calls per
 // batched write (the rules port enforces that), so these must be split into small batches.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8'); const RULES = fs.readFileSync(path.join(__dirname, 'fakerules.js'), 'utf8');
@@ -28,8 +29,8 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   const noshowCount = async () => { const d = await dump(); return Object.keys(d).filter(k => k.startsWith('signups/')).filter(k => d[k].noshow).length; };
   const logs = async type => { const d = await dump(); return Object.keys(d).filter(k => k.startsWith('log/')).map(k => d[k]).filter(e => !type || e.type === type); };
   // organizer in
-  await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(300);
-  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(300); }
+  await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('[data-act="auth-google"]'); await sleep(300); await SV(page);
+  if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(300); await SV(page); }
   check('organizer logged in, 16 playing + 2 bench, 12 claims', (await page.textContent('.status')).includes('organizer') && (await page.$$('.row')).length === 18);
   // 1. confirm the 12 "I've paid" claims in one go
   await page.click('[data-act="claims-confirm"]'); await sleep(900);

@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -26,7 +27,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('title while logged out: Open / Bench open', /^(Open|Bench open) · /.test(await title()), await title());
   // ---- join → confirmation, bench position, title
   await page.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250);
+  await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250); await SV(page);
   await page.click('button[data-act="join"]'); await sleep(300);
   check('join: toast confirms the bench position', (await toastText()).includes("You're on the bench · B1"), await toastText());
   check('title shows the own position (B1)', (await title()).startsWith('B1 · '), await title());
@@ -82,7 +83,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ---- organizer side
   await page.click('.status [data-act="logout"]'); await sleep(100);
   await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan'));
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); await page.click('[data-act="profile-save"]'); await sleep(300);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); await SV(page); await page.click('[data-act="profile-save"]'); await sleep(300); await SV(page);
   check('organizer: Update button disabled until something changes, no "Unsaved changes" pill', !!(await page.$('[data-act="ev-update"][disabled]')) && !(await app()).includes('Unsaved changes'));
   await page.fill('#evPlace', 'Beach'); await sleep(120);
   check('organizer: typing enables Update and shows the pill', !(await page.$('[data-act="ev-update"][disabled]')) && (await app()).includes('Unsaved changes'));
@@ -111,7 +112,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const c2 = await browser.newContext({ viewport: { width: 390, height: 900 } }); const p2 = await c2.newPage(); const e2 = []; p2.on('pageerror', e => e2.push(e.message));
   await p2.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p2.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); await p2.goto('file://' + SRC); await sleep(200);
   await p2.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await p2.fill('#auName', 'Mia B'); await p2.fill('#auEmail', 'mb@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-register"]'); await sleep(100);
+  await p2.fill('#auName', 'Mia B'); await p2.fill('#auEmail', 'mb@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-register"]'); await sleep(100); await SV(p2);
   await p2.click('button[data-act="join"]'); await sleep(200);
   const t2 = await p2.evaluate(() => document.querySelector('#vb-toast').textContent);
   check('demo: join confirmation + title', t2.includes("You're on the bench · B2") && (await p2.title()).startsWith('B2 · '), [t2, await p2.title()]);

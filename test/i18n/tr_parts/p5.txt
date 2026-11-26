@@ -1,0 +1,6 @@
+684: {0}g
+685: Etkinlik başlatıldı:
+686: Etkinlik oluşturuldu:
+688: Onayla
+689: Hepsini onayla ({0})
+690: Zaman

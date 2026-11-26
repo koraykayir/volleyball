@@ -1,18 +1,19 @@
-// Random walk through the demo page (build v27): hundreds of random taps on anything tappable, as an organizer and
+// Random walk through the demo page (build v28): hundreds of random taps on anything tappable, as an organizer and
 // as a player, on two seeds each. The page must never throw, never go blank, and the data must stay well-formed
 // (every open session exists and is not played; every sign-up belongs to a session; teams never hold a player twice).
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 let fails = 0; const check = (n, c, x) => { if (c) console.log('ok   ' + n); else { fails++; console.log('FAIL ' + n + (x !== undefined ? ' :: ' + JSON.stringify(x).slice(0, 1500) : '')); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
 (async () => {
   const browser = await chromium.launch();
   for (const role of ['organizer', 'player']) for (const seed of (process.env.SEEDS || '11,4242').split(',').map(Number)) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss().catch(() => {}));
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, locale: process.env.LOCALE || 'en-GB' }); const p = await ctx.newPage(); const errs = []; // LOCALE=tr-TR starts the walk on the Turkish page (the EN | TR toggle is tapped at random either way) p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss().catch(() => {}));
     await p.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); await p.route('https://wa.me/**', r => r.abort()); await p.route('https://calendar.google.com/**', r => r.abort());
     await p.goto('file://' + SRC); await sleep(400);
     if (role === 'organizer') { await p.click('[data-act="org-open"]'); await sleep(60); await p.click('[data-act="org-demo"]'); await sleep(200); }
-    else { await p.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(80); await p.fill('#auName', 'Monkey'); await p.fill('#auEmail', 'm@example.com'); await p.fill('#auPass', 'secret1'); await p.click('[data-act="auth-register"]'); await sleep(300); }
+    else { await p.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(80); await p.fill('#auName', 'Monkey'); await p.fill('#auEmail', 'm@example.com'); await p.fill('#auPass', 'secret1'); await p.click('[data-act="auth-register"]'); await sleep(300); await SV(p); }
     const steps = +(process.env.STEPS || 450); let done = 0; const hist = [];
     const res = await p.evaluate(async ({ steps, seed, role }) => {
       let s = seed; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; const pick = a => a[Math.floor(rnd() * a.length)];

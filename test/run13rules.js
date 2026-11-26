@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -17,7 +18,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('login page: "How it works" too', (await p.textContent('.authcard')).includes('How it works') && (await p.textContent('.authcard')).includes('3 hours'));
   // register + join
   await p.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(50);
-  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'k@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(100);
+  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'k@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(100); await SV(p);
   await p.click('button[data-act="join"]'); await sleep(150);
   // 4. I've paid + bank details
   check('own card: just an I-have-paid checkbox, no payment link or bank details', !!(await p.$('input[data-act="paid-claim"]')) && !(await p.$('[data-act="pay-copy"]')) && !(await p.textContent('.card')).includes('Pay online') && !(await p.textContent('.card')).includes('IBAN'));
@@ -119,7 +120,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const q = await c2.newPage(); const e2 = []; q.on('pageerror', e => e2.push(e.message)); await q.route('**/cdn.jsdelivr.net/**', r => r.abort()); await q.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' }));
   await q.goto('file://' + cfgPath); await sleep(300);
   await q.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await q.fill('#auName', 'Koray'); await q.fill('#auEmail', 'koray@example.com'); await q.fill('#auPass', 'secret12'); await q.click('[data-act="auth-register"]'); await sleep(250);
+  await q.fill('#auName', 'Koray'); await q.fill('#auEmail', 'koray@example.com'); await q.fill('#auPass', 'secret12'); await q.click('[data-act="auth-register"]'); await sleep(250); await SV(q);
   await q.click('button[data-act="join"]'); await sleep(250);
   check('firebase: no payment link even if the config has one', !(await q.textContent('.card')).includes('Pay online') && !(await q.$('a[href="https://paypal.me/x"]')));
   await q.click('[data-act="paid-claim"]'); await sleep(250);
@@ -141,7 +142,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('delete: toast', (await q.evaluate(() => document.querySelector('#vb-toast').textContent)).includes('Your account has been deleted'));
   // Google account: popup re-auth path
   await q.evaluate(() => window.__fake.setGoogleEmail('g@example.com', 'Gina'));
-  await q.click('.card button[data-act="auth-open"]'); await q.click('[data-act="auth-google"]'); await sleep(200); await q.click('[data-act="profile-save"]'); await sleep(300);
+  await q.click('.card button[data-act="auth-open"]'); await q.click('[data-act="auth-google"]'); await sleep(200); await SV(q); await q.click('[data-act="profile-save"]'); await sleep(300); await SV(q);
   await q.click('.status button[data-act="account-open"]'); await sleep(200); await q.click('[data-act="account-delete-ask"]'); await sleep(80);
   check('delete (Google): no password field, explains the Google confirmation', !(await q.$('#acDelPw')) && (await q.textContent('.authcard')).includes('Google will ask you'));
   await q.click('[data-act="account-delete-yes"]'); await sleep(400);

@@ -2,6 +2,7 @@
 // 2. Two devices at once on the shared stand-in: organizer and player see each other's changes live.
 // 3. Narrow phone (320 px) with long names, venue and note, light and dark: screenshots + overflow check.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const OUT = '/tmp/claude-0/-home-claude/82e4117e-3441-59d5-9fb9-4e4b0005f9db/scratchpad';
@@ -37,12 +38,12 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
     for (const p of [A, B]) { await p.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); await p.goto('file://' + fp); await sleep(300); }
     const rows = p => p.$$eval('.row', rs => rs.map(r => r.querySelector('.pos').textContent + ':' + r.querySelector('.n').textContent.trim()));
     // A: player registers and joins
-    await A.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(80); await A.fill('#auName', 'Ana'); await A.fill('#auEmail', 'ana@example.com'); await A.fill('#auPass', 'secret12'); await A.click('[data-act="auth-register"]'); await sleep(500);
+    await A.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(80); await A.fill('#auName', 'Ana'); await A.fill('#auEmail', 'ana@example.com'); await A.fill('#auPass', 'secret12'); await A.click('[data-act="auth-register"]'); await sleep(500); await SV(A);
     await A.click('button[data-act="join"]'); await sleep(500);
     check('device B (logged out) sees Ana join without refresh', JSON.stringify(await rows(B)) === JSON.stringify(['1:Ana']), await rows(B));
     // B: organizer logs in, adds two people by hand → A sees them, Ana stays first
-    await B.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await B.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await B.click('[data-act="auth-google"]'); await sleep(400);
-    if (await B.$('[data-act="profile-save"]')) { await B.click('[data-act="profile-save"]'); await sleep(400); }
+    await B.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await B.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await B.click('[data-act="auth-google"]'); await sleep(400); await SV(B);
+    if (await B.$('[data-act="profile-save"]')) { await B.click('[data-act="profile-save"]'); await sleep(400); await SV(B); }
     await B.fill('#addName', 'Ben'); await B.click('[data-act="add-player"]'); await sleep(400); await B.fill('#addName', 'Cem'); await B.click('[data-act="add-player"]'); await sleep(500);
     check('device A sees the organizer\'s additions live (Cem on the bench)', JSON.stringify(await rows(A)) === JSON.stringify(['1:Ana', '2:Ben', 'B1:Cem']), await rows(A));
     // A: Ana asks to leave → B sees the request, approves → A sees it and Cem moves up on both

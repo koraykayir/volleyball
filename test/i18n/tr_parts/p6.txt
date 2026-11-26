@@ -1,0 +1,49 @@
+691: Henüz yapamıyorum.
+692: Antrenmanda veya kolay koşullarda yapabiliyorum.
+693: Normal maç temposunda çoğu zaman yapabiliyorum.
+694: Zor koşullarda ve hızlı maç temposunda da düzenli olarak yapabiliyorum.
+695: Ne kadar zamandır düzenli voleybol oynuyorsun?
+696: Henüz düzenli oynamadım
+697: 6 aydan az
+698: 6 ay–2 yıl
+699: 2 yıldan fazla
+700: Plaj voleybolunu ne sıklıkla oynadın?
+701: Hiç oynamadım
+702: Birkaç kez oynadım
+703: Ara sıra oynuyorum
+704: Düzenli oynuyorum
+705: Manşetle gelen topu takım arkadaşına yönlendirebiliyor musun?
+706: Parmak pasla takım arkadaşına hücum edebileceği bir top verebiliyor musun?
+707: Servisini maçta düzenli olarak rakip sahaya atabiliyor musun?
+708: Maç baskısı altında da servisimi düzenli olarak rakip sahaya atabiliyorum.
+709: Rakibin servisini, takım arkadaşının pas verebileceği şekilde karşılayabiliyor musun?
+710: Takımın topu karşılarken ve hücum ederken sahada nereye geçeceğini biliyor musun?
+711: Hücumda topu rakip sahada seçtiğin bölgeye gönderebiliyor musun?
+712: Rakibin vuruşuna göre yerini değiştirip sert ya da kısa topları çıkarabiliyor musun?
+713: Hızlı bir rallide rakibin yerleşimine bakıp sert vuruş, plase veya kontrollü top arasında seçim yapabiliyor musun?
+714: Önerilen başlangıç seviyen · {0} — {1}
+715: 10 seviye üzerinden
+716: Buradan başlıyorsun. Bir organizatör seviyeni istediği zaman değiştirebilir, örneğin seni oynarken gördükten sonra.
+717: Devam et
+718: Şimdi değil
+719: Oyun Seviyeni Belirle
+720: {1} sorudan {0} tanesi yanıtlandı
+721: Bu son soruydu. Anketi yalnızca bir kez doldurabilirsin: bir cevabı değiştirmek istiyorsan şimdi geri dön.
+722: Seviyemi göster
+723: Geri
+724: Seviye olmadan devam et
+725: Voleybolunla ilgili 10 kısa soru. Cevapların başlangıç seviyeni (1–10) belirler; hangi etkinliklere katılabileceğin buna bağlıdır. Anketi yalnızca bir kez doldurursun; bir organizatör seviyeni sonradan değiştirebilir.
+726: Soru {0} / {1}
+727: İleri
+728: Kişi başına tek hesap; bu hesapla her etkinliğe katılırsın. Grupta isimler benzersizdir, isminin aynısı varsa soyadını ya da baş harfini ekle. Kayıttan sonra başlangıç seviyeni (1–10) belirleyen 10 kısa soruyu yanıtlarsın.
+729: Listede görünecek ismi seç. Ardından başlangıç seviyeni (1–10) belirleyen 10 kısa soru gelir.
+730: Bir kez hesap oluştur ve seviyenle ilgili 10 soruyu yanıtla. Sonrasında bir etkinliğe katılmak tek dokunuş. Bazı etkinlikler yalnızca belirli seviyelere açıktır; bir organizatör seviyeni değiştirebilir.
+731: bir organizatör değiştirebilir
+732: henüz belirlenmedi
+733: Henüz belirlenmedi. O zamana kadar tüm seviyelere açık her etkinliğe katılabilirsin.
+734: 10 soruyu yanıtla
+735: <b>{0} oyuncunun seviyesi eski 1–5 ölçeğinde.</b> Yeni ölçeğe dönüştürülsün mü (1→1, 2→3, 3→5, 4→7, 5→9)? Eski sayılar saklanır ve sonrasında her seviyeye ince ayar yapabilirsin. O zamana kadar bu oyuncular Bilinmiyor sayılır ve bir sonraki girişlerinde 10 seviye sorusunu yanıtlarlar.
+736: seviye sorularını yanıtladı
+737: Hesabı olan herkes. Seviye 1–10 arasıdır ({0}) ya da Bilinmiyor. Yeni bir oyuncu başlangıç seviyesini 10 sorudan alır; her seviyeyi burada istediğin zaman değiştirebilirsin. Her oyuncu kendi seviyesini ana sayfada görür. Bir etkinlik belirli seviyelerle sınırlanabilir.
+738: {0} seviye sorularını yanıtladı{1}
+739: Seviyen kaydedilemedi: bu sayfa veritabanı kurallarından daha yeni. Lütfen bir organizatöre haber ver. Şimdilik seviye olmadan devam edebilirsin.

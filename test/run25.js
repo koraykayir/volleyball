@@ -3,6 +3,7 @@
 // the Join button and the rules refuse their sign-up; people already on the list keep their spot and are shown to
 // the organizer. Runs against the rules port (v27); the last part uses the live page (v26) against the same data.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
 const OLD = '/home/claude/fbwork/v12/index.v26.html';
@@ -13,7 +14,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
 const EMPTY = '<script id="vb-config" type="application/json">{}</script>';
 const seed = () => { if (window.top !== window) return;
   const f = window.__fake; const d = new Date(); d.setDate(d.getDate() + 2); const id = d.toISOString().slice(0, 10); window.__sid = id;
-  const P = [['uOrg', 'Gürkan', {}], ['uAna', 'Ana', { lvl: 5 }], ['uBen', 'Ben', { lvl: 8 }], ['uCem', 'Cem', { lvl: 2 }], ['uDia', 'Dia', {}], ['uEve', 'Eve', { lvl: 10 }], ['uFay', 'Fay', { level: 3 }]];
+  const P = [['uOrg', 'Gürkan', { surveyAt: new f.Timestamp(4) }], ['uAna', 'Ana', { lvl: 5 }], ['uBen', 'Ben', { lvl: 8 }], ['uCem', 'Cem', { lvl: 2 }], ['uDia', 'Dia', { surveyAt: new f.Timestamp(5) }], ['uEve', 'Eve', { lvl: 10 }], ['uFay', 'Fay', { level: 3, surveyAt: new f.Timestamp(6) }]];   // Dia and Fay answered the questions once and were set back to Unknown: not asked again
   P.forEach(([uid, name]) => f.seedAccount((uid === 'uOrg' ? 'organizer' : name.toLowerCase()) + '@example.com', { uid, name }));
   if (f.store.size) return;
   f.seed('admins/organizer@example.com', {}); f.seed('config/app', { title: 'T', organizer: 'Gürkan', currentSessionId: id, pageUrl: 'https://example.com/v/' });
@@ -24,7 +25,7 @@ const seed = () => { if (window.top !== window) return;
   f.seed('ratings/handy', { name: 'Handy', r10: 3 });
 };
 const mkPage = async (ctx, file) => { const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route('**/cdn.jsdelivr.net/**', r => r.abort()); await page.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); page.__errs = errs; await page.goto('file://' + file); await sleep(300); return page; };
-const google = async (page, email, name) => { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(([e, n]) => window.__fake.setGoogleEmail(e, n), [email, name]); await page.click('[data-act="auth-google"]'); await sleep(350); };
+const google = async (page, email, name) => { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(([e, n]) => window.__fake.setGoogleEmail(e, n), [email, name]); await page.click('[data-act="auth-google"]'); await sleep(350); await SV(page); };
 (async () => {
   const p = path.join(__dirname, 'fb25.html'); fs.writeFileSync(p, fs.readFileSync(SRC, 'utf8').replace(EMPTY, CFG));
   const pOld = path.join(__dirname, 'fb25old.html'); fs.writeFileSync(pOld, fs.readFileSync(OLD, 'utf8').replace(EMPTY, CFG));
@@ -45,30 +46,33 @@ const google = async (page, email, name) => { await page.click('.status [data-ac
   check('summary: everyone can join', /Everyone can join/.test(await org.textContent('#lvSummary')));
   check('no level pill in the band, no marks in the list, no level line in the announcement', !/Level/.test(await org.textContent('.band .ev-meta')) && !(await org.$('.row .pill.warn')) && !/📊/.test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))));
   check('player card without a range shows no level pill', !(await dev.Ana.$('.lvfor')) && !!(await dev.Ana.$('[data-act="join"]')));
-  await org.click('.lvfield .chip[data-lo="4"]'); await sleep(150);
-  check('preset Experienced: selects show 4 and 6, the chip is selected, unsaved changes', (await org.inputValue('#evLvMin')) === '4' && (await org.inputValue('#evLvMax')) === '6' && (await org.textContent('.lvfield .chip.sel')) === 'Experienced 4–6' && !!(await org.$('.pill.dirty')) && !(await org.$eval('#evLvUnknown', el => el.disabled)));
-  check('summary names the range and says unknown levels cannot join', /Levels 4–6 · Experienced can join\. Players whose level is not set yet cannot\./.test(await org.textContent('#lvSummary')), await org.textContent('#lvSummary'));
+  check('shortcuts follow the groups: All levels, Basics 1–2, Developing 3–4, Experienced 5–6, Advanced 7–10', (await org.$$eval('.lvfield .chip', els => els.map(e => e.textContent.trim()).join('|'))) === 'All levels|Basics 1–2|Developing 3–4|Experienced 5–6|Advanced 7–10', await org.$$eval('.lvfield .chip', els => els.map(e => e.textContent.trim())));
+  await org.click('.lvfield .chip[data-lo="5"]'); await sleep(150);
+  check('shortcut Experienced: selects show 5 and 6, the chip is selected, unsaved changes', (await org.inputValue('#evLvMin')) === '5' && (await org.inputValue('#evLvMax')) === '6' && (await org.textContent('.lvfield .chip.sel')) === 'Experienced 5–6' && !!(await org.$('.pill.dirty')) && !(await org.$eval('#evLvUnknown', el => el.disabled)) && /Levels 5–6 · Experienced can join/.test(await org.textContent('#lvSummary')));
+  await org.selectOption('#evLvMin', '4'); await sleep(150);
+  check('a range across two groups (4 to 6) picked by hand: no shortcut is marked', (await org.inputValue('#evLvMin')) === '4' && (await org.inputValue('#evLvMax')) === '6' && !(await org.$('.lvfield .chip.sel')));
+  check('summary names the range and says unknown levels cannot join', /Levels 4–6 can join\. Players whose level is not set yet cannot\./.test(await org.textContent('#lvSummary')), await org.textContent('#lvSummary'));
   check('preview before saving: Ben (8), Dia (unknown) and Handy (3) are outside', /Ben \(8\), Dia \(unknown\), Handy \(3\)/.test(await org.textContent('#lvOutside')), await org.textContent('#lvOutside').catch(() => null));
   check('nothing stored yet', (await sess()).minLevel === undefined);
   await org.click('[data-act="ev-update"]'); await sleep(400);
   let s = await sess();
   check('saved on the running event: minLevel 4, maxLevel 6, allowUnknown false; everything else untouched', s.minLevel === 4 && s.maxLevel === 6 && s.allowUnknown === false && s.capacity === 8 && s.place === 'East61' && s.status === 'open' && s.price === '8 €', s);
   check('logged: levels all → 4–6', (await logs('session-update')).some(e => /levels all → 4–6/.test(e.detail)), await logs('session-update'));
-  check('band shows the range', /Levels 4–6 · Experienced/.test(await org.textContent('.band .ev-meta')), await org.textContent('.band .ev-meta'));
+  check('band shows the range', /Levels 4–6/.test(await org.textContent('.band .ev-meta')), await org.textContent('.band .ev-meta'));
   const pills = await org.$$eval('.row', els => els.map(e => e.querySelector('.n').textContent.trim() + ':' + [...e.querySelectorAll('.pill.warn')].map(x => x.textContent).join('/')));
   check('people already on the list stay; the organizer sees who is outside', pills.join('|') === 'Ben:level 8|Dia:level unknown|Handy:level 3', pills);
-  check('announcement has the level line', /📊 Levels 4–6 · Experienced only/.test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))), await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm)));
+  check('announcement has the level line', /📊 Levels 4–6 only/.test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))), await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm)));
 
   // ---- 2. players
-  check('Ana (5): sees who the event is for and can join', /Levels 4–6 · Experienced/.test(await dev.Ana.textContent('.lvfor')) && /Only for players in this range/.test(await dev.Ana.textContent('.lvfor')) && !!(await dev.Ana.$('[data-act="join"]')) && !(await dev.Ana.$('.lvwarn')));
+  check('Ana (5): sees who the event is for and can join', /Levels 4–6/.test(await dev.Ana.textContent('.lvfor')) && /Only for players in this range/.test(await dev.Ana.textContent('.lvfor')) && !!(await dev.Ana.$('[data-act="join"]')) && !(await dev.Ana.$('.lvwarn')));
   await dev.Ana.click('[data-act="join"]'); await sleep(400);
   check('Ana joined', (await dump())['signups/' + sid + '_uAna'].status === 'active' && /You're in/.test(await card(dev.Ana)), await denials(dev.Ana));
-  check('Cem (2): warning instead of the Join button, with both the range and the own level', !(await dev.Cem.$('[data-act="join"]')) && /can't join this session: it is not open to your level/.test(await dev.Cem.textContent('.lvwarn')) && /levels 4–6 · Experienced/.test(await dev.Cem.textContent('.lvwarn')) && /your level is 2 · Basics/.test(await dev.Cem.textContent('.lvwarn')), await dev.Cem.textContent('.lvwarn').catch(() => null));
+  check('Cem (2): warning instead of the Join button, with both the range and the own level', !(await dev.Cem.$('[data-act="join"]')) && /can't join this session: it is not open to your level/.test(await dev.Cem.textContent('.lvwarn')) && /levels 4–6/i.test(await dev.Cem.textContent('.lvwarn')) && /your level is 2 · Basics/.test(await dev.Cem.textContent('.lvwarn')), await dev.Cem.textContent('.lvwarn').catch(() => null));
   check('Cem: calling the join action anyway does nothing', (await dev.Cem.evaluate(async () => { await window.__vb.actions.join(); return true; })) && !(await dump())['signups/' + sid + '_uCem']);
   check('Cem: a sign-up written past the page is refused by the rules', (await direct(dev.Cem, 'uCem', 'Cem')) === 'permission-denied' && !(await dump())['signups/' + sid + '_uCem']);
   check('Fay (level not set): warning says the level has to be set first', !(await dev.Fay.$('[data-act="join"]')) && /your level has not been set/.test(await dev.Fay.textContent('.lvwarn')) && /an organizer has to set your level first/.test(await dev.Fay.textContent('.lvwarn')), await dev.Fay.textContent('.lvwarn').catch(() => null));
   check('Fay: refused by the rules as well (the old self-chosen level 3 does not count)', (await direct(dev.Fay, 'uFay', 'Fay')) === 'permission-denied');
-  check('Eve (10): warning with her level', /your level is 10 · Expert/.test(await dev.Eve.textContent('.lvwarn')));
+  check('Eve (10): warning with her level', /your level is 10 · Advanced/.test(await dev.Eve.textContent('.lvwarn')));
   check('the organizer (own level not set) gets the same warning on the own card', /your level has not been set/.test(await org.textContent('.lvwarn')));
 
   // ---- 3. allow unknown levels
@@ -80,24 +84,26 @@ const google = async (page, email, name) => { await page.click('.status [data-ac
   await dev.Fay.click('[data-act="join"]'); await sleep(400);
   check('Fay joined', (await dump())['signups/' + sid + '_uFay'].status === 'active', await denials(dev.Fay));
   check('Cem and Eve still cannot', !!(await dev.Cem.$('.lvwarn')) && !!(await dev.Eve.$('.lvwarn')) && (await direct(dev.Eve, 'uEve', 'Eve')) === 'permission-denied');
-  check('announcement: "(or level not set yet)"', /📊 Levels 4–6 · Experienced \(or level not set yet\)/.test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))));
+  check('announcement: "(or level not set yet)"', /📊 Levels 4–6 \(or level not set yet\)/.test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))));
 
   // ---- 4. the organizer changes a level: the player's page follows
   await org.click('.orgbtns [data-act="players-open"]'); await sleep(150); await org.selectOption('.prow select[data-label="Cem"]', '4'); await sleep(400);
-  check('Cem set to 4: the Join button appears on his phone, own level strip updated', !!(await dev.Cem.$('[data-act="join"]')) && !(await dev.Cem.$('.lvwarn')) && /4 · Experienced/.test(await dev.Cem.textContent('.mylevel')));
+  check('Cem set to 4: the Join button appears on his phone, own level strip updated', !!(await dev.Cem.$('[data-act="join"]')) && !(await dev.Cem.$('.lvwarn')) && /4 · Developing/.test(await dev.Cem.textContent('.mylevel')));
   await dev.Cem.click('[data-act="join"]'); await sleep(400);
   check('Cem joined', (await dump())['signups/' + sid + '_uCem'].status === 'active', await denials(dev.Cem));
   await org.click('.backbar [data-act="players-close"]'); await sleep(150);
 
   // ---- 5. narrowing the range while people are on the list; from/to keep each other valid
   await org.selectOption('#evLvMin', '5'); await sleep(150);
-  check('From 5: range 5–6, Cem (4) now listed as outside, nobody removed', /Levels 5–6 can join/.test(await org.textContent('#lvSummary')) && /Ben \(8\), Handy \(3\), Cem \(4\)/.test(await org.textContent('#lvOutside')), [await org.textContent('#lvSummary'), await org.textContent('#lvOutside')]);
+  check('From 5: range 5–6 (now the group Experienced), Cem (4) listed as outside, nobody removed', /Levels 5–6 · Experienced can join/.test(await org.textContent('#lvSummary')) && /Ben \(8\), Handy \(3\), Cem \(4\)/.test(await org.textContent('#lvOutside')), [await org.textContent('#lvSummary'), await org.textContent('#lvOutside')]);
   await org.selectOption('#evLvMin', '8'); await sleep(150);
   check('From 8 with To 6: To follows to 8', (await org.inputValue('#evLvMax')) === '8' && /Level 8 can join/.test(await org.textContent('#lvSummary')), [await org.inputValue('#evLvMax'), await org.textContent('#lvSummary')]);
   await org.selectOption('#evLvMax', '3'); await sleep(150);
   check('To 3 with From 8: From follows to 3', (await org.inputValue('#evLvMin')) === '3' && (await org.inputValue('#evLvMax')) === '3');
   await org.selectOption('#evLvMin', '0'); await sleep(150);
-  check('From Any, To 3: levels 1–3 (Basics)', /Levels 1–3 · Basics can join/.test(await org.textContent('#lvSummary')) && (await org.textContent('.lvfield .chip.sel')) === 'Basics 1–3');
+  check('From Any, To 3: levels 1–3, across two groups, so no shortcut is marked', /Levels 1–3 can join/.test(await org.textContent('#lvSummary')) && !(await org.$('.lvfield .chip.sel')));
+  await org.selectOption('#evLvMax', '2'); await sleep(150);
+  check('From Any, To 2: levels 1–2 (Basics), the shortcut is marked', /Levels 1–2 · Basics can join/.test(await org.textContent('#lvSummary')) && (await org.textContent('.lvfield .chip.sel')) === 'Basics 1–2');
   await org.selectOption('#evLvMin', '5'); await org.selectOption('#evLvMax', '6'); await sleep(150); await org.click('[data-act="ev-update"]'); await sleep(400); s = await sess();
   check('saved 5–6 (+ unknown): Cem keeps his spot', s.minLevel === 5 && s.maxLevel === 6 && s.allowUnknown === true && (await dump())['signups/' + sid + '_uCem'].status === 'active' && /You're in/.test(await card(dev.Cem)));
   const pills2 = await org.$$eval('.row', els => els.map(e => e.querySelector('.n').textContent.trim() + ':' + [...e.querySelectorAll('.pill.warn')].map(x => x.textContent).join('/')));
@@ -105,7 +111,7 @@ const google = async (page, email, name) => { await page.click('.status [data-ac
   // Cem leaves (an organizer lets him go) and cannot come back
   await dev.Cem.click('[data-act="leave-ask"]'); await sleep(100); await dev.Cem.click('[data-act="leave-yes"]'); await sleep(400);
   await org.click('.row [data-act="leave-approve"]'); await sleep(400);
-  check('Cem left; coming back is not offered (warning again)', (await dump())['signups/' + sid + '_uCem'].status === 'left' && !(await dev.Cem.$('[data-act="join"]')) && /your level is 4 · Experienced/.test(await dev.Cem.textContent('.lvwarn')));
+  check('Cem left; coming back is not offered (warning again)', (await dump())['signups/' + sid + '_uCem'].status === 'left' && !(await dev.Cem.$('[data-act="join"]')) && /your level is 4 · Developing/.test(await dev.Cem.textContent('.lvwarn')));
   const rejoin = await dev.Cem.evaluate(async (sid) => { try { await firebase.firestore().collection('signups').doc(sid + '_uCem').update({ status: 'active', createdAt: firebase.firestore.FieldValue.serverTimestamp(), name: 'Cem' }); return 'written'; } catch (e) { return e.code; } }, sid);
   check('…and a rejoin written past the page is refused', rejoin === 'permission-denied' && (await dump())['signups/' + sid + '_uCem'].status === 'left', rejoin);
   // the organizer can still add anyone
@@ -139,11 +145,11 @@ const google = async (page, email, name) => { await page.click('.status [data-ac
   await lp.goto('file://' + SRC); await sleep(300);
   await lp.click('[data-act="org-open"]'); await sleep(80); await lp.click('[data-act="org-demo"]'); await sleep(200);
   await lp.click('.lvfield .chip[data-lo="7"]'); await sleep(100); await lp.click('[data-act="ev-update"]'); await sleep(200);
-  check('demo: Expert 7–10 saved on the example event', await lp.evaluate(() => { const db = JSON.parse(localStorage.getItem('vb.localdb')); const s = db.sessions[db.config.currentSessionId]; return s.minLevel === 7 && s.maxLevel === 10 && s.allowUnknown === false; }));
+  check('demo: Advanced 7–10 saved on the example event', await lp.evaluate(() => { const db = JSON.parse(localStorage.getItem('vb.localdb')); const s = db.sessions[db.config.currentSessionId]; return s.minLevel === 7 && s.maxLevel === 10 && s.allowUnknown === false; }));
   check('demo: the organizer sees the example players outside the range', (await lp.$$('.row .pill.warn')).length >= 5 && /On the list but outside this range/.test(await lp.textContent('#lvOutside')));
   await lp.click('[data-act="logout"]'); await sleep(200);
-  await lp.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(100); await lp.fill('#auName', 'Demo Me'); await lp.fill('#auEmail', 'me@example.com'); await lp.fill('#auPass', 'secret1'); await lp.click('[data-act="auth-register"]'); await sleep(300);
-  check('demo: a new account (level not set) gets the warning, no Join button', !!(await lp.$('.lvwarn')) && !(await lp.$('[data-act="join"]')) && /Levels 7–10 · Expert/.test(await lp.textContent('.band .ev-meta')));
+  await lp.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(100); await lp.fill('#auName', 'Demo Me'); await lp.fill('#auEmail', 'me@example.com'); await lp.fill('#auPass', 'secret1'); await lp.click('[data-act="auth-register"]'); await sleep(300); await SV(lp);
+  check('demo: a new account (level 5 from the questions) gets the warning, no Join button', !!(await lp.$('.lvwarn')) && !(await lp.$('[data-act="join"]')) && /Levels 7–10 · Advanced/.test(await lp.textContent('.band .ev-meta')) && /your level is 5 · Experienced/.test(await lp.textContent('.lvwarn')));
   check('demo: no page errors', lerrs.length === 0, lerrs);
   await ctxL.close();
   await browser.close(); console.log('\n' + (fails ? fails + ' FAILURE(S)' : 'all level-range checks passed')); process.exit(fails ? 1 : 0);

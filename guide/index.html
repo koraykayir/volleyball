@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Organizer guide · Volleyball sign-up</title>
-<meta name="description" content="How to run the weekly volleyball sessions with the sign-up page: sessions, announcements, the list, leave requests, payments, roster, history, activity log, settings, troubleshooting.">
+<meta name="description" content="How to run the weekly volleyball sessions with the sign-up page: sessions, announcements, the list, leave requests, payments, roster, history, activity log, levels and the level questions, language, settings, troubleshooting.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1E4FD6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +26,7 @@ a{color:var(--court)}
 .kicker{font:600 12px/1 var(--body); letter-spacing:.12em; text-transform:uppercase; opacity:.85}
 h1{font:700 34px/1.05 var(--display); margin:8px 0 6px; letter-spacing:.01em}
 .band p{margin:0; opacity:.92; font-size:15px}
+.band p.trnote{margin-top:8px; font-size:13.5px; opacity:.85}
 .wrap{max-width:760px; margin:0 auto; padding:16px 16px 64px}
 nav.toc{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin-bottom:22px}
 nav.toc h2{margin:0 0 8px; font:600 12.5px/1 var(--body); letter-spacing:.09em; text-transform:uppercase; color:var(--muted)}
@@ -70,6 +71,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <div class="kicker">Volleyball sign-up · Organizer guide</div>
   <h1>Running the weekly session from the page</h1>
   <p>Everything an organizer can do, in the order of a normal week. Players need none of this; the page explains itself to them.</p>
+  <p class="trnote" lang="tr">Sayfanın kendisi Türkçe de kullanılabilir (sağ üstteki EN | TR). Bu kılavuz şimdilik yalnızca İngilizce.</p>
 </div></header>
 <div class="topbar"><a href="../">← Back to the page</a></div>
 
@@ -102,7 +104,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <h3>Becoming an organizer</h3>
 <ol>
   <li>Log in with the Google account that is on the organizer list (the <code>admins</code> collection in the Firebase console: one document per organizer, the document ID is the Google email in lowercase).</li>
-  <li>The first time, the page asks for your name like for any player, because organizers also play. Your level is set on the Players page like everyone's (section 12).</li>
+  <li>The first time, the page asks for your name like for any player, because organizers also play. The 10 level questions (section 12) come up for you too; <b>Not now</b> puts them off until your next visit, so you can always get to the Organizer panel.</li>
   <li>From then on the status line says <span class="pill">Gürkan · organizer</span> and the Organizer panel appears below the list.</li>
 </ol>
 <div class="figs">
@@ -127,14 +129,15 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <section class="s" id="session">
 <h2>3. Sessions</h2>
 <p>A session is one game day. Several sessions can be <b>open</b> at the same time, for example the regular Thursday and a beginners' Saturday; each has its own list, bench, countdown, payments and roster. Finished ones live in <b>Previous sessions</b>.</p>
-<h3>Several open sessions: the tabs</h3>
+<h3>The session cards at the top</h3>
 <div class="figs">
-  <figure><img src="img/player-tabs.png" alt="Two open sessions as tabs"><figcaption>Two open sessions: one tab each, coloured by state. The band and the list below belong to the selected tab.</figcaption></figure>
+  <figure><img src="img/player-tabs.png" alt="Two open sessions, one card each"><figcaption>Two open sessions: one card each, coloured by state. The band and the list below belong to the selected one.</figcaption></figure>
+  <figure><img src="img/player-one-card.png" alt="A single open session with its card"><figcaption>A single open session has its card too (since 2.1).</figcaption></figure>
 </div>
-<p>With more than one open session, a row of tabs appears at the top of the page for everyone, ordered by date. A tab shows the date, time and place, the state of the session and, for someone who is logged in, where they stand ("You: #5", "You: bench B2") or "Not for your level". Tapping a tab switches the band, the list and everything below it, and the Organizer panel then works on that session. With a single open session there are no tabs and the page looks as it always did.</p>
+<p>Every open session has a card at the top of the page for everyone, ordered by date. A card shows the date, time and place, the state of the session and, for someone who is logged in, where they stand ("You: #5", "You: bench B2") or "Not for your level"; otherwise the level range, if the session has one. With several open sessions the cards work as tabs: tapping one switches the band, the list and everything below it, and the Organizer panel then works on that session. A single open session has its card too; it spans the page and there is nothing to switch.</p>
 <table>
-<tr><th>Colour</th><th>The tab says</th><th>Meaning</th></tr>
-<tr><td>Blue</td><td>Opens in 1d 02:15:10</td><td>Sign-ups are not open yet; the countdown runs in the tab.</td></tr>
+<tr><th>Colour</th><th>The card says</th><th>Meaning</th></tr>
+<tr><td>Blue</td><td>Opens in 1d 02:15:10</td><td>Sign-ups are not open yet; the countdown runs in the card.</td></tr>
 <tr><td>Green</td><td>6 spots left</td><td>Open, with playing spots left.</td></tr>
 <tr><td>Orange</td><td>Full · bench open</td><td>All playing spots are taken, the bench has room.</td></tr>
 <tr><td>Red</td><td>Full</td><td>Roster and bench are taken.</td></tr>
@@ -142,9 +145,9 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <tr><td>Grey</td><td>Ended</td><td>Over, waiting for "Mark as played".</td></tr>
 </table>
 <ul>
-  <li>A session leaves the tabs when an organizer marks it as played (or deletes it). One organizer is enough for that.</li>
-  <li>The page remembers the tab a person picked last. A link ending in <code>#e=…</code> opens a specific session; the announcement uses such a link when several sessions are open.</li>
-  <li>Notices follow all open sessions, also the ones behind another tab, and then name the session: "Thu 26 Nov: You moved up", "Sign-ups are open for Sat 28 Nov!".</li>
+  <li>A card disappears when an organizer marks its session as played (or deletes it). One organizer is enough for that.</li>
+  <li>The page remembers the session a person picked last. A link ending in <code>#e=…</code> opens a specific session; the announcement uses such a link when several sessions are open.</li>
+  <li>Notices follow all open sessions, also the ones behind another card, and then name the session: "Thu 26 Nov: You moved up", "Sign-ups are open for Sat 28 Nov!".</li>
 </ul>
 <h3>The session form</h3>
 <div class="figs">
@@ -159,7 +162,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <tr><td>Roster (players)</td><td>How many play. The first that many on the list play; must be an even number (teams of equal size).</td></tr>
 <tr><td>Bench (max.)</td><td>How many may wait on the bench. Once roster + bench are taken, nobody else can join. Leave it empty for no limit.</td></tr>
 <tr><td>Price per person</td><td>Shown to players on their card ("Pay 8 € to Gürkan") and in the announcement.</td></tr>
-<tr><td>Who can join</td><td>"All levels", or a range of levels: the shortcuts Basics 1–3, Experienced 4–6, Expert 7–10, or any From / To. With a range, players outside it see a warning instead of the Join button, and the server refuses their sign-up. "Players whose level is not set yet can join too" decides about people no organizer has rated yet. You can change this at any time, also while people are signing up: nobody is taken off the list. The form and the list show who is on the list but outside the range, and you decide what to do. "Add to list" by an organizer is not limited by the range.</td></tr>
+<tr><td>Who can join</td><td>"All levels", or a range of levels: the shortcuts Basics 1–2, Developing 3–4, Experienced 5–6, Advanced 7–10, or any From / To. With a range, players outside it see a warning instead of the Join button, and the server refuses their sign-up. "Players whose level is not set yet can join too" decides about people without a level (they have not answered the level questions yet, or an organizer set them back to Unknown). You can change this at any time, also while people are signing up: nobody is taken off the list. The form and the list show who is on the list but outside the range, and you decide what to do. "Add to list" by an organizer is not limited by the range.</td></tr>
 <tr><td>Sign-ups open at</td><td>Optional, typed as <code>DD-MM-YYYY HH:MM</code>. Before that moment the page shows a countdown and refuses joins, enforced by the server, so a changed phone clock does not help anyone. The presets under the field set it to Monday before / 3 days before / 1 week before at 20:00, or clear it.</td></tr>
 <tr><td>Duration</td><td>For the calendar entry.</td></tr>
 <tr><td>Note for players</td><td>Free text, shown in the announcement and the calendar entry.</td></tr>
@@ -184,8 +187,9 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 </div>
 <ul>
   <li><b>Share on WhatsApp</b> opens WhatsApp with the text; <b>Copy text</b> and <b>Copy link</b> put it on the clipboard.</li>
-  <li>The first line is the group name from Settings (for example "Volley Berlin | Beachvolleyball"). The link line needs the page link in Settings. With several open sessions the link ends in <code>#e=…</code>, so it opens the tab of the session you are announcing.</li>
-  <li>A session that is limited to certain levels gets a line like "📊 Levels 4–6 · Experienced only" (or "… (or level not set yet)").</li>
+  <li>The first line is the group name from Settings (for example "Volley Berlin | Beachvolleyball"). The link line needs the page link in Settings. With several open sessions the link ends in <code>#e=…</code>, so it opens the session you are announcing.</li>
+  <li>A session that is limited to certain levels gets a line like "📊 Levels 5–6 · Experienced only" (or "… (or level not set yet)").</li>
+  <li>The text is written in the language your page is set to (EN | TR at the top right): switch to Turkish before you copy it if the group reads Turkish.</li>
   <li>After the venue line comes "🗺️" with the Google Maps link of the place (pasted in the session, or a Maps search for the place name).</li>
   <li>If an opening time is set, the text ends with "⏰ Sign-ups open …" (or "⏰ Sign-ups are open (since …)" once it has passed).</li>
   <li>The <b>QR code</b> under the text points to the page; "Save QR as image" downloads it so you can post it as a picture next to the text (WhatsApp cannot carry a picture inside a text message).</li>
@@ -302,7 +306,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <figure class="wide"><img src="img/org-after-played.png" alt="The session under Previous sessions"><figcaption>Afterwards, under Previous sessions: paid and no-show boxes next to every name, Reopen, Delete.</figcaption></figure>
 </div>
 <ul>
-  <li><b>Mark as played</b> closes joining and leaving, records the no-shows you tick, saves the teams if a draft was open, and moves the session to <b>Previous sessions</b> right away. Its tab disappears for everyone; people who were on the list get a short notice. One organizer doing this is enough.</li>
+  <li><b>Mark as played</b> closes joining and leaving, records the no-shows you tick, saves the teams if a draft was open, and moves the session to <b>Previous sessions</b> right away. Its card disappears for everyone; people who were on the list get a short notice. One organizer doing this is enough.</li>
   <li>The note that appears offers <b>"Start next week's"</b>: a copy with date + 7 days, the same time, place, roster and bench counts, price, note, levels and opening time (+7 days), created at once and selected, with the announcement ready.</li>
   <li><b>Payments and no-shows after the game:</b> open the session under Previous sessions and tick <b>paid</b> / <b>no-show</b> next to the names. Nothing needs to be reopened for that.</li>
   <li><b>Reopen this session</b> (in its entry under Previous sessions) puts it back among the open sessions with its list, for example when you marked it too early or want to add someone. Mark it as played again when you are done.</li>
@@ -339,7 +343,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <h2>12. Accounts, levels and the Players page</h2>
 <h3>Accounts</h3>
 <ul>
-  <li>Players register once with Google or with email and password ("Create an account" next to "Log in" at the top, or the link under the Join button) and pick the name shown on the list. They are not asked for a level. Names are unique in the group, compared without regard to case or accents ("Doğa Çalışkan" and "Doga Caliskan" count as the same name); the page asks for a last name or initial when a name is taken.</li>
+  <li>Players register once with Google or with email and password ("Create an account" next to "Log in" at the top, or the link under the Join button) and pick the name shown on the list. Right after that they answer the 10 level questions (below). Names are unique in the group, compared without regard to case or accents ("Doğa Çalışkan" and "Doga Caliskan" count as the same name); the page asks for a last name or initial when a name is taken.</li>
   <li>One account can be on the list of each open session once. People can change their name and password on their account page; the lists follow a rename immediately.</li>
   <li>"Forgot password? Reset it by email" is on the login page; the mail comes from Firebase.</li>
   <li>Players can delete their account themselves (account page), once they are off the list of every open session. Past sessions keep the name in the history.</li>
@@ -347,9 +351,31 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 </ul>
 <h3>Levels</h3>
 <ul>
-  <li>A level is a number from 1 to 10 in three bands: <b>Basics 1–3</b>, <b>Experienced 4–6</b>, <b>Expert 7–10</b>. Someone without a level is <b>Unknown</b>.</li>
-  <li><b>Only organizers set levels.</b> A new player is Unknown until an organizer sets a level. Each player sees the own level under the status line ("Your level 6 · Experienced") and on the account page; nobody but the organizers sees anyone else's.</li>
+  <li>A level is a number from 1 to 10 in four groups: <b>Basics 1–2</b>, <b>Developing 3–4</b>, <b>Experienced 5–6</b>, <b>Advanced 7–10</b>. Someone without a level is <b>Unknown</b>. The group names are the same in English and in Turkish.</li>
+  <li><b>The first level comes from the level questions</b> (next heading); <b>after that only organizers change it</b>, at any time. Each player sees the own level under the status line ("Your level 6 · Experienced") and on the account page; nobody but the organizers sees anyone else's.</li>
   <li>Levels are used for two things: who can join a session that is limited to a range (section 3), and balanced teams (section 8; Unknown counts as 5 there).</li>
+</ul>
+<h3>The level questions</h3>
+<div class="figs">
+  <figure><img src="img/player-questions.png" alt="One of the ten level questions"><figcaption>One question at a time, four answers; an answer moves on to the next question.</figcaption></figure>
+  <figure><img src="img/player-level-result.png" alt="The suggested starting level"><figcaption>After the tenth answer: the suggested starting level.</figcaption></figure>
+</div>
+<ul>
+  <li><b>Who is asked, and when.</b> Every player without a level: new players right after they sign up, and players who are already in the group at their next visit. Players who have a level are never asked. It takes about a minute.</li>
+  <li><b>It is not optional.</b> Until the tenth answer the page shows only the questions (and "Log out"). Organizers get <b>Not now</b>, because they must be able to work; the questions come back at their next visit, and "Answer the 10 questions" next to "Your level" opens them at any time.</li>
+  <li><b>Ten questions</b>, one answer each: how long they have played, how often on the beach, and eight skills (forearm pass, setting, serve, serve reception, positions on court, placing an attack, defence, choosing the shot in a fast rally). "Back" changes an earlier answer; after the tenth there is one last look before "Show my level".</li>
+  <li><b>How the level is worked out.</b> Each answer is worth 0 to 3 points, the total is 0 to 30. The player never sees points, only the result: "Your suggested starting level · 4 — Developing".
+    <table>
+    <tr><th>Points</th><th>Level</th><th>Group</th></tr>
+    <tr><td>0–4 · 5–9</td><td>1 · 2</td><td>Basics</td></tr>
+    <tr><td>10–13 · 14–16</td><td>3 · 4</td><td>Developing</td></tr>
+    <tr><td>17–20 · 21–23</td><td>5 · 6</td><td>Experienced</td></tr>
+    <tr><td>24–25 · 26–27 · 28–29 · 30</td><td>7 · 8 · 9 · 10</td><td>Advanced</td></tr>
+    </table>
+  </li>
+  <li><b>Once per player.</b> The answer cannot be given again or changed by the player; the server refuses a second one. You correct a level on the Players page whenever you like, for example after seeing someone play. If you set a player back to Unknown, they are not asked again.</li>
+  <li><b>What is stored:</b> the level and the time of the answer, nothing else. The answers and the points are not kept, and the first question tells the player so ("Only the level is saved, not your answers."). The activity log gets one line ("Zoe answered the level questions: 4 · Developing"), and the Players page marks such players with "answered the level questions".</li>
+  <li>If you set someone's level before they have answered, they are not asked: your level stands.</li>
 </ul>
 <h3>The Players page</h3>
 <div class="figs">
@@ -357,14 +383,15 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 </div>
 <ul>
   <li><b>Players</b> at the top of the Organizer panel lists every account, also people who are not on any list right now, with name, email and a level box (Unknown, 1 to 10). A change is saved at once and the player's own page follows by itself. The button shows how many levels are still unknown.</li>
-  <li>Search by name or email (accents do not matter); the chips filter by Unknown, Basics, Experienced, Expert.</li>
+  <li>Search by name or email (accents do not matter); the chips filter by Unknown, Basics 1–2, Developing 3–4, Experienced 5–6 and Advanced 7–10. "answered the level questions" under a name tells you where a level came from.</li>
   <li>The second tab, <b>Rules between players</b>, is described in section 8.</li>
 </ul>
 <h3>Levels from before version 2.0</h3>
 <ul>
-  <li>Earlier versions let people pick a level from 1 to 5 at sign-up. Those numbers are not levels any more: until you act, these players count as Unknown, and the page shows the old pick as a hint ("picked 3 of 5 at sign-up").</li>
-  <li>The Players page offers to <b>convert the old levels once</b>: 1→1, 2→3, 3→5, 4→7, 5→9. The old numbers stay stored; you can fine-tune every level afterwards. "No, I set every level by hand" dismisses the offer instead.</li>
-  <li>Do the conversion (or set levels by hand) before you limit a session to a range, otherwise players with only an old level cannot join it.</li>
+  <li>Versions before 2.0 let people pick a level from 1 to 5 at sign-up. Those numbers are not levels any more: such a player counts as Unknown, and the page shows the old pick as a hint ("picked 3 of 5 at sign-up").</li>
+  <li>Since 2.1 these players are asked the level questions at their next visit, like everyone without a level. That is usually all it takes.</li>
+  <li>The Players page still offers to <b>convert the old levels once</b>: 1→1, 2→3, 3→5, 4→7, 5→9, for everyone who has an old pick and no level yet. Converted players have a level and are then not asked. The old numbers stay stored either way. "No, I set every level by hand" dismisses the offer.</li>
+  <li>The names of the groups changed with 2.1 (before: Basics 1–3, Experienced 4–6, Expert 7–10). The numbers did not: a player who was 3 is still 3, now "3 · Developing". A session that was limited to 1–3 or 4–6 keeps exactly that range; its label then reads "Levels 1–3" without a group name.</li>
 </ul>
 </section>
 
@@ -391,12 +418,25 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 </div>
 <ul>
   <li>Anyone can look at the lists without an account; joining needs a login.</li>
-  <li>With several open sessions they pick one in the tabs at the top; each tab shows the state of that session and where they stand in it. They can be on the list of more than one.</li>
+  <li>A new player creates an account and answers the 10 level questions once (section 12); after that the page shows "Your level" and the Join button. Players who were already in the group and have no level get the same questions at their next visit.</li>
+  <li>The card of each open session is at the top; with several open sessions they pick one there. A card shows the state of that session and where they stand in it. They can be on the list of more than one.</li>
   <li>"Your level" is shown under the status line. For a session that is limited to certain levels the card says who it is for, and a player outside the range gets a warning that names the range and the own level (or says that the level has not been set yet) instead of the Join button.</li>
   <li>Players see name, position and registration time for everyone, plus "wants to leave" markers and no-shows after a game. They do not see emails or who has paid.</li>
   <li>The page tells them what happens to them: joined, moved up from the bench, marked paid, let go, kept, removed, list full, sign-ups open, session marked as played (with a short buzz on phones). The browser tab shows their position.</li>
   <li>Under Previous sessions their own line is marked "you", with "paid" or "payment open".</li>
   <li>Calendar links (Google Calendar, .ics) are on their card; the map snippet under the band and "Map ↗" open the place in Google Maps.</li>
+</ul>
+<h3>Language: English and Turkish</h3>
+<div class="figs">
+  <figure><img src="img/player-turkish.png" alt="The page in Turkish"><figcaption>The same page in Turkish; EN | TR is in the top right corner on every screen.</figcaption></figure>
+</div>
+<ul>
+  <li><b>EN | TR</b> in the top right corner switches the whole page at once, without reloading: texts, dates, countdowns, notices, the level questions.</li>
+  <li>At the first visit the page follows the phone or browser: Turkish if that is set to Turkish, otherwise English. A choice made with the toggle is remembered on that device and wins from then on.</li>
+  <li>The language belongs to the device, not to the group: one player reads Turkish while another reads English, and the list is the same for both.</li>
+  <li>For organizers: everything the page <i>writes for you</i> comes out in the language your page is set to at that moment: the announcement, "Copy list", reminders, the roster as text, PDF or HTML, the CSV of the activity log. Switch first, then copy or export. In the PDF the letters ş, ğ, ı and İ come out as s, g, i and I, in names too (its built-in font does not have them).</li>
+  <li>Names, places, notes and the group name are shown as they were typed. The group names of the levels (Basics, Developing, Experienced, Advanced) are the same in both languages. The activity log is stored in one form and shown in the reader's language.</li>
+  <li>This guide and the texts of Firebase's own emails (password reset) are English.</li>
 </ul>
 </section>
 
@@ -405,10 +445,10 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <table>
 <tr><th>Who</th><th>Can</th></tr>
 <tr><td>Anyone</td><td>See the list, the final roster, previous sessions and attendance (without payment info).</td></tr>
-<tr><td>Logged-in player</td><td>Join each open session once (when it is open, not full, and their level fits it), ask to leave or leave in the 3-hour window, take a request back, rejoin at the back, tick "I've paid", change own name and password, see own record, delete own account.</td></tr>
+<tr><td>Logged-in player</td><td>Answer the level questions once, join each open session once (when it is open, not full, and their level fits it), ask to leave or leave in the 3-hour window, take a request back, rejoin at the back, tick "I've paid", change own name and password, see own record, delete own account.</td></tr>
 <tr><td>Organizer</td><td>Everything above, plus: sessions, announcement, add and remove people, undo, decide leave requests, paid and no-show marks (also in Previous sessions), everyone's level, rules between players, roster and teams, mark as played, reopen, history teams, activity log, settings.</td></tr>
 </table>
-<p class="small muted">These limits are enforced by the server (Firebase security rules), not only by the page. Times are stamped by the server, so the order of the list and the opening time cannot be gamed with a device clock. A player cannot set the own level, and a sign-up outside a session's level range is refused by the server even if someone bypasses the page.</p>
+<p class="small muted">These limits are enforced by the server (Firebase security rules), not only by the page. Times are stamped by the server, so the order of the list and the opening time cannot be gamed with a device clock. A player's level can be stored by the player exactly once (the result of the level questions, a number from 1 to 10, together with the server's time); after that only organizers can change it. A sign-up outside a session's level range is refused by the server even if someone bypasses the page.</p>
 </section>
 
 <section class="s" id="trouble">
@@ -417,10 +457,14 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <tr><th>You see</th><th>What it means</th></tr>
 <tr><td>"Firebase refused this change. Are you signed in as an organizer?"</td><td>Your account is not on the organizer list.</td></tr>
 <tr><td>"Firebase refused this change. If the page was updated recently, publish the current firestore.rules…" (organizers), or "The security rules may be out of date; tell the organizer." (a new sign-up)</td><td>The database rules in the Firebase console are older than the page. Publish the current <code>firestore.rules</code> (section 18). Until then new sign-ups and level changes are refused; joining, leaving and payments keep working.</td></tr>
+<tr><td>"Your level could not be saved: this page is newer than the database rules…" (after the level questions)</td><td>Version 2.1 needs the rules of 26 November 2026 (section 18). Until they are published the player taps "Continue without a level" and uses the page as Unknown; the questions come back at the next visit.</td></tr>
+<tr><td>A player says the level from the questions is wrong</td><td>Change it on the Players page; that is what it is for. Players answer only once, so they cannot redo the questions themselves.</td></tr>
+<tr><td>Someone who has played with you for years is asked the level questions</td><td>They had no level yet. One minute of answers fixes it for good; or set their level on the Players page before their next visit and they are not asked.</td></tr>
+<tr><td>The page is in the wrong language</td><td>EN | TR in the top right corner. The first visit follows the phone's language; the choice is remembered per device.</td></tr>
 <tr><td>A session is gone from the page</td><td>It was marked as played and is under Previous sessions now. "Reopen this session" in its entry brings it back.</td></tr>
 <tr><td>"You're offline" banner</td><td>No connection. The list may be stale; your taps are sent once you are back. Refresh if it stays.</td></tr>
 <tr><td>The status line shows an older version than the newest release</td><td>The page updates itself once when a new version is served; otherwise reload. In rare cases GitHub's deployment takes 10 to 20 minutes.</td></tr>
-<tr><td>Someone cannot join</td><td>Check in this order: not logged in · the wrong tab is selected · sign-ups not open yet (countdown) · the session is limited to levels and theirs is outside the range or not set yet (their card says which; set the level on the Players page or change "Who can join") · the list is full including the bench · the name is already on the list (added by hand) · the session is marked as played.</td></tr>
+<tr><td>Someone cannot join</td><td>Check in this order: not logged in · the level questions are not answered yet · the wrong session is selected at the top · sign-ups not open yet (countdown) · the session is limited to levels and theirs is outside the range or not set (their card says which; change the level on the Players page or change "Who can join") · the list is full including the bench · the name is already on the list (added by hand) · the session is marked as played.</td></tr>
 <tr><td>"That name is already taken"</td><td>Names are unique in the group. Ask them to add a last name or initial.</td></tr>
 <tr><td>Countdown looks off on a phone</td><td>Logged-out visitors see the countdown in device time; after logging in it is corrected to server time. Joining is checked by the server either way.</td></tr>
 <tr><td>"Generate teams" stays disabled</td><td>The courts do not add up to the roster count. Add or remove courts, or change the roster count in the session (must be even).</td></tr>
@@ -431,7 +475,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 
 <section class="s" id="demo">
 <h2>17. Demo page</h2>
-<p>A copy of the page with example data runs at <b>…/volleyball/demo/</b>. Everything there stays on your device, the organizer tools open without a login ("Organizer (demo)"), and "Reset demo data" in Settings starts over. Good for trying things before doing them on the live page. The example data has two open sessions (so the tabs show), levels for everyone and two rules between players.</p>
+<p>A copy of the page with example data runs at <b>…/volleyball/demo/</b>. Everything there stays on your device, the organizer tools open without a login ("Organizer (demo)"), and "Reset demo data" in Settings starts over. Good for trying things before doing them on the live page. The example data has two open sessions, levels for everyone and two rules between players. A new demo account gets the level questions; the demo organizer does not.</p>
 <ul>
   <li><code>/demo/#countdown</code> makes the selected demo session open 3 minutes from now, to see the countdown and the opening moment.</li>
   <li><code>/demo/#soon</code> moves the selected demo session's start to 2 hours from now, to try an immediate leave.</li>
@@ -446,6 +490,13 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <li><b>Then the page goes live.</b> The status line shows the new build once it is there.</li>
 </ol>
 <table>
+<tr><th>Version 2.1 (build v28)</th><th></th></tr>
+<tr><td>Needs</td><td>The rules of 26 November 2026. They add one thing: a player may store the result of the level questions on the own profile, once (a level from 1 to 10 plus the server's time), with a line in the activity log. Everything else is unchanged, so the 2.0 page keeps working with them.</td></tr>
+<tr><td>If the page goes live before the rules</td><td>The level questions cannot be saved: the player gets a message, taps "Continue without a level" and uses the page as Unknown; the questions come back at the next visit. Joining, leaving, payments, sessions and levels set by organizers work either way.</td></tr>
+<tr><td>What it does to existing data</td><td>Nothing by itself: opening the page writes nothing. A profile gets a level and the time of the answer when its player answers the questions. Levels that exist stay as they are; players who have one are not asked. Running sessions carry on with their lists, order, payments and requests untouched, and their level ranges keep their numbers (only the group names changed).</td></tr>
+<tr><td>Phones that have not reloaded yet</td><td>Keep working on 2.0: no level questions, English only, and the group names of 2.0 (a level 3 reads "3 · Basics" there and "3 · Developing" here). A level given by the questions on another device shows there too.</td></tr>
+</table>
+<table>
 <tr><th>Version 2.0 (build v27)</th><th></th></tr>
 <tr><td>Needs</td><td>The rules of November 2026 (levels set by organizers only, joining checks a session's level range). Without them new sign-ups are refused and levels cannot be set; joining, leaving, payments and sessions work either way.</td></tr>
 <tr><td>What it does to existing data</td><td>Nothing by itself: opening the page writes nothing. Levels are only added when you convert the old ones or set them (the old numbers stay stored). The old pair fields are only emptied when you turn them into rules. The list of open sessions is written the first time an organizer creates, plays or deletes a session with the new version. A running session carries on with its list, order, payments and requests untouched.</td></tr>
@@ -455,9 +506,10 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 
 <section class="s" id="changelog">
 <h2>19. Changelog</h2>
-<p>The status line at the top of the page shows the version people see and, in brackets, the build: <b>Live · 2.0 (v27)</b>. The build number goes up with every deployment, so you can tell at a glance whether a change is live. The page reloads itself once when a newer build is published. The <a href="../docs/changelog-1.0.pdf">1.0 changelog with screenshots (PDF)</a> covers builds v11 to v16 in detail.</p>
+<p>The status line at the top of the page shows the version people see and, in brackets, the build: <b>Live · 2.1 (v28)</b>. The build number goes up with every deployment, so you can tell at a glance whether a change is live. The page reloads itself once when a newer build is published. The <a href="../docs/changelog-1.0.pdf">1.0 changelog with screenshots (PDF)</a> covers builds v11 to v16 in detail.</p>
 <table>
 <tr><th>Build</th><th>Date</th><th>What changed</th></tr>
+<tr><td>v28 · <b>2.1</b></td><td>26 Nov 2026</td><td>Version 2.1. <b>Level questions:</b> every player without a level answers 10 short questions once (new players right after signing up, existing ones at their next visit); the answers give the starting level 1 to 10, shown as "Your suggested starting level · 4 — Developing". Only the level and the time of the answer are stored, not the answers; organizers can change the level at any time and can put their own questions off with "Not now". <b>Level groups</b> are now Basics 1–2, Developing 3–4, Experienced 5–6, Advanced 7–10 (the numbers of players and sessions stay as they are). <b>Turkish:</b> EN | TR in the top right corner of every screen switches the whole page; the first visit follows the phone's language, the choice is remembered per device; announcement, reminders, list and roster exports are written in the organizer's language. <b>Session card with one session too:</b> the card at the top (date, place, state, where you stand) is now also shown when only one session is open. Also: a message that is on screen follows the language switch; a double tap cannot answer two level questions; the demo's example log reads like a real one. Needs the rules of 26 November 2026 (section 18).</td></tr>
 <tr><td>v27 · <b>2.0</b></td><td>22 Nov 2026</td><td>Version 2.0. <b>Levels</b> are 1 to 10 (Basics 1–3, Experienced 4–6, Expert 7–10) or Unknown and are set by organizers only; sign-up no longer asks for one; every player sees the own level on the main page; a Players page lists every account with its level; the old 1–5 levels can be converted once (1→1, 2→3, 3→5, 4→7, 5→9, old numbers kept). <b>Who can join</b> per session: all levels or a range, with or without players whose level is not set, changeable while the session runs; players outside the range get a warning, and the server refuses their sign-up. <b>Several open sessions</b> at the same time, each with its own countdown, list, payments and roster, shown as tabs coloured by state; "+ New session" adds one without touching the others; "Mark as played" moves a session to Previous sessions, where organizers tick paid and no-show, reopen or delete it. <b>Rules between players</b> (must / must not be in the same team or on the same court) for all users; the generator keeps them and, when they cannot all be kept, breaks as few as possible and shows which. Also: a keep-together pair could make one team a player too big (fixed); generating teams for large rosters is about ten times faster. Needs the rules of November 2026 (section 18).</td></tr>
 <tr><td>v26</td><td>8 Nov 2026</td><td>"← Back to the list" stays at the top of the activity log, the account page and the sign-up page while scrolling; the same for this guide ("← Back to the page").</td></tr>
 <tr><td>v25</td><td>8 Nov 2026</td><td>Organizers can delete the current session for good ("Delete this session…" under the session buttons, with a confirmation). Google Maps link per session (pasted from the Maps app, coordinates, or a Maps search for the place name): a map snippet under the band for everyone, "Map ↗" in the band, the link in the calendar entries and in the announcement, which now also carries the opening time whenever one is set.</td></tr>
@@ -482,7 +534,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <tr><td>—</td><td>30 Oct 2026</td><td>First version of the sign-up page.</td></tr>
 </table>
 <a class="back" href="../">← Back to the page</a>
-<footer>Organizer guide for version 2.0 · updated 22 Nov 2026 (build v27)</footer>
+<footer>Organizer guide for version 2.1 · updated 26 Nov 2026 (build v28)</footer>
 </section>
 </div>
 </body>

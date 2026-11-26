@@ -1,5 +1,7 @@
-// Screenshots for the organizer guide (demo page, 2x). Build v27: tabs, levels, Players page, rules between players.
+// Screenshots for the organizer guide (demo page, 2x). Build v28: session cards, the level questions, Turkish,
+// levels in four groups, Players page, rules between players.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR, pickFast } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
 const OUT = process.env.OUT || '/home/claude/volleyball/guide/img'; fs.mkdirSync(OUT, { recursive: true });
@@ -10,9 +12,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); await p.route('**/fonts.googleapis.com/**', r => r.abort());
   const killToast = () => p.evaluate(() => { const t = document.querySelector('#vb-toast'); if (t) t.remove(); });
-  const save = async (name, el) => { if (!el) throw new Error('nothing to shoot for ' + name); await killToast(); await el.screenshot({ path: path.join(OUT, name + '.png') }); console.log('shot', name); };
+  const save = async (name, el) => { if (!el) throw new Error('nothing to shoot for ' + name); await killToast(); await p.mouse.move(1, 1); await sleep(40); await el.screenshot({ path: path.join(OUT, name + '.png') }); console.log('shot', name); }; // pointer out of the way: nothing looks hovered
   const sub = async (prefix) => { const ss = await p.$$('.org .sub'); for (const s of ss) { if ((await s.textContent()).startsWith(prefix)) return s; } return null; };
-  const shotPage = async (name, h) => { await killToast(); await p.screenshot({ path: path.join(OUT, name + '.png'), clip: h ? { x: 0, y: 0, width: 390, height: h } : undefined }); console.log('shot', name); };
+  const shotPage = async (name, h) => { await killToast(); await p.mouse.move(1, 1); await sleep(40); await p.screenshot({ path: path.join(OUT, name + '.png'), clip: h ? { x: 0, y: 0, width: 390, height: h } : undefined }); console.log('shot', name); };
   const scrollTo = async (sel, idx) => { await p.evaluate(([sel, idx]) => { const el = document.querySelectorAll(sel)[idx || 0]; if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 64); }, [sel, idx || 0]); await sleep(120); };
   const top = async () => { await p.evaluate(() => window.scrollTo(0, 0)); await sleep(100); };
   const asOrg = async () => { if (await p.$('.status [data-act="logout"]')) { await p.click('.status [data-act="logout"]'); await sleep(150); } await p.click('[data-act="org-open"]'); await p.click('[data-act="org-demo"]'); await sleep(250); };
@@ -20,6 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const addRule = async (a, t, b) => { await p.fill('#ruA', a); await p.selectOption('#ruT', t); await p.fill('#ruB', b); await p.click('[data-act="rule-add"]'); await sleep(250); };
 
   await p.goto('file://' + SRC); await sleep(400);
+  await p.addStyleTag({ content: '.backbar{position:static!important}' }); // a picture of a whole card is stitched while scrolling: the bar that sticks to the top would cover the card's heading
   // ---- group settings first, and the Saturday example session for Basics only (so a new player sees the level warning)
   await asOrg();
   await p.click('[data-act="setup-toggle"]'); await sleep(50); await p.fill('#suTitle', 'Volley Berlin | Beachvolleyball'); await p.fill('#suOrganizer', 'Gürkan'); await p.fill('#suPageUrl', 'https://koraykayir.github.io/volleyball/'); await p.click('[data-act="setup-save"]'); await sleep(150);
@@ -30,10 +33,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // ---- player side: two open sessions in tabs, register, level warning, join, I've paid, leave
   await top(); await shotPage('player-tabs', 470);
+  await p.click('.lang .lg[data-l="tr"]'); await sleep(200); await top(); await shotPage('player-turkish', 640); await p.click('.lang .lg[data-l="en"]'); await sleep(200);
   await p.click('.card button[data-act="auth-open"]'); await sleep(80);
   await save('player-login', await p.$('.authcard'));
   await p.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(80);
-  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'koray@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(200);
+  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'koray@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(350);
+  // the level questions: every answer "most of the time" = 20 points = level 5; pictures of a skill question and of the result
+  await pickFast(p, 2); await pickFast(p, 2); await sleep(100);
+  await save('player-questions', await p.$('.svcard'));
+  for (let i = 0; i < 8; i++) await pickFast(p, 2);
+  await p.click('[data-act="survey-save"]'); await sleep(400);
+  await save('player-level-result', await p.$('.svcard'));
+  await p.click('[data-act="survey-continue"]'); await sleep(250);
   await tabN(1); await sleep(100);
   await save('player-level-warning', await p.$('.wrap > section.card'));
   await tabN(0);
@@ -50,10 +61,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // ---- organizer: the tabs from the organizer side, then one session only for the rest
   await asOrg();
-  await p.click('[data-act="ev-new-open"]'); await sleep(150); await p.fill('#evDate', '05-12-2026'); await sleep(100);
+  await p.click('[data-act="ev-new-open"]'); await sleep(150); { const d = new Date(); d.setDate(d.getDate() + 16); const p2 = x => String(x).padStart(2, '0'); await p.fill('#evDate', p2(d.getDate()) + '-' + p2(d.getMonth() + 1) + '-' + d.getFullYear()); } await sleep(100);
   await save('org-new-session', await sub('New session'));
   await p.click('[data-act="ev-new-cancel"]'); await sleep(120);
   await tabN(1); await p.click('[data-act="ev-delete-ask"]'); await sleep(80); await p.click('[data-act="ev-delete-yes"]'); await sleep(250); // the Saturday example goes; the rest shows the usual single session
+  await top(); await shotPage('player-one-card', 322); // a single open session: its card over the band
   await save('org-panel-head', await p.$('.orghead'));
   await p.selectOption('#evVenueType', 'outdoor'); await p.fill('#evFormats', '3v3 / 4v4'); await p.click('.chip[data-act="ev-open-preset"][data-p="mon"]'); await sleep(80);
   await save('org-session-form', await sub('Session'));

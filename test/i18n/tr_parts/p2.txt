@@ -1,0 +1,170 @@
+250: , şu saate kadar: {0} (başlangıçtan 3 saat önce). Ondan sonra hemen ayrılabilirsin.
+251: <b>Listeden ayrılmak istiyor musun?</b> {0}
+252: Hayır, kalıyorum
+253: Evet, ayrıl
+254: Evet, ayrılma isteği gönder
+255: Gelemiyor musun? Listeden ayrıl
+256: Bir organizatör seni listede tuttu. Gerçekten gelemiyorsan onunla konuş.
+257: ayrılmak istiyor
+258: Seviyesi henüz belirlenmemiş oyunculara da açık.
+259: Yalnızca bu aralıktaki oyuncular için.
+260: {0} kişilik; açıldığı andan itibaren ilk gelen yerini alır. Sırayı sunucu belirler, bu yüzden telefonun saatini değiştirmek bir şey değiştirmez.
+261: Dolu · yedek listesi de dolu
+262: Dolu · yedek listesine katıl
+263: Bu etkinliğe katıl
+264: {0} yerin tamamı ve {1} yedek yeri dolu. Biri ayrılınca yer açılır.
+265: Sıran B{0}{1} olacak; biri ayrılınca öne geçersin.
+266: {0} yer kaldı. İlk gelen yerini alır.
+267: Henüz hesabın yok mu?
+268: Hesap oluştur
+269: Hazır olmak için şimdi giriş yap
+270: Organizatör seni bu etkinliğin listesinden çıkardı. Bir yanlışlık varsa ona yaz.
+271: <b>Bu etkinliğe katılamazsın: senin seviyene açık değil.</b> Etkinlik şunlar için: {0}; senin seviyen: {1}. Seviyenin yanlış olduğunu düşünüyorsan bir organizatörle konuş.
+272: <b>Bu etkinliğe henüz katılamazsın: seviyen belirlenmemiş.</b> Etkinlik şunlar için: {0}; bu yüzden önce bir organizatörün seviyeni belirlemesi gerekiyor. Bir organizatöre sor.
+273: Liste dolu
+274: Katıl düğmesi kayıtlar açılınca görünür
+275: {0} olarak giriş yaptın. Bu sayfayı açık tut; kendiliğinden Katıl düğmesine geçer.
+276: Beni yedek listesine yaz
+277: {0} olarak katıl
+278: sen
+279: Oyuncu ödediğini söylüyor
+280: ödedim diyor
+281: Bu etkinliğin seviye aralığının dışında
+282: ödedi
+283: Çıkar
+284: Kalsın
+285: Listeden çıkar
+286: bekliyor
+287: · davet eden: {0}
+288: katılma: {0}
+289: ayrılmak istiyor · organizatör bekleniyor
+290: Ayrılmak istiyor.
+291: İzin ver
+292: Listede kalsın
+293: seviye {0}
+294: seviye bilinmiyor
+295: Henüz kimse yok. İlk sen ol.
+296: İsim
+297: E-posta (isteğe bağlı)
+298: Listeye ekle
+299: <b>{0} kişi ayrılmak istiyor:</b> {2}. İsmin yanındaki "İzin ver" veya "Kalsın" seçeneğini kullan. Başlangıca 3 saatten fazla varken ayrılmak için organizatör onayı gerekir; daha yakın zamanda herkes kendisi ayrılır.
+300: kişi istiyor
+301: kişi istiyor
+302: Oynayanlar
+303: {0} / {1}
+304: Yedek listesi
+305: Listeyi kopyala
+306: Boş. Liste dolduktan sonra katılan herkes sırayla buraya yazılır.
+307: Şimdiye kadarki katılım
+308: {0} kişi
+309: <b>İsim</b><b>Oynadı</b><b>Yedek</b><b>Gelmedi</b>{0}{1}
+310: Başlangıca 3 saatten az kala ayrıldı
+311: Geç ayrılma</b>
+312: Geç ayrılma = başlangıca 3 saatten az kala listeden ayrıldı. Bu sütunu yalnızca organizatörler görür.
+313: Geçmiş etkinlikler
+314: Henüz bir şey yok. Organizatör oynandı olarak işaretleyince her etkinlik buraya gelir.
+315: Son: {0}{1} · {2} kayıt
+316: Tümünü göster ({0})
+317: Bu etkinliğin takımları
+318: Takımlar · {0}
+319: Takımları düzenle
+320: Bu etkinlik için kayıtlı takım yok.
+321: Takımları belirle
+322: ödeme açık
+323: Bu etkinlik kalıcı olarak silinsin mi? Listesi, ödemeleri ve takımları kaldırılır ve Geçmiş etkinlikler bölümünden kaybolur. Yalnızca işlem geçmişinde bununla ilgili bir satır kalır.{0}
+324: Bu etkinliği sil
+325: Vazgeç
+326: {0} kayıt silinecek.
+327: Bu etkinliği yeniden aç
+328: Bu etkinliği sil…
+329: Yeniden açınca etkinlik listesiyle birlikte açık etkinlikler arasına döner; örneğin birini eklemek için. Ödemeler ve gelmeyenler doğrudan burada işaretlenebilir.
+330: {0} oynadı{1}{2}{3}{4}
+331: , {0} gelmedi
+332: , {0} yedek
+333: · takımlar
+334: · oynandı olarak işaretlenmedi
+335: · {0} ödedi
+336: Gizle
+337: Organizatör (demo)
+338: Organizatör araçları
+339: Bu kopya bu cihazda demo modunda çalışıyor, bu yüzden organizatör araçları giriş yapmadan açılır. Canlı sayfada organizatör, organizatör listesindeki hesabıyla giriş yapar.
+340: Organizatör araçlarını aç
+341: İşlem geçmişi
+342: Oyuncular{0}
+343: Kılavuz
+344: · {0} bilinmiyor
+345: Seviyeler artık 1–10 arasında. {0} oyuncunun seviyesi hâlâ eski 1–5 ölçeğinde.
+346: Oyuncular sayfasını aç
+347: hâlâ
+348: hâlâ
+349: Henüz etkinlik yok. Burayı doldurup bir etkinlik başlat.
+350: <b>{0} yanına yeni bir etkinlik.</b> Mevcut etkinliklerde hiçbir şey değişmez; oyuncular etkinlikler arasında sayfanın üstündeki sekmelerle geçiş yapar.
+351: Açık {0} etkinliğin
+352: Açık etkinliğin
+353: bunlar
+354: {0}: {1}{2} · {3} kayıt ({4} ödedi){5}
+355: Seçili
+356: Mevcut
+357: · üstteki sekmeler {0} açık etkinlik arasında geçiş yapar
+358: Yer
+359: Salon veya plaj sahası
+360: Google Haritalar bağlantısı
+361: (isteğe bağlı)
+362: Kapalı / açık alan
+363: Kapalı alan
+364: Açık alan
+365: Maçlar
+366: (duyuru için)
+367: ör. 3v3 / 4v4
+368: Kadro
+369: (oyuncu)
+370: (en çok)
+371: Kişi başı ücret
+372: Süre (dakika)
+373: Açılış:
+374: Önceki pazartesi, 20:00
+375: 3 gün önce, 20:00
+376: 1 hafta önce, 20:00
+377: Hemen
+378: Oyunculara not (isteğe bağlı)
+379: Beyaz veya koyu renk tişört getir
+380: {0}</b> oyuncu oynar; sonrasında
+381: . Sahalar (2v2–5v5) kadro oluşturulurken seçilir.{0}
+382: Yeni etkinlik
+383: Etkinlik
+384: Tarih
+385: Saat
+386: Yeri Google Haritalar'da bul
+387: https:// ile başlayan tam bir bağlantı yapıştır (veya 52.52, 13.40 gibi koordinatlar).
+388: Yeri Google Haritalar'da aç, Paylaş'a dokun, bağlantıyı kopyalayıp buraya yapıştır (52.52, 13.40 gibi koordinatlar da olur). Başlığın altındaki harita ve duyuru bunu kullanır; bağlantı yoksa yer adını kullanır.
+389: Kayıtların açılış zamanı
+390: herkes yedek listesinde bekleyebilir
+391: en fazla <b>{0}</b> kişi yedek listesinde bekler
+392: Açılış zamanından önceki katılımlar sayılmaz.
+393: Tek sayılı bir kadro ({0}) sahalara bölünemez: takımlar için çift sayı gerekir. {1} veya {2} kullan.
+394: Etkinliği oluştur
+395: Etkinliği başlat
+396: Önce tarihi gir.
+397: Bu etkinliği güncelle
+398: + Yeni etkinlik
+399: Kaydedilmemiş değişiklikler
+400: Geçen seferkiyle aynı, +7 gün
+401: Fark etmez
+402: Herkes katılabilir, seviyesi henüz belirlenmemiş oyuncular da.
+403: <b>{0}</b> katılabilir{1}{2} "Listeye ekle" ile yine de istediğin kişiyi kendin ekleyebilirsin.
+404: (seviyesi belirlenmiş her oyuncu)
+405: , seviyesi henüz belirlenmemiş oyuncular da.
+406: . Seviyesi henüz belirlenmemiş oyuncular katılamaz.
+407: Kimler katılabilir
+408: En düşük seviye
+409: En yüksek seviye
+410: Seviyesi henüz belirlenmemiş oyuncular da katılabilir
+411: <b>Listede ama bu aralığın dışında:</b> {0}. Yerleri korunur; oynamamaları gerekiyorsa onları listeden çıkar.
+412: bilinmiyor
+413: 🏐 Karışık maçlar{0}
+414: 👥 {0} kişilik
+415: (veya seviyesi henüz belirlenmemiş olanlar)
+416: (yalnızca bu seviyeler)
+417: 💶 Kişi başı {0}
+418: {0} EUR
+419: Yerler kayıt sırasına göre dolar. Liste dolarsa seni yedek listesine ekleriz. Bir yer açılırsa listedeki sıradaki kişiye haber veririz.

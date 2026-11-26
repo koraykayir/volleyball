@@ -3,6 +3,7 @@
 // Google sign-up with the profile step, log in / wrong password, forgot password, names with the Turkish İ,
 // the "Create an account" link in the status bar, and the old build to prove the test catches the bug Koray hit.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const OLD = path.join(__dirname, 'v19-demo.html'); // build v19 as published (git show 9eb0e8a^:demo/index.html)
@@ -36,8 +37,8 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
       logout: async () => { if (await page.$('.status [data-act="logout"]')) { await page.click('.status [data-act="logout"]'); await sleep(150); } },
       openRegister: async () => { await h.logout(); if (!(await page.$('.authcard'))) { await page.click('.status [data-act="auth-open"][data-mode="register"]'); await sleep(80); } if (!(await page.$('#auName'))) { await page.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(60); } },
       fillRegister: async ({ name, email, pw, level }) => { if (name != null) await page.fill('#auName', name); if (email != null) await page.fill('#auEmail', email); if (pw != null) await page.fill('#auPass', pw); if (level && (await page.$('.lvl'))) await page.click('.lvl[data-n="' + level + '"]'); },
-      register: async (o) => { await h.openRegister(); await h.fillRegister(o); await page.click('[data-act="auth-register"]'); await sleep(400); },
-      login: async (email, pw) => { await h.logout(); if (!(await page.$('.authcard'))) { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); } if (await page.$('#auName')) { await page.click('[data-act="auth-mode"][data-mode="login"]'); await sleep(60); } await page.fill('#auEmail', email); await page.fill('#auPass', pw); await page.click('[data-act="auth-login"]'); await sleep(300); },
+      register: async (o) => { await h.openRegister(); await h.fillRegister(o); await page.click('[data-act="auth-register"]'); await sleep(400); await SV(page); },
+      login: async (email, pw) => { await h.logout(); if (!(await page.$('.authcard'))) { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); } if (await page.$('#auName')) { await page.click('[data-act="auth-mode"][data-mode="login"]'); await sleep(60); } await page.fill('#auEmail', email); await page.fill('#auPass', pw); await page.click('[data-act="auth-login"]'); await sleep(300); await SV(page); },
       watchProfileStep: () => page.evaluate(() => { window.__sawProfileStep = false; new MutationObserver(() => { if ([...document.querySelectorAll('h3')].some(x => /One more step/.test(x.textContent))) window.__sawProfileStep = true; }).observe(document.querySelector('#app'), { childList: true, subtree: true }); }),
       sawProfileStep: () => page.evaluate(() => !!window.__sawProfileStep),
       denials: () => page.evaluate(() => (window.__fake.denials || []).map(d => d.join(' + '))),
@@ -51,7 +52,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
   {
     const t = await boot({ src: OLD, legacy: true, tag: 'old' });
     await t.page.click('.status [data-act="auth-open"]'); await sleep(80); await t.page.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(60);
-    await t.fillRegister({ name: 'KK', email: 'koray@example.com', pw: 'secret12', level: 4 }); await t.page.click('[data-act="auth-register"]'); await sleep(400);
+    await t.fillRegister({ name: 'KK', email: 'koray@example.com', pw: 'secret12', level: 4 }); await t.page.click('[data-act="auth-register"]'); await sleep(400); await SV(t.page);
     check('v19 + published rules: sign-up fails with the organizer message (the reported bug)', /Firebase refused this change\. Are you signed in as an organizer\?/.test(await t.authErr()), await t.authErr());
     check('v19: the refused read was names/kk while logged out', (await t.denials()).includes('get names/kk'), await t.denials());
     check('v19: no account was created', (await t.user()) === null);
@@ -74,17 +75,18 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
     check(`[${lower}] "Log in" opens the log-in form`, (await t.h3()) === 'Log in to join', await t.h3());
     await P.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(60);
     // validation
-    await t.fillRegister({ name: '', email: 'a@b.co', pw: 'secret12', level: 3 }); await P.click('[data-act="auth-register"]'); await sleep(80);
+    await t.fillRegister({ name: '', email: 'a@b.co', pw: 'secret12', level: 3 }); await P.click('[data-act="auth-register"]'); await sleep(80); await SV(P);
     check(`[${lower}] validation: name required`, /Enter the name/.test(await t.authErr()), await t.authErr());
-    await t.fillRegister({ name: 'Ana', email: 'not-an-email' }); await P.click('[data-act="auth-register"]'); await sleep(80);
+    await t.fillRegister({ name: 'Ana', email: 'not-an-email' }); await P.click('[data-act="auth-register"]'); await sleep(80); await SV(P);
     check(`[${lower}] validation: email format`, /email doesn't look right/.test(await t.authErr()), await t.authErr());
-    await t.fillRegister({ email: 'ana@example.com', pw: '12345' }); await P.click('[data-act="auth-register"]'); await sleep(80);
+    await t.fillRegister({ email: 'ana@example.com', pw: '12345' }); await P.click('[data-act="auth-register"]'); await sleep(80); await SV(P);
     check(`[${lower}] validation: password length`, /at least 6 characters/.test(await t.authErr()), await t.authErr());
     check(`[${lower}] sign-up form: no level picker`, !(await P.$('.lvl')) && !(await P.$('.levels')));
     await P.fill('#auPass', 'secret12');
     check(`[${lower}] validation never touched the backend`, (await t.user()) === null && (await t.denials()).length === 0, await t.denials());
     // success
     await t.watchProfileStep(); await P.focus('#auPass'); await P.keyboard.press('Enter'); await sleep(400); // Enter in the password field submits
+    check(`[${lower}] after signing up the questionnaire comes first`, !!(await P.$('.svcard')) && !(await P.$('.authcard')) && !(await P.$('button[data-act="join"]'))); await SV(P);
     let u = await t.user(); let d = await t.dump();
     check(`[${lower}] Enter in the password field creates the account`, u && u.email === 'ana@example.com' && d['players/' + u.uid] && d['names/ana'] && d['names/ana'].uid === u.uid, u);
     check(`[${lower}] no refusals at all with the new rules`, (await t.denials()).length === 0, await t.denials());
@@ -111,7 +113,7 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
     // log in: wrong password, then right one
     await t.login('ana@example.com', 'nope123');
     check(`[${lower}] wrong password: clear message, still logged out`, /Wrong email or password/.test(await t.authErr()) && (await t.user()) === null, await t.authErr());
-    await P.fill('#auPass', 'secret12'); await P.click('[data-act="auth-login"]'); await sleep(300);
+    await P.fill('#auPass', 'secret12'); await P.click('[data-act="auth-login"]'); await sleep(300); await SV(P);
     check(`[${lower}] right password: logged in as Ana`, (await t.user()) && (await t.user()).email === 'ana@example.com' && (await t.status()).includes('Ana'));
     // forgot password
     await t.logout(); await P.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await P.click('[data-act="auth-mode"][data-mode="reset"]'); await sleep(60);
@@ -123,19 +125,19 @@ const CFG = '<script id="vb-config" type="application/json">{"firebase":{"apiKey
     // Google sign-up with the profile step
     await P.click('[data-act="auth-mode"][data-mode="login"]'); await sleep(60);
     await P.evaluate(() => window.__fake.setGoogleEmail('gustav@example.com', 'Gustav Google'));
-    await P.click('[data-act="auth-google"]'); await sleep(300);
+    await P.click('[data-act="auth-google"]'); await sleep(300); await SV(P);
     check(`[${lower}] Google, new account: profile step with the Google name prefilled`, /One more step/.test(await t.h3()) && (await P.inputValue('#pfName')) === 'Gustav Google' && /Signed in as gustav@example.com/.test(await P.textContent('.authcard')), await t.h3());
     check(`[${lower}] profile step: no level picker`, !(await P.$('.lvl')));
-    await P.fill('#pfName', 'ana'); await P.click('[data-act="profile-save"]'); await sleep(300);
+    await P.fill('#pfName', 'ana'); await P.click('[data-act="profile-save"]'); await sleep(300); await SV(P);
     check(`[${lower}] profile step: taken name refused, still on the step`, /already taken/.test(await t.authErr()) && /One more step/.test(await t.h3()), await t.authErr());
-    await P.fill('#pfName', 'Gustav'); await P.click('[data-act="profile-save"]'); await sleep(400);
+    await P.fill('#pfName', 'Gustav'); await P.click('[data-act="profile-save"]'); await sleep(400); await SV(P);
     u = await t.user(); d = await t.dump();
-    check(`[${lower}] profile step done: profile + claim + log, main view with Join`, d['players/' + u.uid] && d['players/' + u.uid].name === 'Gustav' && !('level' in d['players/' + u.uid]) && !('lvl' in d['players/' + u.uid]) && d['players/' + u.uid].email === 'gustav@example.com' && d['names/gustav'] && (await t.logs('register')).some(e => e.name === 'Gustav' && e.by === u.uid) && !(await P.$('.authcard')) && !!(await P.$('button[data-act="join"]')), Object.keys(d).filter(k => k.startsWith('players/')));
+    check(`[${lower}] profile step done: profile + claim + log, main view with Join`, d['players/' + u.uid] && d['players/' + u.uid].name === 'Gustav' && !('level' in d['players/' + u.uid]) && d['players/' + u.uid].lvl === 5 && d['players/' + u.uid].email === 'gustav@example.com' && d['names/gustav'] && (await t.logs('register')).some(e => e.name === 'Gustav' && e.by === u.uid) && !(await P.$('.authcard')) && !!(await P.$('button[data-act="join"]')), Object.keys(d).filter(k => k.startsWith('players/')));
     await P.click('button[data-act="join"]'); await sleep(400);
     d = await t.dump(); const sid = d['config/app'].currentSessionId;
     check(`[${lower}] Google account joins the list`, d['signups/' + sid + '_' + u.uid] && d['signups/' + sid + '_' + u.uid].name === 'Gustav');
     // Google again on an existing account: straight in, no profile step
-    await t.logout(); await P.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await P.click('[data-act="auth-google"]'); await sleep(300);
+    await t.logout(); await P.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await P.click('[data-act="auth-google"]'); await sleep(300); await SV(P);
     check(`[${lower}] Google, existing account: no profile step, name shown`, !(await P.$('.authcard')) && (await t.status()).includes('Gustav'));
     // log out clears the leftover profile-step fields
     await t.logout();

@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -25,7 +26,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.route('**/cdn.jsdelivr.net/**', r => r.abort()); await page.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' }));
   await page.goto('file://' + cfgPath); await sleep(300);
   const dump = () => page.evaluate(() => window.__fake.dump());
-  const reg = async (name, email) => { await page.fill('#auName', name); await page.fill('#auEmail', email); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250); };
+  const reg = async (name, email) => { await page.fill('#auName', name); await page.fill('#auEmail', email); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250); await SV(page); };
 
   await page.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
   await reg('ana', 'ana2@example.com');
@@ -46,15 +47,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // second account (Google) tries to take the same name
   await page.click('.status [data-act="logout"]'); await sleep(100);
   await page.evaluate(() => window.__fake.setGoogleEmail('second.account@example.com', 'Koray'));
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(200); await page.click('[data-act="profile-save"]'); await sleep(200);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(200); await SV(page); await page.click('[data-act="profile-save"]'); await sleep(200); await SV(page);
   check('google profile: taken name refused', (await page.textContent('.authcard')).includes('already taken'));
-  await page.fill('#pfName', 'Koray K'); await page.click('[data-act="profile-save"]'); await sleep(250);
+  await page.fill('#pfName', 'Koray K'); await page.click('[data-act="profile-save"]'); await sleep(250); await SV(page);
   d = await dump(); check('google profile: other name accepted and claimed', d['names/koray k'] && (await page.textContent('.card')).includes('Join as Koray K'), Object.keys(d).filter(k => k.startsWith('names/')));
   await page.click('.status [data-act="logout"]'); await sleep(100);
   // old account without a claim gets one on login
   await page.evaluate(() => { const f = window.__fake; f.setGoogleEmail('old@example.com', 'Old Timer'); });
   await page.evaluate(() => { const a = window.__fake; }); // (fake creates new uid for google; emulate old account by seeding a player for that uid after login)
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(200);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(200); await SV(page);
   const guid = await page.evaluate(() => firebase.auth().currentUser.uid);
   await page.evaluate(u => { const f = window.__fake; f.seed('players/' + u, { name: 'Old Timer', level: 3, email: 'old@example.com' }); }, guid); await sleep(300);
   d = await dump(); check('existing profile claims its name on load', d['names/old timer'] && d['names/old timer'].uid === guid, d['names/old timer']);
@@ -63,9 +64,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const c2 = await browser.newContext({ viewport: { width: 390, height: 900 } }); const p2 = await c2.newPage(); const e2 = []; p2.on('pageerror', e => e2.push(e.message));
   await p2.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p2.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); await p2.goto('file://' + SRC); await sleep(200);
   await p2.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await p2.fill('#auName', 'mia'); await p2.fill('#auEmail', 'm@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-register"]'); await sleep(80);
+  await p2.fill('#auName', 'mia'); await p2.fill('#auEmail', 'm@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-register"]'); await sleep(80); await SV(p2);
   check('demo: example names are taken too', (await p2.textContent('.authcard')).includes('already taken'));
-  await p2.fill('#auName', 'Mia B'); await p2.click('[data-act="auth-register"]'); await sleep(80);
+  await p2.fill('#auName', 'Mia B'); await p2.click('[data-act="auth-register"]'); await sleep(80); await SV(p2);
   check('demo: unique name registers', !(await p2.$('.authcard')) && (await p2.textContent('.status')).includes('Mia B'));
   check('no page errors (demo)', e2.length === 0, e2);
   try { console.log('DENIALS ' + JSON.stringify(await page.evaluate(() => window.__fake.denials || []))); } catch (e) { console.log('DENIALS n/a ' + e.message); }

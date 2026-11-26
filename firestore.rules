@@ -93,7 +93,9 @@ service cloud.firestore {
 
     // Player profiles: created once by the player (together with their name claim). The player may rename
     // themselves (the new name must be claimed in the same write).
-    // The level on the 1-10 scale (lvl) is set by organizers only; a profile without it has an unknown level.
+    // The level on the 1-10 scale (lvl): a profile without it has an unknown level. The player may set it once,
+    // through the level questionnaire, while the profile has neither lvl nor surveyAt (the time of the answer, so
+    // the questionnaire cannot be repeated); answers are not stored. After that only organizers change it.
     // `level` is the self-chosen 1-5 value of earlier builds: still accepted, so pages that have not reloaded
     // yet keep working, and left as it is on existing profiles.
     match /players/{uid} {
@@ -117,7 +119,12 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nameKey'])
           && validName(request.resource.data.name)
           && (!('nameKey' in request.resource.data) || keyFits(request.resource.data.nameKey, request.resource.data.name))
-          && getAfter(/databases/$(database)/documents/names/$(profileKey(uid))).data.uid == uid);
+          && getAfter(/databases/$(database)/documents/names/$(profileKey(uid))).data.uid == uid)
+        || (signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lvl', 'surveyAt'])
+          && !('lvl' in resource.data) && !('surveyAt' in resource.data)
+          && request.resource.data.lvl is int && request.resource.data.lvl >= 1 && request.resource.data.lvl <= 10
+          && request.resource.data.surveyAt == request.time);
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
@@ -211,6 +218,9 @@ service cloud.firestore {
         || (e.type == 'paid-claim' && 'paidClaimedAt' in signupAfter(e.sessionId))
         || (e.type == 'paid-unclaim' && !('paidClaimedAt' in signupAfter(e.sessionId)))
         || (e.type in ['register', 'rename'] && profileAfter(request.auth.uid).name == e.name)
+        || (e.type == 'level-self' && profileAfter(request.auth.uid).name == e.name
+          && 'surveyAt' in profileAfter(request.auth.uid)
+          && !('surveyAt' in get(/databases/$(database)/documents/players/$(request.auth.uid)).data))
         || (e.type == 'account-delete' && !existsAfter(/databases/$(database)/documents/players/$(request.auth.uid)));
     }
   }

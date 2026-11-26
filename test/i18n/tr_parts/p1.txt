@@ -1,0 +1,250 @@
+0: GG-AA-YYYY biçiminde yaz, ör. 14-11-2026.
+1: SS:DD (24 saat) biçiminde yaz, ör. 19:00.
+2: GG-AA-YYYY SS:DD biçiminde yaz, ör. 10-11-2026 20:00.
+3: GG-AA-YYYY
+4: SS:DD
+5: GG-AA-YYYY SS:DD
+6: Seçiciyi aç
+7: Harita: {0}
+8: Google Haritalar'da aç ↗
+9: az önce
+10: {0} sn önce
+11: {0} dk önce
+12: {0} sa önce
+13: {0} saha · {2}
+14: {0} kişilik{1}
+15: · yedek {0}
+16: kaydediliyor…
+17: Bilinmiyor
+18: Tüm seviyeler
+19: Belirlenmiş her seviye
+20: Seviye {0}
+21: Seviye {0}–{1}
+22: aynı takımda olmalı
+23: aynı sahada olmalı
+24: aynı takımda olmamalı
+25: aynı sahada olmamalı
+26: {0} ile {1} {2}
+27: En az bir harf içeren bir isim yaz.
+28: Bu isim burada kullanılamaz. Bir harf ekle.
+29: Bu giriş yöntemi kapalı. Firebase → Authentication → Sign-in method bölümünden aç.
+30: Bu siteden henüz giriş yapılamıyor. Firebase → Authentication → Settings → Authorized domains bölümüne ekle.
+31: Giriş iptal edildi.
+32: Lütfen önce giriş yap.
+33: Liste bunu kabul etmedi. Kayıtlar kapalı ya da henüz açılmamış olabilir veya etkinlik senin seviyene açık değil.
+34: Firebase verileri göstermeyi reddetti. Güvenlik kurallarının yayınlandığını kontrol et.
+35: Firebase bunu reddetti. Güvenlik kuralları eski olabilir; organizatöre haber ver.
+36: Firebase bu değişikliği reddetti. Sayfa yakın zamanda güncellendiyse önce güncel firestore.rules dosyasını Firebase konsolunda yayınla (kılavuz: "Updating the page").
+37: Firebase bu değişikliği reddetti. Organizatör olarak giriş yaptın mı?
+38: Firestore veritabanı henüz yok. Firebase → Firestore Database bölümünden oluştur.
+39: Şu anda Firebase bağlantısı yok. Birazdan tekrar dene.
+40: E-posta veya şifre yanlış.
+41: Bu e-postayla zaten bir hesap var. Onunla giriş yap (daha önce Google kullandıysan Google ile) ya da "Şifreni mi unuttun?" seçeneğini kullan.
+42: Bu isim grupta zaten kullanılıyor. Karışmaması için soyadını ya da baş harfini ekle.
+43: Bu hesap Google ile giriş yapıyor, bu yüzden burada değiştirilecek bir şifre yok.
+44: Güvenlik için, şifreyi değiştirmeden önce çıkış yapıp yeniden giriş yap.
+45: En az 6 karakterli bir şifre kullan.
+46: Bu e-posta adresi doğru görünmüyor.
+47: Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar dene.
+48: Bu giriş yöntemi Firebase'de kapalı (Authentication → Sign-in method).
+49: Bir şeyler ters gitti
+50: Firebase yüklenemedi. Bağlantını kontrol edip sayfayı yenile.
+51: Organizatör
+52: {0} ayrılmak istiyor. Listede "İzin ver" veya "Kalsın" seçeneğini kullan.
+53: Liste şimdi doldu, yedek listesi de dahil.
+54: Yeniden bir yer açıldı.
+55: {0} oynandı olarak işaretlendi. Geçmiş etkinlikler bölümünde bulabilirsin.
+56: Yedek listesindesin · {0}. Biri ayrılınca öne geçersin.
+57: Listedesin · {0}.
+58: Organizatör seni listeden çıkardı.
+59: Listeden ayrıldın.
+60: Bir organizatör ayrılmana izin verdi. Artık listede değilsin.
+61: İstek gönderildi. Bir organizatör onaylayacak.
+62: Ayrılma isteği gönderildi.
+63: Listede kalıyorsun.
+64: Bir organizatör seni listede tuttu.
+65: Öne geçtin: listedesin · {0}.
+66: Artık yedek listesindesin · {0}.
+67: Ödemen işaretlendi. Teşekkürler!
+68: Ödeme işaretin kaldırıldı.
+69: Voleybol
+70: Oynandı
+71: Açılış: {0}
+72: Açık değil
+73: Dolu
+74: Yedek açık
+75: Açık
+76: {0} katıldı
+77: {0} ayrıldı
+78: Son gelişmeler:
+79: Kaydediliyor…
+80: Gönderiliyor…
+81: Ekleniyor…
+82: Başlatılıyor…
+83: Oluşturuluyor…
+84: Siliniyor…
+85: Çıkarılıyor…
+86: Dönüştürülüyor…
+87: Giriş yapılıyor…
+88: Google açılıyor…
+89: Sıfırlanıyor…
+90: Kopyalandı
+91: Metni seçip elle kopyala
+92: {0} kaydedildi
+93: Dosya burada kaydedilemedi.
+94: {1} kuraldan {0} tanesi tutulamadı{3}
+95: (daha fazlasını tutan bir dizilim yok)
+96: kural tutuldu
+97: {0} kuralın hepsi tutuldu
+98: Saha {0}{1}
+99: A: {0}
+100: B: {0}
+101: Yedekler: {0}
+102: A Takımı
+103: B Takımı
+104: {0} kadrosu · {1}
+105: Yazdır / PDF olarak kaydet
+106: Kesin kadro{0} · {1}
+107: <b>Yedekler</b>
+108: SAHA {0}
+109: TAKIM A
+110: TAKIM B
+111: YEDEKLER
+112: Kesin kadro{0} | {1}
+113: ← Listeye dön
+114: Henüz açık değil
+115: Yalnızca yedek
+116: Şu an oynanıyor
+117: Bitti
+118: Açılışa
+119: {0} yer kaldı
+120: Dolu · yedek açık
+121: Sen: yedek {0}
+122: Sen: {0}
+123: Senin seviyene açık değil
+124: Açık etkinlikler
+125: Yükleniyor…
+126: Güncel liste alınıyor.
+127: Henüz planlanmış bir etkinlik yok
+128: Organizatör bir sonraki tarihi burada duyuracak.
+129: Harita ↗
+130: oynadı
+131: yer doldu
+132: <br>+{0}{1} yedekte
+133: / {0}
+134: Google ile devam et
+135: veya
+136: Listeye dön
+137: Hesabını oluştur
+138: Kişi başına tek hesap; bu hesapla her etkinliğe katılırsın. Grupta isimler benzersizdir, isminin aynısı varsa soyadını ya da baş harfini ekle. Seviyeni (1–10) seni oynarken gören bir organizatör belirler; o zamana kadar tüm seviyelere açık her etkinliğe katılabilirsin.
+139: İsim (listede görünür)
+140: E-posta
+141: Şifre
+142: (en az 6 karakter)
+143: Zaten hesabın var mı?
+144: Giriş yap
+145: Hesap oluştur
+146: Şifreni sıfırla
+147: Yeni şifre belirlemen için sana e-postayla bir bağlantı göndereceğiz.
+148: Sıfırlama bağlantısı gönder
+149: Girişe dön
+150: Katılmak için giriş yap
+151: İsmini listeye yazmak için bir hesaba ihtiyacın var. Listeye herkes hesapsız bakabilir.
+152: Şifreni mi unuttun? E-postayla sıfırla
+153: Yeni misin?
+154: Hesap oluştur
+155: Hoş geldin! Bir adım daha
+156: Listede görünecek ismi seç. Seviyeni (1–10) bir organizatör belirler; o zamana kadar tüm seviyelere açık her etkinliğe katılabilirsin.
+157: Kaydet ve devam et
+158: {0} olarak giriş yapıldı
+159: Çıkış yap
+160: Hesabın
+161: · organizatör
+162: birkaç
+163: Nasıl çalışır
+164: Bir kez hesap oluştur. Sonrasında bir etkinliğe katılmak tek dokunuş. Seviyeni bir organizatör belirler; bazı etkinlikler yalnızca belirli seviyelere açıktır.
+165: İlk gelen yerini alır: listedeki ilk {0} kişi oynar, sonra gelenler yedek listesinde bekler ve biri ayrılınca kendiliğinden öne geçer.
+166: Maçtan önce organizatöre ödemeni yap ve "Ödedim"e dokun; takımlar ödeme yapmış oyunculardan kurulur.
+167: Gelemiyor musun? Başlangıca 3 saatten az kaldıysa hemen ayrılabilirsin; daha önce, yerin sıradaki kişiye verilebilsin diye isteğini bir organizatör onaylar.
+168: İsmi kaydet
+169: Grupta isimler benzersizdir. Liste herkes için güncellenir.
+170: Seviye: <b>{0}</b>
+171: E-posta: <b>{0}</b>
+172: organizatörler belirledi
+173: bir organizatör belirleyecek
+174: Şifreyi değiştir
+175: Mevcut şifre
+176: Yeni şifre
+177: Yeni şifre (tekrar)
+178: Şifreyi kaydet
+179: Unuttun mu? E-postayla sıfırla
+180: Google ile giriş yapıyorsun, bu yüzden bu sayfa için ayrı bir şifren yok.
+181: Geçmişin
+182: Geçmiş etkinliklerden sayılır. "Geç" = başlangıca 3 saatten az kala ayrıldı.
+183: yedek
+184: gelmedi
+185: listeden ayrıldı
+186: bunlardan geç
+187: Hesabımı sil
+188: <b>Hesabın silinsin mi?</b> Bu işlem girişini, profilini ve ismini gruptan kaldırır. İsmin geçmiş etkinliklerin kaydında kalır. {0}
+189: Kalıcı olarak sil
+190: Hesabım kalsın
+191: Açık bir etkinliğin listesindesin: önce oradan ayrıl.
+192: Onaylamak için şifren
+193: Google hesabını bir kez daha onaylamanı isteyecek.
+194: Demo modu · veriler bu cihazda kalır · {0}
+195: Firebase ile ilgili bir sorun oluştu.
+196: Bağlanıyor…
+197: · son değişiklik {0}
+198: Çevrimdışı · son veriler gösteriliyor · {0}{1}
+199: Canlı · {0}{1}
+200: Çevrimdışısın. Liste güncel olmayabilir; değişiklikler yeniden çevrimiçi olduğunda gönderilir.
+201: Yenile
+202: Kapat
+203: Seviyen
+204: Bir organizatör belirler. O zamana kadar tüm seviyelere açık her etkinliğe katılabilirsin.
+205: Sayfayı deneyebilmen için örnek veriler. Buradaki her şey düzenlenebilir.
+206: Örnekleri temizle
+207: Ödemedi
+208: Bozulan bir kuralın parçası
+209: Buraya taşı
+210: + ekle
+211: · ø {0}
+212: Saha {0}
+213: Kesin kadro
+214: WhatsApp'ta paylaş
+215: Metin olarak kopyala
+216: <b>Yedekler:</b> {0}
+217: şimdi
+218: Kayıtların açılmasına kalan süre
+219: · sunucu saatiyle eşitlendi
+220: · sunucu saatiyle eşitlemek için giriş yap
+221: kişi başı {0}
+222: Takvime ekle:
+223: Google Takvim
+224: .ics dosyası
+225: Bu etkinlikte oynadın{0}
+226: · ödeme hâlâ açık
+227: Bu etkinlikte yedek listesindeydin
+228: Bu etkinlik oynandı
+229: Kayıtlar kapalı. Organizatör açtığında bir sonraki tarih burada görünecek.
+230: Yedek listesindesin · B{0}
+231: {0}Biri ayrılır ayrılmaz öne geçersin.
+232: Sırada ilk sensin.
+233: Önünde {0} kişi var.
+234: Listedesin · #{0}
+235: Kayıt saati: {0} (sunucu saati). Liste, kayıtların sunucuya ulaşma sırasına göredir.
+236: Yerin kaydediliyor…
+237: Sıran, kaydın listeye ulaştığı andan itibaren sayılır; genellikle bir saniye içinde.
+238: Ödendi
+239: Ödendi mi? Organizatörün onayı bekleniyor
+240: Ödenecek tutar: {0}{1}
+241: · alıcı: {0}
+242: Henüz ödenmedi
+243: Henüz ödemedim, geri al
+244: Ödedim
+245: <b>Ayrılma isteği gönderildi.</b> Bir organizatörün onaylaması gerekiyor. O zamana kadar yerin sende kalır, yani henüz kimse öne geçmez.
+246: Fikrini mi değiştirdin? Listede kal
+247: Yerin hemen{0} sıradaki kişiye geçer.
+248: yedek listesinde
+249: Bunu bir organizatörün onaylaması gerekiyor{0} Onaylanana kadar yerin sende kalır.

@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -35,7 +36,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // ---- register + join
   await page.click('[data-act="auth-mode"][data-mode="login"]'); await sleep(50); await page.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(50);
-  await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250);
+  await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250); await SV(page);
   await page.click('button[data-act="join"]'); await sleep(250);
   let d = await dump(); const uid = Object.keys(d).find(k => k.startsWith('players/p')).split('/')[1];
   check('joined as Koray (#2 after Ana)', (await card()).includes("You're in · #2"), await card());
@@ -79,9 +80,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // log out, log in with the new password (old one fails)
   await page.click('.status [data-act="logout"]'); await sleep(150);
   await page.click('.card button[data-act="auth-open"]'); await sleep(50);
-  await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(200);
+  await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(200); await SV(page);
   check('login with the old password fails', !!(await page.$('.authcard')) && !(await page.textContent('.status')).includes('Koray K'));
-  await page.fill('#auPass', 'newpass99'); await page.click('[data-act="auth-login"]'); await sleep(250);
+  await page.fill('#auPass', 'newpass99'); await page.click('[data-act="auth-login"]'); await sleep(250); await SV(page);
   check('login with the new password works, name kept', (await page.textContent('.status')).includes('Koray K'), await page.textContent('.status'));
 
   // ---- live list: another person joins / leaves / renames while this page is open (no refresh)
@@ -95,7 +96,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ---- organizer typing while the list changes: keeps focus, caret and text
   await page.click('.status [data-act="logout"]'); await sleep(100);
   await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan'));
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(200); await page.click('[data-act="profile-save"]'); await sleep(250);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(200); await SV(page); await page.click('[data-act="profile-save"]'); await sleep(250); await SV(page);
   check('organizer logged in', (await page.textContent('.status')).includes('organizer'), await page.textContent('.status'));
   await page.click('#addName'); await page.type('#addName', 'Char');
   await page.evaluate(() => { const f = window.__fake; f.seed('signups/2030-01-10_other3', { sessionId: '2030-01-10', name: 'Dana', uid: 'other3', createdAt: new f.Timestamp(Date.now()), status: 'active', paid: false, noshow: false, guestOf: '', addedBy: 'self' }); f.notify(); }); await sleep(150);
@@ -115,7 +116,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await pA.route('**/cdn.jsdelivr.net/**', r => r.abort()); await pA.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); await pB.route('**/cdn.jsdelivr.net/**', r => r.abort()); await pB.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' }));
   await pA.goto('file://' + SRC); await sleep(200); await pB.goto('file://' + SRC); await sleep(200);
   await pA.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await pA.fill('#auName', 'Mia B'); await pA.fill('#auEmail', 'mb@example.com'); await pA.fill('#auPass', 'secret12'); await pA.click('[data-act="auth-register"]'); await sleep(100);
+  await pA.fill('#auName', 'Mia B'); await pA.fill('#auEmail', 'mb@example.com'); await pA.fill('#auPass', 'secret12'); await pA.click('[data-act="auth-register"]'); await sleep(100); await SV(pA);
   await pA.click('button[data-act="join"], button[data-act="bench"]'); await sleep(300);
   check('demo: joined in tab A', /You're in|on the bench/.test(await pA.textContent('.card')), await pA.textContent('.card'));
   check('demo: tab B shows the new sign-up without refresh', (await pB.textContent('#app')).includes('Mia B'), await pB.textContent('#app'));
@@ -127,7 +128,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('demo: password change', (await pA.textContent('.authcard')).includes('Password changed.'), await pA.textContent('.authcard'));
   await pA.click('[data-act="account-close"]'); await pA.click('.status [data-act="logout"]'); await sleep(100);
   await pA.click('.card button[data-act="auth-open"]'); await sleep(50);
-  await pA.fill('#auEmail', 'mb@example.com'); await pA.fill('#auPass', 'newpass99'); await pA.click('[data-act="auth-login"]'); await sleep(150);
+  await pA.fill('#auEmail', 'mb@example.com'); await pA.fill('#auPass', 'newpass99'); await pA.click('[data-act="auth-login"]'); await sleep(150); await SV(pA);
   check('demo: login with the new password', (await pA.textContent('.status')).includes('Mia C'), await pA.textContent('.status'));
   check('no page errors (demo)', e2.length === 0, e2);
   try { console.log('DENIALS ' + JSON.stringify(await page.evaluate(() => window.__fake.denials || []))); } catch (e) { console.log('DENIALS n/a ' + e.message); }

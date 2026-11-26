@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -40,11 +41,11 @@ const day = off => { const d = new Date(); d.setDate(d.getDate() + off); return 
   await page.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
   check('register form shown, without a level picker', (await txt('.authcard')).includes('Create your account') && (await page.$$('.lvl')).length === 0);
   await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12');
-  await page.fill('#auPass', '123'); await page.click('[data-act="auth-register"]'); await sleep(50);
+  await page.fill('#auPass', '123'); await page.click('[data-act="auth-register"]'); await sleep(50); await SV(page);
   check('password length enforced', (await txt('.authcard')).includes('at least 6'));
-  await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(300);
+  await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(300); await SV(page);
   let d = await dump(); const myUid = Object.keys(d).find(k => k.startsWith('players/p')).split('/')[1];
-  check('profile created with name and email, no level', !('level' in d['players/' + myUid]) && !('lvl' in d['players/' + myUid]) && d['players/' + myUid].name === 'Koray' && d['players/' + myUid].email === 'koray@example.com', d['players/' + myUid]);
+  check('profile created with name and email; the level comes from the questionnaire (20 points: 5), no old-style level', !('level' in d['players/' + myUid]) && d['players/' + myUid].lvl === 5 && !!d['players/' + myUid].surveyAt && d['players/' + myUid].name === 'Koray' && d['players/' + myUid].email === 'koray@example.com', d['players/' + myUid]);
   check('back on list, logged in', !(await page.$('.authcard')) && (await txt('.status')).includes('Koray') && (await txt('.status')).includes('Log out'));
   check('join button says Join as Koray', (await txt('.card')).includes('Join as Koray'));
   // join
@@ -62,7 +63,7 @@ const day = off => { const d = new Date(); d.setDate(d.getDate() + off); return 
   // logout / login
   await page.click('.status [data-act="logout"]'); await sleep(150);
   check('logged out', (await txt('.status')).includes('Log in') && !!(await page.$('.card button[data-act="auth-open"]')));
-  await page.click('.status [data-act="auth-open"]'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'wrong999'); await page.click('[data-act="auth-login"]'); await sleep(100);
+  await page.click('.status [data-act="auth-open"]'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'wrong999'); await page.click('[data-act="auth-login"]'); await sleep(100); await SV(page);
   check('wrong password message', (await txt('.authcard')).includes('Wrong email or password'));
   await page.fill('#auPass', 'secret12'); await page.press('#auPass', 'Enter'); await sleep(250);
   check('login with Enter works, recognised as #3', (await txt('.card')).includes("You're in · #3"));
@@ -74,10 +75,10 @@ const day = off => { const d = new Date(); d.setDate(d.getDate() + off); return 
 
   // first Google login → profile step
   await page.evaluate(() => window.__fake.setGoogleEmail('mia@example.com', 'Mia Müller'));
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); await SV(page);
   check('google first login asks for profile', !!(await page.$('.authcard')) && (await txt('.authcard')).includes('One more step') && (await page.inputValue('#pfName')) === 'Mia Müller');
   check('list hidden until profile done', !(await page.$('.list')));
-  await page.fill('#pfName', 'Mia'); await page.click('[data-act="profile-save"]'); await sleep(250);
+  await page.fill('#pfName', 'Mia'); await page.click('[data-act="profile-save"]'); await sleep(250); await SV(page);
   d = await dump(); const miaUid = Object.keys(d).find(k => /^players\/g/.test(k) && d[k].email === 'mia@example.com').split('/')[1];
   check('google profile saved (no level)', d['players/' + miaUid].name === 'Mia' && !('level' in d['players/' + miaUid]));
   check('then sees Join as Mia', (await txt('.card')).includes('Join as Mia'));
@@ -86,13 +87,13 @@ const day = off => { const d = new Date(); d.setDate(d.getDate() + off); return 
 
   // organizer via Google, sees levels + emails, can change level
   await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan'));
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250);
-  check('organizer also completes profile once', (await txt('.authcard')).includes('One more step')); await page.click('[data-act="profile-save"]'); await sleep(300);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); await SV(page);
+  check('organizer also completes profile once', (await txt('.authcard')).includes('One more step')); await page.click('[data-act="profile-save"]'); await sleep(300); await SV(page);
   check('organizer panel appears after login', !!(await page.$('.org')) && (await txt('.status')).includes('organizer'));
   check('organizer sees player emails', (await txt('.list')).includes('koray@example.com') && (await txt('.list')).includes('mia@example.com'));
   await page.click('.org button[data-act="roster-open"]'); await sleep(80); await page.click('[data-act="roster-generate"]'); await sleep(80); await page.click('button[data-act="ratings-toggle"]'); await sleep(50);
   const sel = await page.$eval('button[data-act="skill-set"][data-name="koray"].sel', e => e.dataset.n).catch(() => null);
-  check('rating panel: no level selected for a new player (unknown)', sel === null, sel);
+  check('rating panel: the level from the questionnaire (5) is selected for the new player', sel === 5 || sel === '5', sel);
   await page.click('button[data-act="skill-set"][data-name="koray"][data-n="2"]'); await sleep(150);
   d = await dump(); check('organizer sets the level on the profile (lvl)', d['players/' + myUid].lvl === 2 && !('level' in d['players/' + myUid]));
   // organizer-added person still works (no account) with rating doc
@@ -106,7 +107,7 @@ const day = off => { const d = new Date(); d.setDate(d.getDate() + off); return 
   const p2 = await ctx.newPage(); await p2.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p2.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' }));
   await p2.addInitScript(() => { if (window.top !== window) return; window.__fake.disable('password', true); });
   await p2.goto('file://' + cfgPath); await sleep(250);
-  await p2.click('.card button[data-act="auth-open"][data-mode="register"]'); await p2.fill('#auName', 'X'); await p2.fill('#auEmail', 'x@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-register"]'); await sleep(100);
+  await p2.click('.card button[data-act="auth-open"][data-mode="register"]'); await p2.fill('#auName', 'X'); await p2.fill('#auEmail', 'x@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-register"]'); await sleep(100); await SV(p2);
   check('email sign-in switched off is explained', (await p2.textContent('.authcard')).includes('switched off'));
 
   // demo mode
@@ -114,9 +115,9 @@ const day = off => { const d = new Date(); d.setDate(d.getDate() + off); return 
   await p3.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p3.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' }));
   await p3.goto('file://' + SRC); await sleep(200);
   check('demo: examples + log in to join', /14\s*\/\s*14/.test(await p3.textContent('.band')) && !!(await p3.$('.card button[data-act="auth-open"]')));
-  await p3.click('.card button[data-act="auth-open"]'); await p3.click('[data-act="auth-google"]'); await sleep(50);
+  await p3.click('.card button[data-act="auth-open"]'); await p3.click('[data-act="auth-google"]'); await sleep(50); await SV(p3);
   check('demo: google asks profile', (await p3.textContent('.authcard')).includes('One more step'));
-  await p3.fill('#pfName', 'Koray'); await p3.click('[data-act="profile-save"]'); await sleep(50);
+  await p3.fill('#pfName', 'Koray'); await p3.click('[data-act="profile-save"]'); await sleep(50); await SV(p3);
   await p3.click('button[data-act="join"]'); await sleep(50);
   check('demo: joined to bench', (await p3.textContent('.card')).includes('B2'));
   await p3.click('[data-act="org-open"]'); await p3.click('[data-act="org-demo"]'); await sleep(50);

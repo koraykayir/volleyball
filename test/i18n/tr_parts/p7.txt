@@ -1,0 +1,7 @@
+740: Listeden çıkarıldıktan sonra yeniden katılamazsın.
+741: Açık etkinlik
+742: QR kodu oluşturulamadı; onun yerine bağlantıyı paylaş.
+743: ikisi birlikte kadroda değil
+744: bozuldu
+745: tutuldu
+746: Yalnızca seviyen kaydedilir, cevapların kaydedilmez.

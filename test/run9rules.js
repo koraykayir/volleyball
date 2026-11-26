@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -28,7 +29,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // Koray joins as #8, then Lena and Paul land on the bench
   await page.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250);
+  await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250); await SV(page);
   await page.click('button[data-act="join"]'); await sleep(250);
   await seedBench(); await sleep(150);
   check('setup: 8 playing in joining order, Lena B1, Paul B2', JSON.stringify(await order()) === JSON.stringify(['1:Ana', '2:Ben', '3:Cem', '4:Dana', '5:Eli', '6:Fay', '7:Gus', '8:Koray', 'B1:Lena', 'B2:Paul']), await order());
@@ -55,7 +56,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('pending request: Ana keeps #1, Koray stays B1', JSON.stringify(await order()) === JSON.stringify(['1:Ana', '2:Ben', '3:Dana', '4:Eli', '5:Fay', '6:Gus', '7:Lena', '8:Paul', 'B1:Koray']), await order());
   await page.click('.status [data-act="logout"]'); await sleep(100);
   await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan'));
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); await page.click('[data-act="profile-save"]'); await sleep(300);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); await SV(page); await page.click('[data-act="profile-save"]'); await sleep(300); await SV(page);
   await page.click('[data-act="leave-approve"][data-key="2030-01-10_o0"]'); await sleep(300);
   const ap = await logs('leave-approved');
   check('log: "Gürkan let Ana leave · Koray moves up from the bench"', ap.length === 1 && ap[0].detail === 'Koray moves up from the bench', ap);

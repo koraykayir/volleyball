@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -28,7 +29,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // ---- register + join → log entries
   await page.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250);
+  await page.fill('#auName', 'Koray'); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(250); await SV(page);
   await page.click('button[data-act="join"]'); await sleep(250);
   let d = await dump(); const uid = Object.keys(d).find(k => k.startsWith('players/p')).split('/')[1]; const myKey = '2030-01-10_' + uid;
   check('joined (#2)', (await card()).includes("You're in · #2"), await card());
@@ -54,8 +55,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.click('[data-act="leave-ask"]'); await page.click('[data-act="leave-yes"]'); await sleep(250);
 
   // ---- organizer (same page, the fake store lives in this page): sees the request, declines, then approves a second one
-  const asOrg = async () => { await page.click('.status [data-act="logout"]'); await sleep(100); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(300); } };
-  const asKoray = async () => { await page.click('.status [data-act="logout"]'); await sleep(100); await page.click('.card button[data-act="auth-open"]'); await sleep(50); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(300); };
+  const asOrg = async () => { await page.click('.status [data-act="logout"]'); await sleep(100); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); await SV(page); if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(300); await SV(page); } };
+  const asKoray = async () => { await page.click('.status [data-act="logout"]'); await sleep(100); await page.click('.card button[data-act="auth-open"]'); await sleep(50); await page.fill('#auEmail', 'koray@example.com'); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(300); await SV(page); };
   await asOrg();
   check('organizer: notice "1 person wants to leave: Koray" + Let go / Keep buttons', (await app()).includes('1 person wants to leave') && (await app()).includes('Koray') && !!(await page.$('[data-act="leave-approve"]')) && !!(await page.$('[data-act="leave-decline"]')), await app());
   await page.click('[data-act="leave-decline"]'); await sleep(300);
@@ -139,7 +140,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const c2 = await browser.newContext({ viewport: { width: 390, height: 900 } }); const p2 = await c2.newPage(); const e2 = []; p2.on('pageerror', e => e2.push(e.message));
   await p2.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p2.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); await p2.goto('file://' + SRC); await sleep(200);
   await p2.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await p2.fill('#auName', 'Mia B'); await p2.fill('#auEmail', 'mb@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-register"]'); await sleep(100);
+  await p2.fill('#auName', 'Mia B'); await p2.fill('#auEmail', 'mb@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-register"]'); await sleep(100); await SV(p2);
   await p2.click('button[data-act="join"]'); await sleep(200);
   await p2.click('[data-act="leave-ask"]'); await sleep(50);
   check('demo: leave needs the organizer (session next week)', (await p2.textContent('.card')).includes('An organizer has to confirm'), await p2.textContent('.card'));
@@ -155,7 +156,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('demo activity: seeded + new entries', dl.includes('Organizer let Mia B leave') && dl.includes('Mia B asked to leave') && dl.includes('Mia B joined') && dl.includes('Mia B created an account') && dl.includes('Tom asked to leave') && dl.includes('Ana joined'), dl.slice(0, 600));
   await p2.click('[data-act="log-close"]'); await p2.click('.status [data-act="logout"]'); await sleep(100);
   await p2.goto('file://' + SRC + '#soon'); await sleep(800);
-  await p2.click('.card button[data-act="auth-open"]'); await sleep(50); await p2.fill('#auEmail', 'mb@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-login"]'); await sleep(150);
+  await p2.click('.card button[data-act="auth-open"]'); await sleep(50); await p2.fill('#auEmail', 'mb@example.com'); await p2.fill('#auPass', 'secret12'); await p2.click('[data-act="auth-login"]'); await sleep(150); await SV(p2);
   await p2.click('button[data-act="join"], button[data-act="bench"]'); await sleep(200);
   await p2.click('[data-act="leave-ask"]'); await sleep(50);
   check('demo #soon: session in 2 h → leaving is immediate', (await p2.textContent('.card')).includes('right away'), await p2.textContent('.card'));

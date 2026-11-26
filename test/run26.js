@@ -3,6 +3,7 @@
 // organizers can still tick payments and no-shows or reopen it. Runs against the rules port, with a second
 // device, and with a phone that still runs the live build (v26) on the same data.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
 const OLD = '/home/claude/fbwork/v12/index.v26.html';
@@ -26,7 +27,7 @@ const seed = ([A, H]) => { if (window.top !== window) return;
   su(A, 'uBen', 'Ben', 0, {}); su(A, 'uCem', 'Cem', 1, {}); su(H, 'uBen', 'Ben', 0, { paid: true }); su(H, 'uCem', 'Cem', 1, {}); // Dia's sign-up for the old session is gone (deleted account, say)
 };
 const mkPage = async (ctx, file, hash) => { const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route('**/cdn.jsdelivr.net/**', r => r.abort()); await page.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); page.__errs = errs; await page.goto('file://' + file + (hash || '')); await sleep(350); return page; };
-const google = async (page, email, name) => { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(([e, n]) => window.__fake.setGoogleEmail(e, n), [email, name]); await page.click('[data-act="auth-google"]'); await sleep(350); };
+const google = async (page, email, name) => { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(([e, n]) => window.__fake.setGoogleEmail(e, n), [email, name]); await page.click('[data-act="auth-google"]'); await sleep(350); await SV(page); };
 const tabs = pg => pg.$$eval('.tab', els => els.map(e => ({ id: e.dataset.id, st: e.dataset.state, sel: e.classList.contains('sel'), aria: e.getAttribute('aria-selected'), date: e.querySelector('.td').textContent, place: e.querySelector('.tp').textContent, state: e.querySelector('.ts').textContent, me: (e.querySelector('.tme') || {}).textContent || '' })));
 const toastOf = pg => pg.textContent('#vb-toast').catch(() => '');
 const names = pg => pg.$$eval('.row .n', els => els.map(e => e.textContent.trim()));
@@ -43,7 +44,11 @@ const names = pg => pg.$$eval('.row .n', els => els.map(e => e.textContent.trim(
   await google(org, 'organizer@example.com', 'Gürkan'); await google(ana, 'ana@example.com', 'Ana'); await google(ben, 'ben@example.com', 'Ben'); await google(old, 'cem@example.com', 'Cem');
 
   // ---- 1. one open session: the page looks as before
-  check('one open session: no tab bar; the old single id is enough to find it', (await tabs(ana)).length === 0 && !(await ana.$('.tabsbar')) && (await ana.evaluate(() => window.__vb.S.vm.eventId)) === A && (await names(ana)).join(',') === 'Ben,Cem');
+  const one = await tabs(ana); const oneBox = await ana.evaluate(() => { const t = document.querySelector('.tab'), w = document.querySelector('.tabs'); if (!t || !w) return null; const r = t.getBoundingClientRect(), wr = w.getBoundingClientRect(), cs = getComputedStyle(w); return { card: Math.round(r.width), room: Math.round(wr.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), one: w.classList.contains('one'), label: document.querySelector('.tabsbar').getAttribute('aria-label'), above: document.querySelector('.tabsbar').getBoundingClientRect().top < document.querySelector('.band').getBoundingClientRect().top }; });
+  check('one open session: its card is shown too (since v28), alone and selected: date, time and place, state', one.length === 1 && one[0].id === A && one[0].sel && one[0].aria === 'true' && /\d/.test(one[0].date) && one[0].place.length > 3 && one[0].state.length > 2, one);
+  check('the single card spans the width of the page, above the band; the old single id is enough to find the session', !!oneBox && oneBox.one && oneBox.above && Math.abs(oneBox.card - oneBox.room) <= 1 && oneBox.label === 'Open session' && (await ana.evaluate(() => window.__vb.S.vm.eventId)) === A && (await names(ana)).join(',') === 'Ben,Cem', oneBox);
+  await ana.click('.tab'); await sleep(150);
+  check('tapping the single card changes nothing (it is the session on screen)', (await tabs(ana)).length === 1 && (await ana.evaluate(() => window.__vb.S.vm.eventId)) === A && ana.__errs.length === 0, ana.__errs);
   check('organizer form: Update this session + "+ New session", no reset button', !!(await org.$('[data-act="ev-update"]')) && !!(await org.$('[data-act="ev-new-open"]')) && !(await org.$('[data-act="ev-new-ask"]')) && !/resets the list/.test(await org.textContent('.org')) && /Current: /.test(await org.textContent('.org .sub')));
   check('history: the played session, nothing else', (await org.evaluate(() => window.__vb.S.vm.history.map(h => h.id).join(','))) === H);
 
@@ -60,7 +65,7 @@ const names = pg => pg.$$eval('.row .n', els => els.map(e => e.textContent.trim(
   check('Create enabled once the date is in', !(await org.$eval('[data-act="ev-new-ask"]', el => el.disabled)));
   await org.click('[data-act="ev-new-ask"]'); await sleep(600);
   let d = await dump();
-  check('second session created (Expert only), the first one untouched', d['sessions/' + B] && d['sessions/' + B].status === 'open' && d['sessions/' + B].place === 'Beach 7' && d['sessions/' + B].minLevel === 7 && d['sessions/' + B].maxLevel === 10 && d['sessions/' + A].status === 'open' && d['sessions/' + A].summary === null && d['sessions/' + A].note === '' && Object.keys(d).filter(k => k.startsWith('signups/' + A)).length === 2, [d['sessions/' + B], d['sessions/' + A]]);
+  check('second session created (Advanced only), the first one untouched', d['sessions/' + B] && d['sessions/' + B].status === 'open' && d['sessions/' + B].place === 'Beach 7' && d['sessions/' + B].minLevel === 7 && d['sessions/' + B].maxLevel === 10 && d['sessions/' + A].status === 'open' && d['sessions/' + A].summary === null && d['sessions/' + A].note === '' && Object.keys(d).filter(k => k.startsWith('signups/' + A)).length === 2, [d['sessions/' + B], d['sessions/' + A]]);
   check('config: both sessions listed (the one from before v27 included), old-style id on the earlier one', JSON.stringify(d['config/app'].currentSessionIds) === JSON.stringify([A, B]) && d['config/app'].currentSessionId === A, d['config/app']);
   check('logged with the level range', (await logs('session-create')).some(e => e.sessionId === B && /Beach 7/.test(e.detail) && /levels 7–10/.test(e.detail)), await logs('session-create'));
   let t = await tabs(org);
@@ -74,17 +79,17 @@ const names = pg => pg.$$eval('.row .n', els => els.map(e => e.textContent.trim(
   // ---- 3. players see the tabs appear
   t = await tabs(ana);
   check('player: tabs appear by themselves; the earlier session stays selected', t.length === 2 && t[0].sel && t[0].id === A && (await ana.evaluate(() => window.__vb.S.vm.eventId)) === A, t);
-  check('tab texts: date, time · place, state; colours by state (2 of 4 taken → open)', t[0].place === '19:00 · East61' && t[0].st === 'open' && t[0].state === '2 spots left' && t[1].place === '11:00 · Beach 7' && t[1].st === 'open' && t[1].state === '4 spots left' && /Levels 7–10 · Expert/.test(t[1].me), t);
-  check('Ben (level 5): the Expert tab says "Not for your level"', (await tabs(ben))[1].me === 'Not for your level', await tabs(ben));
+  check('tab texts: date, time · place, state; colours by state (2 of 4 taken → open)', t[0].place === '19:00 · East61' && t[0].st === 'open' && t[0].state === '2 spots left' && t[1].place === '11:00 · Beach 7' && t[1].st === 'open' && t[1].state === '4 spots left' && /Levels 7–10 · Advanced/.test(t[1].me), t);
+  check('Ben (level 5): the Advanced tab says "Not for your level"', (await tabs(ben))[1].me === 'Not for your level', await tabs(ben));
   await ana.click('.tab[data-id="' + B + '"]'); await sleep(200);
   check('switching the tab: band, list and address follow; the choice is remembered', /Beach 7/.test(await ana.textContent('.band')) && (await names(ana)).length === 0 && (await ana.evaluate(() => location.hash)) === '#e=' + B && (await ana.evaluate(() => JSON.parse(localStorage.getItem('vb.sel')))) === B && (await tabs(ana))[1].sel);
   await ana.click('[data-act="join"]'); await sleep(450);
-  check('Ana (level 8) joins the Expert session: #1 there, the other list unchanged', (await dump())['signups/' + B + '_uAna'].status === 'active' && /You're in · #1/.test(await ana.textContent('.wrap')) && (await tabs(ana))[1].me === 'You: #1' && (await tabs(ana))[0].me === '', [await tabs(ana), await denials(ana)]);
+  check('Ana (level 8) joins the Advanced session: #1 there, the other list unchanged', (await dump())['signups/' + B + '_uAna'].status === 'active' && /You're in · #1/.test(await ana.textContent('.wrap')) && (await tabs(ana))[1].me === 'You: #1' && (await tabs(ana))[0].me === '', [await tabs(ana), await denials(ana)]);
   await ana.click('.tab[data-id="' + A + '"]'); await sleep(200); await ana.click('[data-act="join"]'); await sleep(450);
   check('…and the other session too: #3 there; both tabs show where she stands', (await dump())['signups/' + A + '_uAna'].status === 'active' && (await tabs(ana))[0].me === 'You: #3' && (await tabs(ana))[1].me === 'You: #1' && (await names(ana)).join(',') === 'Ben,Cem,Ana', await tabs(ana));
-  check('Ben sees the first list grow; the Expert session shows the warning instead of Join', (await names(ben)).join(',') === 'Ben,Cem,Ana' && (await tabs(ben))[0].state === '1 spot left' && (await tabs(ben))[0].me === 'You: #1');
+  check('Ben sees the first list grow; the Advanced session shows the warning instead of Join', (await names(ben)).join(',') === 'Ben,Cem,Ana' && (await tabs(ben))[0].state === '1 spot left' && (await tabs(ben))[0].me === 'You: #1');
   await ben.click('.tab[data-id="' + B + '"]'); await sleep(200);
-  check('Ben on the Expert tab: warning, no Join button', !!(await ben.$('.lvwarn')) && !(await ben.$('[data-act="join"]')) && (await names(ben)).join(',') === 'Ana');
+  check('Ben on the Advanced tab: warning, no Join button', !!(await ben.$('.lvwarn')) && !(await ben.$('[data-act="join"]')) && (await names(ben)).join(',') === 'Ana');
   await ben.click('.tab[data-id="' + A + '"]'); await sleep(150);
 
   // ---- 4. the live build (v26) on the same data
@@ -107,7 +112,7 @@ const names = pg => pg.$$eval('.row .n', els => els.map(e => e.textContent.trim(
   await org.click('.row input[data-act="paid-toggle"] >> nth=0'); await sleep(350);
   d = await dump(); check('paid tick on A', d['signups/' + A + '_uBen'].paid === true && d['signups/' + B + '_uAna'].paid === false);
   await org.click('.tab[data-id="' + B + '"]'); await sleep(200);
-  check('B has its own payments section and announcement (with its own link)', /Paid: 0 of 1/.test(await org.textContent('.org')) && new RegExp('Sign up: https://example\\.com/v/#e=' + B).test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))) && /📊 Levels 7–10 · Expert only/.test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))), await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm)));
+  check('B has its own payments section and announcement (with its own link)', /Paid: 0 of 1/.test(await org.textContent('.org')) && new RegExp('Sign up: https://example\\.com/v/#e=' + B).test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))) && /📊 Levels 7–10 · Advanced only/.test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))), await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm)));
   await org.click('.tab[data-id="' + A + '"]'); await sleep(200);
   check('A\'s announcement links to A', new RegExp('Sign up: https://example\\.com/v/#e=' + A).test(await org.evaluate(() => window.__vb.announceText(window.__vb.S.vm))));
 
@@ -220,7 +225,7 @@ const names = pg => pg.$$eval('.row .n', els => els.map(e => e.textContent.trim(
   const demo = async (hash, init) => { const c = await browser.newContext({ viewport: { width: 390, height: 900 } }); if (init) await c.addInitScript(init); const pg = await mkPage(c, SRC, hash); return [c, pg]; };
   let [c3, dp] = await demo('');
   t = await tabs(dp); const d2id = t[1] && t[1].id;
-  check('demo: two example sessions in tabs; the Thursday one selected, the Saturday one counting down for Basics', t.length === 2 && t[0].sel && t[0].st === 'bench' && t[1].st === 'soon' && /^Opens in 1d /.test(t[1].state) && /Levels 1–3 · Basics/.test(t[1].me), t);
+  check('demo: two example sessions in tabs; the Thursday one selected, the Saturday one counting down for Basics', t.length === 2 && t[0].sel && t[0].st === 'bench' && t[1].st === 'soon' && /^Opens in 1d /.test(t[1].state) && /Levels 1–2 · Basics/.test(t[1].me), t);
   await c3.close();
   [c3, dp] = await demo('#e=' + d2id);
   check('demo: a link with #e=<id> opens that session', (await tabs(dp))[1].sel && /Beach court/.test(await dp.textContent('.band')), await tabs(dp));
@@ -231,7 +236,20 @@ const names = pg => pg.$$eval('.row .n', els => els.map(e => e.textContent.trim(
   check('demo: the tab picked last time is selected again', (await tabs(dp))[1].sel, await tabs(dp));
   await dp.click('[data-act="org-open"]'); await sleep(80); await dp.click('[data-act="org-demo"]'); await sleep(250);
   await dp.click('[data-act="done-ask"]'); await sleep(100); await dp.click('[data-act="done-yes"]'); await sleep(400);
-  check('demo: marking one of two as played leaves a single session and no tab bar', (await tabs(dp)).length === 0 && /Sporthalle/.test(await dp.textContent('.band')) && dp.__errs.length === 0, dp.__errs);
+  check('demo: marking one of two as played leaves a single session with its card', (await tabs(dp)).length === 1 && (await tabs(dp))[0].sel && /Sporthalle/.test((await tabs(dp))[0].place) && /Sporthalle/.test(await dp.textContent('.band')) && dp.__errs.length === 0, [await tabs(dp), dp.__errs]);
   await c3.close();
+  // ---- the card while the page is still loading: an empty card holds its place, so the band does not jump (v28)
+  {
+    const slow = async (seedFn, args) => { const c = await browser.newContext({ viewport: { width: 390, height: 900 } }); await c.addInitScript(() => { window.__fakeChannel = 'slow' + Math.random(); window.__fakeFirstSnapMs = 900; }); await c.addInitScript(FAKE); await c.addInitScript(RULES); await c.addInitScript(seedFn, args); const pg = await c.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.route('**/cdn.jsdelivr.net/**', r => r.abort()); await pg.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); pg.__errs = errs; await pg.goto('file://' + p); return [c, pg]; };
+    const look = pg => pg.evaluate(() => { const t = document.querySelector('.tab'), b = document.querySelector('.band'); return { skel: !!document.querySelector('.tab.skel'), tabs: document.querySelectorAll('.tab').length, real: document.querySelectorAll('.tab[data-id]').length, cardH: t ? Math.round(t.getBoundingClientRect().height) : 0, bandTop: Math.round(b.getBoundingClientRect().top), band: b.textContent.replace(/\s+/g, ' ').slice(0, 60), hidden: t ? (t.closest('.tabsbar').getAttribute('aria-hidden') || '') : '', act: t ? (t.getAttribute('data-act') || '') : '' }; });
+    const [c1, pg] = await slow(seed, [A, H]); await sleep(350); const early = await look(pg); await sleep(1300); const late = await look(pg);
+    check('while the page loads: the band says so and an empty card holds the place of the session card (hidden from screen readers, not tappable)', /Loading/.test(early.band) && early.skel && early.tabs === 1 && early.real === 0 && early.hidden === 'true' && early.act === '' && early.cardH > 60, early);
+    check('when the data is there: the real card takes its place and the band stays where it was', !late.skel && late.real === 1 && !/Loading/.test(late.band) && Math.abs(late.bandTop - early.bandTop) <= 2 && Math.abs(late.cardH - early.cardH) <= 2 && pg.__errs.length === 0, [early, late, pg.__errs]);
+    await c1.close();
+    const none = () => { if (window.top !== window) return; const f = window.__fake; if (f.store.size) return; f.seed('config/app', { title: 'T', organizer: 'G' }); };
+    const [c2, pg2] = await slow(none, []); await sleep(350); const e2 = await look(pg2); await sleep(1300); const l2 = await look(pg2);
+    check('nothing scheduled: the placeholder goes away once that is known', e2.skel && !l2.skel && l2.tabs === 0 && /No session scheduled yet/.test(l2.band) && pg2.__errs.length === 0, [e2, l2, pg2.__errs]);
+    await c2.close();
+  }
   await browser.close(); console.log('\n' + (fails ? fails + ' FAILURE(S)' : 'all multi-session checks passed')); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });

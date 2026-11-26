@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -19,7 +20,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('visitor: previous session shows names, no payment info', !/paid/i.test(hist) && hist.includes('Mia'), hist.slice(0, 300));
   // a logged-in player: same, plus "you" on the own row
   await p.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'k@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(100);
+  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'k@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(100); await SV(p);
   await p.click('button[data-act="join"]'); await sleep(150);
   r = await rows();
   check('player: own row marked "you", still no paid/email anywhere', r.some(t => /Koray.*you/.test(t)) && r.every(t => !/paid|@/.test(t)) && !/type="checkbox"/.test(await rowsHTML()), r.filter(t => /Koray/.test(t)));
@@ -50,7 +51,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const q = await c2.newPage(); const e2 = []; q.on('pageerror', e => e2.push(e.message)); await q.route('**/cdn.jsdelivr.net/**', r => r.abort()); await q.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' }));
   await q.goto('file://' + cfgPath); await sleep(300);
   await q.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await q.fill('#auName', 'Koray'); await q.fill('#auEmail', 'koray@example.com'); await q.fill('#auPass', 'secret12'); await q.click('[data-act="auth-register"]'); await sleep(250);
+  await q.fill('#auName', 'Koray'); await q.fill('#auEmail', 'koray@example.com'); await q.fill('#auPass', 'secret12'); await q.click('[data-act="auth-register"]'); await sleep(250); await SV(q);
   const d = await q.evaluate(() => ({ players: Object.keys(window.__vb.S.data.players || {}), contacts: Object.keys(window.__vb.S.data.contacts || {}), log: window.__vb.S.data.log }));
   check('player: page holds no other players, contacts or log data', d.players.length === 0 && d.contacts.length === 0 && d.log === null, d);
   const rq = await q.$$eval('.list .row', els => els.map(e => e.textContent));

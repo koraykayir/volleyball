@@ -2,6 +2,7 @@
 // clock (playing now / ended), names and places with markup in them, a narrow phone with many tabs, dark mode,
 // six open sessions and a rename across all of them, a stale deep link, and the generator at full size.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
 const OUT = '/tmp/claude-0/-home-claude/82e4117e-3441-59d5-9fb9-4e4b0005f9db/scratchpad/v27/';
@@ -22,7 +23,7 @@ const seedBase = ([A]) => { if (window.top !== window) return;
   f.seed('signups/' + A + '_uBen', { sessionId: A, name: 'Ben', uid: 'uBen', createdAt: new f.Timestamp(1000), status: 'active', paid: false, noshow: false, guestOf: '', addedBy: 'self' });
 };
 const mkPage = async (ctx, file, hash) => { const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message)); await page.route('**/cdn.jsdelivr.net/**', r => r.abort()); await page.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' })); page.__errs = errs; await page.goto('file://' + file + (hash || '')); await sleep(350); return page; };
-const google = async (page, email, name) => { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(([e, n]) => window.__fake.setGoogleEmail(e, n), [email, name]); await page.click('[data-act="auth-google"]'); await sleep(350); };
+const google = async (page, email, name) => { await page.click('.status [data-act="auth-open"]:not([data-mode])'); await sleep(80); await page.evaluate(([e, n]) => window.__fake.setGoogleEmail(e, n), [email, name]); await page.click('[data-act="auth-google"]'); await sleep(350); await SV(page); };
 const tabs = pg => pg.$$eval('.tab', els => els.map(e => ({ id: e.dataset.id, st: e.dataset.state, sel: e.classList.contains('sel'), state: e.querySelector('.ts').textContent, place: e.querySelector('.tp').textContent, me: (e.querySelector('.tme') || {}).textContent || '' })));
 const newSession = async (pg, date, place) => { await pg.click('[data-act="ev-new-open"]'); await sleep(120); await pg.fill('#evDate', eu(date)); if (place) await pg.fill('#evPlace', place); await sleep(80); await pg.click('[data-act="ev-new-ask"]'); };
 (async () => {
@@ -52,7 +53,7 @@ const newSession = async (pg, date, place) => { await pg.click('[data-act="ev-ne
   await o1.click('.tab[data-id="' + B + '"]'); await o2.click('.tab[data-id="' + C + '"]'); await sleep(200);
   await o1.click('[data-act="ev-delete-ask"]'); await o2.click('[data-act="ev-delete-ask"]'); await sleep(100);
   await Promise.all([o1.click('[data-act="ev-delete-yes"]'), o2.click('[data-act="ev-delete-yes"]')]); await sleep(1500);
-  check('two deletions at the same moment: only the third session is left open', JSON.stringify(await ids(o1)) === JSON.stringify([D]) && JSON.stringify(await ids(o2)) === JSON.stringify([D]) && JSON.stringify(await ids(pl)) === JSON.stringify([D]) && (await tabs(pl)).length === 0 && /Hall D/.test(await pl.textContent('.band')), [await ids(o1), await ids(o2), await ids(pl)]);
+  check('two deletions at the same moment: only the third session is left open', JSON.stringify(await ids(o1)) === JSON.stringify([D]) && JSON.stringify(await ids(o2)) === JSON.stringify([D]) && JSON.stringify(await ids(pl)) === JSON.stringify([D]) && (await tabs(pl)).length === 1 && (await tabs(pl))[0].id === D && (await tabs(pl))[0].sel && /Hall D/.test(await pl.textContent('.band')), [await ids(o1), await ids(o2), await ids(pl)]);
   check('no page errors (two organizers)', [o1, o2, pl].every(pg => pg.__errs.length === 0), [o1.__errs, o2.__errs, pl.__errs]);
   await ctx.close();
 
@@ -69,7 +70,7 @@ const newSession = async (pg, date, place) => { await pg.click('[data-act="ev-ne
   await o.click('[data-act="done-ask"]'); await sleep(100); await o.click('[data-act="done-yes"]'); await sleep(600);
   await o.click('[data-act="hist-toggle"]'); await sleep(150); await o.click('details.hist[data-id="' + iso(5) + '"] summary'); await sleep(100);
   await o.evaluate(() => window.__fake.failNext('unavailable')); await o.click('details.hist[data-id="' + iso(5) + '"] [data-act="reopen"]'); await sleep(500);
-  check('Reopen fails: it stays under Previous sessions, nothing half-done', (await dump())['sessions/' + iso(5)].status === 'played' && (await tabs(o)).length === 0 && (await o.evaluate(() => window.__vb.S.want)) === null && JSON.stringify((await dump())['config/app'].currentSessionIds) === JSON.stringify([A]));
+  check('Reopen fails: it stays under Previous sessions, nothing half-done', (await dump())['sessions/' + iso(5)].status === 'played' && (await tabs(o)).length === 1 && (await tabs(o))[0].id === A && (await o.evaluate(() => window.__vb.S.want)) === null && JSON.stringify((await dump())['config/app'].currentSessionIds) === JSON.stringify([A]));
   // a tick in Previous sessions that fails goes back
   await o.click('[data-act="done-ask"]'); await sleep(100); await o.click('[data-act="done-yes"]'); await sleep(600); // A played (Ben on it)
   await o.click('details.hist[data-id="' + A + '"] summary'); await sleep(120);
@@ -91,7 +92,7 @@ const newSession = async (pg, date, place) => { await pg.click('[data-act="ev-ne
     f.seed('ratings/_rule_x1', { t: 'diffCourt', a: 'u:uX', b: 'n:<i>y</i>', an: '<script>window.__xss=3</script>', bn: '<i onmouseover="window.__xss=4">y</i>', at: T(5), by: 'uOrg' });
   }, [A]);
   const n = await mkPage(ctx, p); let t = await tabs(n);
-  check('four tabs ordered by start: ended, playing now, the one not open yet (18:00), the open one (19:00 the same day)', t.map(x => x.st).join(',') === 'ended,live,soon,open' && t[0].state === 'Ended' && t[1].state === 'Playing now' && /^Opens in 0(1:5\d|2:00):\d\d$/.test(t[2].state) && /Levels 7–10 · Expert/.test(t[2].me) && t[3].state === '3 spots left', t);
+  check('four tabs ordered by start: ended, playing now, the one not open yet (18:00), the open one (19:00 the same day)', t.map(x => x.st).join(',') === 'ended,live,soon,open' && t[0].state === 'Ended' && t[1].state === 'Playing now' && /^Opens in 0(1:5\d|2:00):\d\d$/.test(t[2].state) && /Levels 7–10 · Advanced/.test(t[2].me) && t[3].state === '3 spots left', t);
   check('a visitor lands on the first session that has not ended (the one being played)', t[1].sel && (await n.evaluate(() => window.__vb.S.sel)) === 'live');
   const colours = await n.$$eval('.tab', els => els.map(e => getComputedStyle(e).borderTopColor));
   check('each state has its own colour', new Set(colours).size === 4, colours);
@@ -106,7 +107,7 @@ const newSession = async (pg, date, place) => { await pg.click('[data-act="ev-ne
   check('rules tab at 320 px: no sideways scroll', await n.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await n.click('.backbar [data-act="players-close"]'); await sleep(200);
   await n.click('.tab[data-id="soon"]'); await sleep(200);
-  check('organizer level 7 on the Expert tab: countdown card, range pill; keyboard: tabs are buttons with role and aria-selected', !!(await n.$('#countdown')) && /Levels 7–10 · Expert/.test(await n.textContent('.lvfor')) && (await n.$$eval('.tab', els => els.every(e => e.tagName === 'BUTTON' && e.getAttribute('role') === 'tab'))) && (await n.$eval('.tab.sel', e => e.getAttribute('aria-selected'))) === 'true');
+  check('organizer level 7 on the Advanced tab: countdown card, range pill; keyboard: tabs are buttons with role and aria-selected', !!(await n.$('#countdown')) && /Levels 7–10 · Advanced/.test(await n.textContent('.lvfor')) && (await n.$$eval('.tab', els => els.every(e => e.tagName === 'BUTTON' && e.getAttribute('role') === 'tab'))) && (await n.$eval('.tab.sel', e => e.getAttribute('aria-selected'))) === 'true');
   await n.focus('.tab[data-id="live"]'); await n.keyboard.press('Enter'); await sleep(200);
   check('Enter on a focused tab selects it', (await n.evaluate(() => window.__vb.S.sel)) === 'live');
   await n.evaluate(() => window.scrollTo(0, 0)); await n.screenshot({ path: OUT + 'tabs-320-dark-org.png' });

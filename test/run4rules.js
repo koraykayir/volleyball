@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -32,8 +33,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => { const f = window.__fake; }); // sign in as an existing player with uid 'me'
   await page.evaluate(() => { const a = firebase.auth(); a.currentUser = null; });
   // log in via Google (fake creates a new uid, so give it a profile right after)
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(150);
-  await page.fill('#pfName', 'Koray'); await page.click('[data-act="profile-save"]'); await sleep(700);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(150); await SV(page);
+  await page.fill('#pfName', 'Koray'); await page.click('[data-act="profile-save"]'); await sleep(700); await SV(page);
   await page.click('button[data-act="join"]'); await sleep(120);
   const mid = await page.$$eval('.list .row', els => els.map(e => e.querySelector('.n').textContent.trim() + '|' + (e.querySelector('.t') ? e.querySelector('.t').textContent : '')));
   check('while pending: own entry last and marked saving…', mid[mid.length - 1].startsWith('Koray|saving'), mid);

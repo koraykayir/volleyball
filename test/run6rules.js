@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -34,10 +35,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('logged out with a fast clock: only "Log in to join" is offered', !(await page.$('button[data-act="join"]')) && (await page.textContent('.card')).includes('Log in to join'));
   // log in → clock sync against the (real-time) server → countdown corrected
   await page.evaluate(() => window.__fake.setGoogleEmail('ana@example.com', 'Ana'));
-  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250);
+  await page.click('.card button[data-act="auth-open"]'); await page.click('[data-act="auth-google"]'); await sleep(250); await SV(page);
   // the fake's google login creates a fresh uid; give it Ana's profile
   const uid = await page.evaluate(() => firebase.auth().currentUser.uid);
-  await page.evaluate(u => { const f = window.__fake; f.seed('players/' + u, { name: 'Ana', level: 4, email: 'ana@example.com' }); }, uid); await sleep(300);
+  await page.evaluate(u => { const f = window.__fake; f.seed('players/' + u, { name: 'Ana', level: 4, lvl: 6, email: 'ana@example.com' }); }, uid);   // with a level, so the questionnaire is not in the way await sleep(300);
   const off = await page.evaluate(() => window.__vb.S.data.clockOffset);
   check('clock offset measured against the server (about -120 s)', off < -119000 && off > -121000, off);
   check('clock doc written for this user only', !!(await page.evaluate(u => window.__fake.dump()['clock/' + u], uid)));
@@ -58,7 +59,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const p2 = await ctx.newPage(); await p2.route('**/cdn.jsdelivr.net/**', r => r.abort()); await p2.route('**/maps.google.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>map</title>' }));
   await p2.addInitScript(() => { if (window.top !== window) return; window.__fake.setGoogleEmail('ben@example.com', 'Ben'); });
   await p2.goto('file://' + cfgPath); await sleep(300);
-  await p2.click('.card button[data-act="auth-open"]'); await p2.click('[data-act="auth-google"]'); await sleep(200); await p2.click('[data-act="profile-save"]'); await sleep(300);
+  await p2.click('.card button[data-act="auth-open"]'); await p2.click('[data-act="auth-google"]'); await sleep(200); await SV(p2); await p2.click('[data-act="profile-save"]'); await sleep(300); await SV(p2);
   await p2.evaluate(() => { const f = window.__fake; const s = f.store.get('sessions/2030-01-10'); s.opensAtTs = new f.Timestamp(window.__realNow() + 1200); f.notify(); window.__fake.failNext('permission-denied'); });
   await sleep(100);
   check('p2: countdown again (1 s)', !!(await p2.$('#countdown')));

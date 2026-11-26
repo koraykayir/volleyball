@@ -1,5 +1,6 @@
 // End-to-end: one full week of the group, start to finish, on the Firebase stand-in (one page, switching accounts).
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -22,9 +23,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const logs = async type => { const d = await dump(); return Object.keys(d).filter(k => k.startsWith('log/')).map(k => d[k]).filter(e => !type || e.type === type); };
   const logout = async () => { if (await page.$('.status [data-act="logout"]')) { await page.click('.status [data-act="logout"]'); await sleep(120); } };
   const openAuth = async () => { if (!(await page.$('.authcard'))) { await page.click('[data-act="auth-open"]'); await sleep(60); } };
-  const register = async (name, email) => { await logout(); await openAuth(); if (!(await page.$('#auName'))) { await page.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(50); } await page.fill('#auName', name); await page.fill('#auEmail', email); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(300); };
-  const login = async email => { await logout(); await openAuth(); if (await page.$('#auName')) { await page.click('[data-act="auth-mode"][data-mode="login"]'); await sleep(50); } await page.fill('#auEmail', email); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(300); };
-  const asOrg = async () => { await logout(); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await openAuth(); await page.click('[data-act="auth-google"]'); await sleep(250); if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(300); } };
+  const register = async (name, email) => { await logout(); await openAuth(); if (!(await page.$('#auName'))) { await page.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(50); } await page.fill('#auName', name); await page.fill('#auEmail', email); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-register"]'); await sleep(300); await SV(page); };
+  const login = async email => { await logout(); await openAuth(); if (await page.$('#auName')) { await page.click('[data-act="auth-mode"][data-mode="login"]'); await sleep(50); } await page.fill('#auEmail', email); await page.fill('#auPass', 'secret12'); await page.click('[data-act="auth-login"]'); await sleep(300); await SV(page); };
+  const asOrg = async () => { await logout(); await page.evaluate(() => window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan')); await openAuth(); await page.click('[data-act="auth-google"]'); await sleep(250); await SV(page); if (await page.$('[data-act="profile-save"]')) { await page.click('[data-act="profile-save"]'); await sleep(300); await SV(page); } };
   const setSession = patch => page.evaluate(([patch]) => { const f = window.__fake; const id = f.store.get('config/app').currentSessionId; const s = f.store.get('sessions/' + id); Object.keys(patch).forEach(k => { s[k] = typeof patch[k] === 'number' && /Ts$/.test(k) ? new f.Timestamp(patch[k]) : patch[k]; }); f.notify(); }, [patch]);
 
   // ---------- 1. the organizer starts the session

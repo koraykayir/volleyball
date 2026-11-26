@@ -1,4 +1,5 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const { SV, PICKS_FOR } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
 const SRC = '/home/claude/fbwork/v12/index.html';
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakefirebase.js'), 'utf8');
@@ -26,9 +27,9 @@ const LV = { Ana: 4, Jonas: 2, Mia: 5, Luca: 3, Elif: 3, Tom: 2, Sara: 4, Niko: 
   check('log: session update records roster + bench change', su && /roster 14 → 12/.test(su.detail) && /bench 4 → 3/.test(su.detail), su);
   await p.click('.status [data-act="logout"]'); await sleep(100);
   await p.click('.card button[data-act="auth-open"][data-mode="register"]'); await sleep(50);
-  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'k@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(100);
+  await p.fill('#auName', 'Koray'); await p.fill('#auEmail', 'k@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(100); await SV(p);
   check('full list (incl. bench): no join button, explains', !(await p.$('button[data-act="join"]')) && (await p.textContent('.card')).includes('the bench is full too') && (await p.textContent('.card')).includes('The list is full'), await p.textContent('.card'));
-  const forced = await p.evaluate(async () => { await window.__vb.actions.join(); return window.__vb.S.ui.joinErr; });
+  const forced = await p.evaluate(async () => { await window.__vb.actions.join(); return String(window.__vb.S.ui.joinErr); }); // a message kept on screen is stored as "how to say it" (v28): String() puts it into words
   check('join action refuses when the list is full', forced === 'The list is full, including the bench.', forced);
   await p.click('.status [data-act="logout"]'); await sleep(100);
   // back to 14 + 4, everyone paid, then the roster flow
@@ -92,7 +93,7 @@ const LV = { Ana: 4, Jonas: 2, Mia: 5, Luca: 3, Elif: 3, Tom: 2, Sara: 4, Niko: 
   await q.addInitScript(() => { if (window.top !== window) return; window.__fake.setGoogleEmail('organizer@example.com', 'Gürkan'); });
   await q.goto('file://' + cfgPath); await sleep(300);
   check('legacy session: capacity from its courts (14), bench unlimited', (await q.textContent('.band')).includes('6 / 14') && (await q.textContent('#app')).includes('2 courts · 3v3 + 4v4'), await q.textContent('.band'));
-  await q.click('.card button[data-act="auth-open"]'); await q.click('[data-act="auth-google"]'); await sleep(200); await q.click('[data-act="profile-save"]'); await sleep(300);
+  await q.click('.card button[data-act="auth-open"]'); await q.click('[data-act="auth-google"]'); await sleep(200); await SV(q); await q.click('[data-act="profile-save"]'); await sleep(300); await SV(q);
   check('legacy session in the form: roster 14, bench empty (unlimited)', (await q.inputValue('#evCap')) === '14' && (await q.inputValue('#evBench')) === '');
   await q.click('[data-act="roster-open"]'); await sleep(100);
   check('legacy session: courts step pre-filled from its old courts', (await q.inputValue('#rc4v4')) === '1' && (await q.inputValue('#rc3v3')) === '1');

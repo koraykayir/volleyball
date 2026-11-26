@@ -1,0 +1,121 @@
+560: {0} ayrılma isteğini geri aldı
+561: {0}, {1} adlı oyuncunun ayrılmasına izin verdi{2}
+562: {0}, {1} adlı oyuncuyu listede tuttu
+563: {0}, {1} adlı kişiyi listeye ekledi
+564: {0}, {1} adlı oyuncuyu listeden çıkardı{2}
+565: {0}, {1} için "ödedi" işaretledi
+566: {0}, {1} için "ödemedi" işaretledi
+567: {0}, {1} için "gelmedi" işaretledi
+568: {0}, {1} için "gelmedi" işaretini kaldırdı
+569: {0} etkinliği oynandı olarak işaretledi{1}
+570: {0} etkinliği yeniden açtı
+571: {0} etkinliği başlattı{1}
+572: {0} etkinliği sildi{1}
+573: {0} etkinliği değiştirdi{1}
+574: {0} takımları kaydetti
+575: {0}, {1} için seviye belirledi{2}
+576: {0}, {1} için puan verdi{2}
+577: {0} eski seviyeleri 1–10 ölçeğine dönüştürdü{1}
+578: {0} bir kural ekledi{1}
+579: {0} bir kuralı kaldırdı{1}
+580: {0} eski birlikte tut / ayrı tut ikililerini kurala dönüştürdü{1}
+581: {0} hesap oluşturdu{1}
+582: {0} ismini şöyle değiştirdi: {1}
+583: {0} ismini değiştirdi
+584: {0} ödediğini söylüyor
+585: {0} ödeme bildirimini geri aldı
+586: {0}, {1} adlı oyuncuyu yeniden listeye aldı
+587: {0} hesabını sildi
+588: Ne oldu
+589: Tür
+590: Kişi
+591: Yapan
+592: Ayrıntı
+593: Tüm etkinlikler
+594: · mevcut
+595: Hepsi
+596: Katılmalar
+597: Ayrılmalar
+598: Organizatör işlemleri
+599: Hesaplar
+600: Bu filtrelerle eşleşen bir şey yok.
+601: Henüz kayıt yok. Katılmalar, ayrılmalar ve organizatör işlemleri bundan sonra buraya yazılır.
+602: İşlemler
+603: Her katılma, ayrılma ve değişiklik; en yenisi en üstte. Bunu yalnızca organizatörler görebilir.
+604: İsme göre filtrele
+605: {0} kayıt{2}
+606: · en son {0} tanesi gösteriliyor
+607: CSV indir
+608: İlk gelen yerini alır. Listedeki ilk {0} kişi oynar; sonra gelenler yedek listesindedir ve biri ayrılınca öne geçer. Kesin kadro, ödeme yapmış oyunculardan oluşturulur.
+609: {0} için kayıtlar açıldı!
+610: Kayıtlar açıldı!
+611: : ödedi ✓
+612: : ödemedi
+613: : gelmedi
+614: : geldi
+615: Oynayanlar ({0}/{1}):
+616: Yedekler:
+617: B{0}. {1}
+618: Kayıt: {0}
+622: Liste dolu, yedek listesi de dahil.
+623: Profilinde henüz isim yok.
+624: Listede zaten bir {0} var. Bu başka bir hesaptan sensen o hesapla giriş yap; değilse organizatöre sor.
+625: E-postanı ve şifreni gir.
+626: Listede görünecek ismi gir.
+627: E-postanı gir.
+628: {0} için bir hesap varsa sıfırlama bağlantısı yolda. Spam klasörüne de bak.
+629: Önce açık tüm etkinliklerin listesinden ayrıl.
+630: Hesabın silindi.
+631: Şifre yanlış.
+632: Güvenlik için çıkış yap, yeniden giriş yap ve bir kez daha dene.
+633: Not edildi. Organizatör onaylayacak.
+634: Onaylandı: {0}
+635: QR kodu henüz hazır değil.
+636: QR kodu kaydedilemedi.
+637: Sıfırlama bağlantısı şu adrese gönderildi: {0}. Spam klasörüne de bak.
+638: Bir isim gir.
+639: Bu zaten senin ismin.
+640: İsim değiştirildi: {0}.
+641: Mevcut şifreni gir.
+642: En az 6 karakterli yeni bir şifre kullan.
+643: Yeni şifreler eşleşmiyor.
+644: Şifre değiştirildi.
+645: Mevcut şifre yanlış.
+646: · {0} yedek listesinden öne geçiyor
+647: {0} listede kalıyor.
+648: İki oyuncuyu da gir.
+649: Burada "{0}" adında kimse yok. Önerilerden bir isim seç.
+650: İki farklı oyuncu seç.
+651: Bu kural zaten var.
+652: Bu, mevcut bir kuralla çelişiyor: {0}. Önce onu kaldır.
+653: Kural eklendi: {0}.
+654: Kural kaldırıldı: {0}.
+655: Geri al
+656: Eski ikililer artık kural.
+657: {0} seviye yeni ölçeğe dönüştürüldü.
+658: {0} listeden çıkarıldı{1}
+659: {0} yeniden listede.
+660: Önce bir isim gir.
+661: Önce bir etkinlik başlat.
+662: {0} zaten listede.
+663: {0} listeye eklendi.
+664: Etkinlik güncellendi
+665: {0}. Aşağıdaki duyuru paylaşılmaya hazır.
+666: Etkinlik oynandı olarak işaretlendi. Artık Geçmiş etkinlikler bölümünde.
+667: Gelecek haftakini başlat
+668: Etkinlik yeniden açıldı. Yine açık etkinlikler arasında.
+669: Etkinlik silindi{0}.
+670: Son etkinlikten dolduruldu. Kontrol et, sonra yeni etkinliği başlat.
+671: {0} kişi ödedi olarak işaretlendi
+672: Yeni takımlar oluşturuldu
+673: Sahalar tam {0} oyuncu almalı.
+674: Takımlar oluşturuldu
+675: Önce bir oyuncuya, sonra "Buraya taşı"ya dokun.
+676: Takımlar kaydedildi
+677: Zaten kaydedildi
+678: PDF hazırlanıyor…
+679: PDF hazırlanamadı. HTML dosyasını dene.
+680: Demo verileri sıfırlandı
+681: Yeniden çevrimiçisin.
+682: Demo: kayıtlar 3 dakika sonra açılıyor
+683: Demo: etkinlik artık 2 saat sonra başlıyor

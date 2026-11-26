@@ -5,6 +5,8 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
   const store = new Map(); // path -> data
   const listeners = new Set();
   let autoId = 0; let failNext = null; let latency = 30;
+  // how long a listener waits for its first answer; a suite can set window.__fakeFirstSnapMs to look at the page while it is still loading
+  const FIRST_MS = window.__fakeFirstSnapMs || 5;
   // optional security-rules stand-in: { get(path, user, store) -> bool, write(ops, user, before, after) -> bool }
   let rules = null;
   const denied = () => Promise.reject(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' }));
@@ -17,7 +19,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
     return { id, exists: data !== undefined, ref: { id, path }, metadata: { hasPendingWrites: pendingPaths.has(path), fromCache: false },
       data(opts) { if (data === undefined) return undefined; const o = clone(data); for (const k of Object.keys(o)) if (o[k] && o[k].__pending) o[k] = opts && opts.serverTimestamps === 'none' ? null : new Timestamp(o[k].__pending); return o; } };
   }
-  function notify() { listeners.forEach(l => { try { l(); } catch (e) { console.error(e); } }); }
+  function notify() { persist(); listeners.forEach(l => { try { l(); } catch (e) { console.error(e); } }); }
   // Other pages of the same browser context share the data (like other devices on the real database):
   // committed writes are broadcast and applied there too.
   let bc = null; try { bc = new BroadcastChannel('fake-firestore-' + (window.__fakeChannel || 'default')); } catch (e) {}
@@ -84,7 +86,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
       update: data => store.has(path) ? apply([{ type: 'update', path, data }]) : Promise.reject(Object.assign(new Error('No document to update'), { code: 'not-found' })),
       delete: () => apply([{ type: 'delete', path }]),
       get: () => { if (rules && rules.get) { let ok = false; try { ok = rules.get(path, currentUser, store); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([['get ' + path]]); return denied(); } } return Promise.resolve(snapDoc(path, store.get(path))); },
-      onSnapshot(a, b, c) { const next = typeof a === 'function' ? a : b; const onErr = typeof a === 'function' ? b : c; if (rules && rules.get) { let ok = false; try { ok = rules.get(path, currentUser, store); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([['listen ' + path]]); setTimeout(() => onErr && onErr(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' })), 5); return () => {}; } } const l = () => next(snapDoc(path, store.get(path))); listeners.add(l); setTimeout(l, 5); return () => listeners.delete(l); }
+      onSnapshot(a, b, c) { const next = typeof a === 'function' ? a : b; const onErr = typeof a === 'function' ? b : c; if (rules && rules.get) { let ok = false; try { ok = rules.get(path, currentUser, store); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([['listen ' + path]]); setTimeout(() => onErr && onErr(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' })), 5); return () => {}; } } const l = () => next(snapDoc(path, store.get(path))); listeners.add(l); setTimeout(l, FIRST_MS); return () => listeners.delete(l); }
     };
   }
   function query(colPath, filters, order, lim) {
@@ -99,7 +101,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
       orderBy: (f, dir) => query(colPath, filters, [f, dir || 'asc'], lim),
       limit: n => query(colPath, filters, order, n),
       get: () => { if (rules && rules.list) { let ok = false; try { ok = rules.list(colPath, currentUser, store); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([['list ' + colPath]]); return denied(); } } return Promise.resolve({ docs: docsNow() }); },
-      onSnapshot(a, b, c) { const next = typeof a === 'function' ? a : b; const onErr = typeof a === 'function' ? b : c; if (rules && rules.list) { let ok = false; try { ok = rules.list(colPath, currentUser, store); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([['query ' + colPath]]); setTimeout(() => onErr && onErr(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' })), 5); return () => {}; } } const l = () => next({ docs: docsNow(), metadata: { fromCache: false, hasPendingWrites: false } }); listeners.add(l); setTimeout(l, 5); return () => listeners.delete(l); }
+      onSnapshot(a, b, c) { const next = typeof a === 'function' ? a : b; const onErr = typeof a === 'function' ? b : c; if (rules && rules.list) { let ok = false; try { ok = rules.list(colPath, currentUser, store); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([['query ' + colPath]]); setTimeout(() => onErr && onErr(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' })), 5); return () => {}; } } const l = () => next({ docs: docsNow(), metadata: { fromCache: false, hasPendingWrites: false } }); listeners.add(l); setTimeout(l, FIRST_MS); return () => listeners.delete(l); }
     };
   }
   function colRef(path) { const q = query(path, []); return Object.assign(q, { path, doc: id => docRef(path + '/' + (id || ('auto' + (++autoId) + Math.random().toString(36).slice(2, 7)))) }); }
@@ -113,7 +115,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
     updatePassword: async pw => { if (pw.length < 6) return err('auth/weak-password'); accounts[email].pw = pw; },
     reauthenticateWithPopup: async () => { window.__fake.reauthPopups = (window.__fake.reauthPopups || 0) + 1; },
     delete: async () => { delete accounts[email]; window.__fake.deletedUsers = (window.__fake.deletedUsers || []).concat([uid]); setUser(null); } }; return u; }
-  function setUser(u) { currentUser = u; auth.currentUser = u; authListeners.forEach(l => setTimeout(() => l(u), 0)); }
+  function setUser(u) { currentUser = u; auth.currentUser = u; persist(); authListeners.forEach(l => setTimeout(() => l(u), 0)); }
   const auth = {
     currentUser: null,
     onAuthStateChanged(l) { authListeners.add(l); setTimeout(() => l(currentUser), 0); return () => authListeners.delete(l); },
@@ -126,6 +128,19 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
     sendPasswordResetEmail(e) { window.__fake.resetSent = e; return Promise.resolve(); },
     signOut() { setUser(null); return Promise.resolve(); }
   };
+  // Optional (window.__fakePersist, set by a suite before this script): data, accounts and the signed-in user survive a
+  // reload of the same tab, like with the real SDK (the sign-in is remembered, the data comes back from the server).
+  // Without the flag a reload starts from the seed again, which is what the older suites expect.
+  // The state travels in window.name: it stays with the tab across a reload and is read synchronously (sessionStorage
+  // came back empty in about one of six reloads of a file:// page in this headless browser).
+  const PERSIST = !!window.__fakePersist; const PKEY = '__fake_state:';
+  function persist() { if (!PERSIST) return; try { window.name = PKEY + JSON.stringify({ store: [...store.entries()], accounts, uidSeq, autoId, user: currentUser ? currentUser.email : null }, (k, v) => v instanceof Timestamp ? { __tsv: v.ms, __ns: v.nanoseconds } : v); } catch (e) { console.error('fake persist', e); } }
+  if (PERSIST) {
+    try { const raw = String(window.name || ''); if (raw.indexOf(PKEY) === 0) { const st = JSON.parse(raw.slice(PKEY.length), (k, v) => v && typeof v === 'object' && '__tsv' in v ? new Timestamp(v.__tsv, v.__ns) : v);
+      st.store.forEach(([k, v]) => store.set(k, v)); Object.assign(accounts, st.accounts); uidSeq = st.uidSeq; autoId = st.autoId;
+      const a = st.user && accounts[st.user]; if (a) { currentUser = mkUser(a.uid, st.user, a.name, a.provider); auth.currentUser = currentUser; } } } catch (e) { console.error('fake restore', e); }
+    window.addEventListener('pagehide', persist);
+  }
   function GoogleAuthProvider() { this.setCustomParameters = () => {}; }
   const EmailAuthProvider = { credential: (email, password) => ({ email, password }) };
   const firestoreFn = () => db; firestoreFn.FieldValue = { serverTimestamp: () => SERVER_TS, delete: () => DELETE, arrayUnion: (...xs) => ({ __au: xs }), arrayRemove: (...xs) => ({ __ar: xs }) }; firestoreFn.Timestamp = Timestamp;

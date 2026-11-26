@@ -1,19 +1,22 @@
 // JavaScript port of firestore.rules for the in-memory stand-in (fakefirebase.js), so tests run with the
 // permission checks the real database applies. Options (set before this script runs):
-//   window.__rulesVersion = 'v19' | 'v20' | 'v21' | 'v27' (default): which generation of the rules to apply
+//   window.__rulesVersion = 'v19' | 'v20' | 'v21' | 'v27' | 'v28' (default): which generation of the rules to apply
 //     v19 = published before 7 Nov (names: get needs a login, key == name.lower())
 //     v20 = sent 7 Nov evening (public get, key == name.replace('İ','i').lower())
 //     v21 = published 8 Nov, live with builds v21-v26 (page-computed key stored as players.nameKey; strict check for
 //           ASCII names only; profiles need a self-chosen level 1-5)
-//     v27 = current file (level 1-10 in players.lvl, organizers only; profile level optional; joining checks the
-//           event's minLevel / maxLevel / allowUnknown)
+//     v27 = published 22 Nov, live with build v27 (level 1-10 in players.lvl, organizers only; profile level
+//           optional; joining checks the event's minLevel / maxLevel / allowUnknown)
+//     v28 = current file (the player may set lvl once together with surveyAt: the level questionnaire; log type
+//           level-self for that write)
 //   window.__rulesLower = 'ascii' (default; what the real engine evidently does: only A-Z are lowercased)
 //                       | 'full' (like JavaScript) | 'simple' (full, but İ -> i)
 if (window.top !== window) { /* frames (the map embed) don't get the stand-in */ } else (function () {
   const F = window.__fake;
   const lowerMode = window.__rulesLower || 'ascii';
   const lower = s => lowerMode === 'ascii' ? String(s).replace(/[A-Z]/g, c => c.toLowerCase()) : lowerMode === 'simple' ? String(s).replace(/\u0130/g, 'i').toLowerCase() : String(s).toLowerCase();
-  const V = window.__rulesVersion || (window.__rulesLegacy ? 'v19' : 'v27');
+  const VR = window.__rulesVersion || (window.__rulesLegacy ? 'v19' : 'v28');
+  const v28 = VR === 'v28'; const V = v28 ? 'v27' : VR;   // v28 = v27 plus the questionnaire
   const v21p = V === 'v21' || V === 'v27'; // v21 and later
   const legacy = V === 'v19';
   const nameKeyOf = n => legacy ? lower(n) : lower(String(n).replace(/\u0130/g, 'i')); // v19 / v20 server-side key
@@ -67,6 +70,8 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
       const ch = changed();
       if (V === 'v27') { if (adminQ() && ch.every(k => ['level', 'name', 'lvl'].includes(k)) && (!('level' in next) || old5(next.level)) && (!('lvl' in next) || lvl10(next.lvl)) && validName(next.name)) return true; }
       else if (adminQ() && ch.every(k => ['level', 'name'].includes(k)) && old5(next.level) && validName(next.name)) return true;
+      // v28: the questionnaire, once: lvl and surveyAt together while the profile has neither
+      if (v28 && signedIn(u) && u.uid === id && ch.every(k => ['lvl', 'surveyAt'].includes(k)) && !('lvl' in cur) && !('surveyAt' in cur) && lvl10(next.lvl) && F.isServerTs(data.surveyAt)) return true;
       if (v21p) {
         if (signedIn(u) && u.uid === id && ch.every(k => ['name', 'nameKey'].includes(k)) && validName(next.name) && (!('nameKey' in next) || keyFits(next.nameKey, next.name))) { const claim = after.get('names/' + profileKey()); if (!claim) throw new Error('no claim after'); return claim.uid === id; }
         return false;
@@ -111,6 +116,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
         || (e.type === 'paid-claim' && 'paidClaimedAt' in signupAfter(e.sessionId))
         || (e.type === 'paid-unclaim' && !('paidClaimedAt' in signupAfter(e.sessionId)))
         || (['register', 'rename'].includes(e.type) && profileAfter().name === e.name)
+        || (v28 && e.type === 'level-self' && profileAfter().name === e.name && 'surveyAt' in profileAfter() && !('surveyAt' in (before.get('players/' + u.uid) || {})))   // one get() + the getAfter()
         || (e.type === 'account-delete' && !after.has('players/' + u.uid));
       return signedIn(u) && hasOnly(['sessionId', 'at', 'type', 'name', 'uid', 'key', 'detail', 'by', 'byName']) && F.isServerTs(data.at) && data.by === u.uid
         && (adminQ() || (data.uid === u.uid && selfLogOk(data)));

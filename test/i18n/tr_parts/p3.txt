@@ -1,0 +1,140 @@
+420: 👉 Kayıt: {0}
+421: ⏰ Kayıtların açılışı: {0}
+422: ⏰ Kayıtlar açık ({0} itibarıyla)
+423: Duyuru
+424: Metni kopyala
+425: Duyuruda yer alması için sayfanın herkese açık bağlantısını Ayarlar'a ekle.
+426: Bağlantıyı kopyala
+427: Kayıt sayfasının QR kodu, duyuruyla birlikte paylaşmak için:
+428: QR kodunu resim olarak kaydet
+429: QR kodu yüklenemedi; onun yerine bağlantıyı paylaş.
+430: Herkese merhaba, {0} için ödemesi bekleyenler: {1}.{2} Teşekkürler! 🙏
+431: Ödeyen: <b>{0}</b> / {1}{2}
+432: · toplanan <b>{0}</b> · kalan <b>{1}</b>
+433: <b>Ödedim diyenler:</b> {0}
+434: Onayla: {0}
+435: bunu
+436: hepsini ({0})
+437: Ödemeler
+438: Oynayan herkes ödedi.
+439: E-postayla hatırlat ({0})
+440: {0} · {1} ödemesi
+441: {0} kişinin hepsi ödedi olarak işaretlensin mi?
+442: Evet, hepsi ödedi
+443: Herkesi ödedi olarak işaretle
+444: Ödemesi bekleyenler: {0}
+445: WhatsApp'ta hatırlat
+446: Hatırlatmayı kopyala
+447: Bu etkinlik kalıcı olarak silinsin mi? Listesi, ödemeleri ve takımları kaldırılır ve Geçmiş etkinlikler bölümünde görünmez. Yalnızca işlem geçmişinde bununla ilgili bir satır kalır.{0}
+448: Bu etkinlik oynandı olarak işaretlensin mi? Katılma ve ayrılma kapanır, etkinlik hemen Geçmiş etkinlikler bölümüne taşınır. Ödemeler ve gelmeyenler orada da işaretlenebilir ve etkinliği yeniden açabilirsin.
+449: Gelmeyenleri işaretle:
+450: Oynandı olarak işaretle
+451: Maçtan sonra: listeyi kapatır, gelmeyenleri kaydeder ve etkinliği Geçmiş etkinlikler bölümüne taşır.
+452: Seviyeler ve kurallar
+453: Bunları yalnızca organizatörler görür. Takımlar oluşturulurken kullanılır.
+454: · eski ikili alanlardan
+455: Seviyeleri ve kuralları gizle
+456: Seviyeler 1–10 arası ({0}). Bilinmiyor yapmak için mevcut sayıya tekrar dokun; takımlar kurulurken bilinmeyen seviye {1} sayılır. Bu listede olmayanlar dahil herkes:
+457: Oyuncular
+458: Bu listedeki oyuncular arasındaki kurallar
+459: Kural ekle veya değiştir
+460: Kuralların hiçbiri bu listedeki iki kişiyle ilgili değil.
+461: İkisi birden burada olmayan kişilerle ilgili {0} kural daha var.
+462: Oyunculara e-posta ({0})
+463: {0} · {1} takımları
+464: {1} kayıttan {0} kişi ödedi{2}.
+465: · henüz ödemeyenler: {0}
+466: Kadroyu aç
+467: Kadro oluştur
+468: Takımlar kaydedildi{0}.
+469: · taslakta kaydedilmemiş değişiklikler var
+470: ({0} oyuncu)
+471: Bu etkinliğin kadro sayısı yok. Önce etkinlik formunda belirle.
+472: {0}: tam {1} oyunculuk yer.
+473: Bu sahalar <b>{0}</b> oyuncu alıyor, ama kadro <b>{1}</b> kişi. {2}{3}
+474: {0} kişilik yer daha ekle.
+475: Bu, {0} kişi fazla.
+476: Tek sayılı bir kadro hiçbir zaman uymaz; etkinlik formunda değiştir.
+477: Her türden kaç saha olsun? Kadroda <b>{0}</b> yer var{1}. Sık birlikte oynayanlar önce gruplanır ve aynı sahada kalır; geri kalanlarda belirleyici olan güçtür.
+478: Takımları oluştur
+479: (şimdiye kadar {0} kişi ödedi)
+480: {0}takımlar, ortalama seviyeleri olabildiğince yakın olacak şekilde ayrılır.
+481: Sık birlikte oynayanlar önce gruplanır ve her grup tek sahada kalır (takımları kayıtlı {0} geçmiş etkinliğe göre){2};
+482: ; ortak geçmişi olmayan oyuncular daha güçlüyse küçük sahalara gider
+483: ; güçlü grup küçük numaralı sahayı alır
+484: geçmiş etkinliklerden kayıtlı takım henüz yok, bu yüzden en güçlü oyuncular (seviyeye göre) en küçük sahalara gider;
+485: geçmiş etkinliklerden kayıtlı takım henüz yok, bu yüzden sahalar rastgele karılır;
+486: saha {0} {1}
+487: <b>{1} kuraldan {0} tanesi bozuldu</b>
+488: Bu oyuncular ve sahalarla bu kuralların hepsi tutulamaz: daha azını bozan bir dizilim yok. Başka bir kuralın bozulmasını istiyorsan oyuncuları elle değiştir.
+489: {0} bir dizilim var: Yeniden oluştur'a dokun ya da işaretli oyuncuları değiştir.
+490: Yalnızca {0} kuralın bozulduğu
+491: Tüm kuralların tutulduğu
+492: İşaretli oyuncuları değiştir ya da sayfanın en az kuralı bozan dizilimi araması için Yeniden oluştur'a dokun.
+493: Bu oyuncular arasındaki kural tutuldu.
+494: Bu oyuncular arasındaki {0} kuralın hepsi tutuldu.
+495: · ödemedi
+496: Herkes yerleştirildi.
+497: {0}. {1} Bir oyuncuya, sonra yerlerini değiştirmek için başka bir oyuncuya dokun ya da bir takımdaki "Buraya taşı"ya dokun. Kesik çizgili olanlar ödemedi.
+498: Kadroda olmayanlar
+499: Yeniden oluştur
+500: Başka sahalar seçip yeniden oluştur
+501: Sahaları değiştir
+502: Kapat
+503: Önizleme
+504: Kadrodan çıkar
+505: Düzenlemeye dön
+506: Dışa aktar
+507: PDF
+508: HTML dosyası
+509: Kaydedildi
+510: Takımları kaydet
+511: Etkinlikle birlikte kaydedilir{0}.
+512: ve bu sayfada herkese gösterilir
+513: Dışa aktarmak da takımları kaydeder.
+514: Demo modu: her şey yalnızca bu cihazda saklanır.
+515: <code>{0}</code> Firebase projesine bağlı. Değişiklikler herkese anında ulaşır.
+516: Bu cihazdaki demo verileri sıfırlansın mı?
+517: Sıfırla
+518: Demo verilerini sıfırla
+519: Ayarlar
+520: Grup ayarlarını düzenle
+521: Organizatör kılavuzu
+522: Grup adı
+523: Organizatörün adı (ücretin yanında gösterilir)
+524: Bu sayfanın herkese açık bağlantısı (duyuruda ve takvimde kullanılır)
+525: Herkes için kaydet
+526: Kaydedildi.
+527: Seviye: {0}
+528: <b>{0} oyuncunun seviyesi eski 1–5 ölçeğinde.</b> Yeni ölçeğe dönüştürülsün mü (1→1, 2→3, 3→5, 4→7, 5→9)? Eski sayılar saklanır ve sonrasında her seviyeye ince ayar yapabilirsin. O zamana kadar bu oyuncular Bilinmiyor sayılır.
+529: var
+530: var
+531: Evet, {0} seviyeyi dönüştür
+532: Eski seviyeleri dönüştür
+533: Hayır, her seviyeyi elle belirleyeceğim
+534: Herkes
+535: kayıtta 5 üzerinden {0} seçti (eski ölçek)
+536: Seviyeler
+537: Oyuncular arası kurallar
+538: Hesabı olan herkes. Seviye 1–10 arasıdır ({0}) ya da Bilinmiyor. Seviyeleri yalnızca organizatörler belirler; her oyuncu kendi seviyesini ana sayfada görür. Bir etkinlik belirli seviyelerle sınırlanabilir.
+539: İsim veya e-posta ara
+540: Eşleşen kimse yok.
+541: Henüz hesap yok.
+542: şununla {0}:
+543: <b>{0}</b> ile <b>{1}</b> {2}
+544: Henüz kural yok.
+545: Takımları kurarken: aynı takımda ya da aynı sahada olması veya olmaması gereken iki oyuncu. Bir kural, ikisi de kadrodaysa geçerlidir. Kuralların hepsi tutulamıyorsa oluşturucu mümkün olduğunca azını bozar ve hangilerini bozduğunu sana gösterir.
+546: Oyuncu
+547: Kural
+548: Diğer oyuncu
+549: Kural ekle
+550: Bir isim yaz ve önerilerden seç.
+551: Kurallar
+552: <b>Eski "Birlikte tut / Ayrı tut" alanlarındaki ikililer</b> takımlar kurulurken hâlâ geçerli{0}{1}. Burada yönetmek için kurala dönüştür (birlikte = aynı takım, ayrı = aynı takımda değil).
+553: {0} kurala dönüştür
+554: · birlikte: {0}
+555: · ayrı: {0}
+556: bir organizatör
+557: {0} yeniden katıldı (sıranın sonuna)
+558: {0} listeden ayrıldı{1}
+559: {0} ayrılmak istedi
