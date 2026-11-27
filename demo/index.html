@@ -66,6 +66,21 @@ a{color:var(--court)}
 .tab.skel{cursor:default; pointer-events:none; opacity:.55}
 .tab.skel .ts::before{display:none}
 .lvact{margin-top:10px}
+/* roster editor: drag and drop (only colours change while dragging, so nothing moves under the finger) */
+.chip[data-act="roster-chip"], .chip[data-act="roster-pool"]{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+@media (hover:hover){ .chip[data-act="roster-chip"], .chip[data-act="roster-pool"]{cursor:grab} }
+.dnd-on, .dnd-on *{cursor:grabbing!important; -webkit-user-select:none; user-select:none}
+.chip.dnd-src{opacity:.35}
+.chip.dnd-ghost{position:fixed; left:0; top:0; z-index:1000; margin:0; pointer-events:none; transform-origin:0 0; box-shadow:0 10px 24px rgba(0,0,0,.32); opacity:.97; will-change:transform}
+.chip.dnd-ghost.lift{transition:transform .12s ease-out}
+@media (prefers-reduced-motion:reduce){ .chip.dnd-ghost.lift{transition:none} }
+.dnd-on .chip.dnd-over{border-style:solid; border-color:var(--court); background:var(--court); color:var(--court-ink); outline:2px solid var(--court); outline-offset:2px}
+.dnd-on .chip.dnd-over.rulebad::before{color:var(--court-ink)}
+.dnd-on .chip.add{border-color:var(--court); color:var(--court)}
+.team.dnd-over{box-shadow:inset 0 0 0 2px var(--court); background:color-mix(in srgb, var(--court) 9%, transparent)}
+.team.dnd-over .chip.add, .pool.dnd-over .chip.dnd-out{border-style:solid; background:var(--court); color:var(--court-ink)}
+.pool.dnd-over{outline:2px dashed var(--court); outline-offset:6px; border-radius:6px}
+.chip.dnd-out{cursor:default}
 .tab:focus-visible{outline:2px solid var(--zone); outline-offset:2px}
 .tab .td{font:700 18px/1.1 var(--display); letter-spacing:.01em}
 .tab .tp{font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -893,7 +908,7 @@ const store = {
 'All {0} rules between these players are kept.': 'Bu oyuncular arasındaki {0} kuralın hepsi tutuldu.',
 '· not paid': '· ödemedi',
 'Everyone is placed.': 'Herkes yerleştirildi.',
-'{0}. {1} Tap a player, then tap another to swap them, or tap "Move here" on a team. Dashed chips haven\'t paid.': '{0}. {1} Bir oyuncuya, sonra yerlerini değiştirmek için başka bir oyuncuya dokun ya da bir takımdaki "Buraya taşı"ya dokun. Kesik çizgili olanlar ödemedi.',
+'{0}. {1} Drag a player onto another to swap them, or onto a team to move them there; on a phone, press and hold first. Tapping works too: tap a player, then another player or "Move here". Dashed chips haven\'t paid.': '{0}. {1} Bir oyuncuyu başka bir oyuncunun üzerine sürükleyerek yerlerini değiştir ya da bir takıma sürükleyerek oraya taşı; telefonda önce basılı tut. Dokunarak da olur: bir oyuncuya, sonra başka bir oyuncuya ya da "Buraya taşı"ya dokun. Kesik çizgili olanlar ödemedi.',
 'Not in the roster': 'Kadroda olmayanlar',
 'Remove from roster': 'Kadrodan çıkar',
 'Regenerate': 'Yeniden oluştur',
@@ -1081,6 +1096,7 @@ const store = {
 'Building PDF…': 'PDF hazırlanıyor…',
 'Could not build the PDF. Try the HTML file.': 'PDF hazırlanamadı. HTML dosyasını dene.',
 'Demo data reset': 'Demo verileri sıfırlandı',
+'Take out of the roster': 'Kadrodan çıkar',
 'Back online.': 'Yeniden çevrimiçisin.',
 'Demo: sign-ups open in 3 minutes': 'Demo: kayıtlar 3 dakika sonra açılıyor',
 'Demo: the session now starts in 2 hours': 'Demo: etkinlik artık 2 saat sonra başlıyor'
@@ -1509,8 +1525,8 @@ function parsePairs(ctx) {
 }
 /* ================= backends ================= */
 const FB_VERSION = '10.12.2';
-const APP_VERSION = 'v29'; // build tag for the self-update check
-const APP_LABEL = '2.1'; // what people see
+const APP_VERSION = 'v30'; // build tag for the self-update check
+const APP_LABEL = '2.2'; // what people see
 const APP_SHOWN = APP_LABEL + ' (' + APP_VERSION + ')'; // in the status bar, so a new build is recognisable at a glance
 // Key of a name claim (names/{key}), stored in the profile as nameKey: lowercase and accent-insensitive, so
 // "Doğa Çalışkan", "Doga Caliskan" and "DOĞA ÇALIŞKAN" are one name. Computed here only; the rules engine does not
@@ -2680,11 +2696,11 @@ function courtsHTML(teams, opts, ctx, courtsIn) {
         const person = ctx.people.get(p.k); const unpaid = !person || !person.paid; const sel = o.edit && o.sel && o.sel.t === i && o.sel.i === idx;
         const bad = !!(o.bad && o.bad.has(p.k));
         if (!o.edit) return '<span class="chip static' + (unpaid && o.flag ? ' unpaid' : '') + (bad ? ' rulebad' : '') + '"' + (bad ? ' title="' + tt('Part of a broken rule') + '"' : '') + '>' + esc(p.n) + '</span>';
-        return '<button type="button" class="chip' + (sel ? ' sel' : '') + (unpaid ? ' unpaid' : '') + (bad ? ' rulebad' : '') + '" data-act="roster-chip" data-t="' + i + '" data-i="' + idx + '" title="' + [unpaid ? tt('Not paid') : '', bad ? tt('Part of a broken rule') : ''].filter(Boolean).join(' · ') + '">' + esc(p.n) + '</button>';
+        return '<button type="button" class="chip' + (sel ? ' sel' : '') + (unpaid ? ' unpaid' : '') + (bad ? ' rulebad' : '') + '" data-act="roster-chip" data-t="' + i + '" data-i="' + idx + '" data-k="' + esc(p.k) + '" title="' + [unpaid ? tt('Not paid') : '', bad ? tt('Part of a broken rule') : ''].filter(Boolean).join(' · ') + '">' + esc(p.n) + '</button>';
       });
       if (o.edit) chips.push('<button type="button" class="chip add" data-act="roster-add" data-t="' + i + '">' + (o.sel ? tt('Move here') : tt('+ add')) + '</button>');
       const avgTxt = o.edit && team.length ? ' ' + tt('· ø {0}', (team.reduce((t, p) => t + ratingOf(p.n), 0) / team.length).toFixed(1)) : '';
-      return '<div class="team"><h5><span>' + label + '</span><span>' + team.length + '/' + target + avgTxt + '</span></h5><div class="chips">' + chips.join('') + '</div></div>';
+      return '<div class="team"' + (o.edit ? ' data-team="' + i + '"' : '') + '><h5><span>' + label + '</span><span>' + team.length + '/' + target + avgTxt + '</span></h5><div class="chips">' + chips.join('') + '</div></div>';
     };
     out.push('<section class="court"><h4><span>' + tt('Court {0}', (c / 2 + 1)) + '</span><small>' + esc(cl[c / 2] || '') + '</small></h4><div class="teams">' + t(c) + t(c + 1) + '</div></section>');
   }
@@ -3055,9 +3071,9 @@ function rosterEditorHTML(ctx) {
   const rc = ruleCheck(ctx, teams, courts);
   if (r.mode === 'edit') {
     const poolChips = pool.map(p => '<button type="button" class="chip' + (r.sel && r.sel.pool === p.key ? ' sel' : '') + (p.paid ? '' : ' unpaid') + '" data-act="roster-pool" data-key="' + esc(p.key) + '">' + esc(p.name) + (p.paid ? '' : ' ' + tt('· not paid')) + '</button>').join('') || '<span class="small muted">' + tt('Everyone is placed.') + '</span>';
-    return '<div class="stack"><div class="legend">' + tt('{0}. {1} Tap a player, then tap another to swap them, or tap "Move here" on a team. Dashed chips haven\'t paid.', esc(courtsLabel(courts)), rosterHowHTML(ctx, courts)) + '</div>' +
+    return '<div class="stack"><div class="legend">' + tt('{0}. {1} Drag a player onto another to swap them, or onto a team to move them there; on a phone, press and hold first. Tapping works too: tap a player, then another player or "Move here". Dashed chips haven\'t paid.', esc(courtsLabel(courts)), rosterHowHTML(ctx, courts)) + '</div>' +
       rc.note + courtsHTML(teams, { edit: true, sel: r.sel, bad: rc.bad }, ctx, courts) +
-      '<div><h2 class="sec"><span class="dot"></span>' + tt('Not in the roster') + ' <span class="cnt">' + pool.length + '</span></h2><div class="chips">' + poolChips + '</div></div>' +
+      '<div class="pool" data-drop="pool"><h2 class="sec"><span class="dot"></span>' + tt('Not in the roster') + ' <span class="cnt">' + pool.length + '</span></h2><div class="chips">' + poolChips + '</div></div>' +
       '<div class="actions">' + (r.sel && r.sel.t != null ? '<button type="button" class="btn sm danger" data-act="roster-remove">' + tt('Remove from roster') + '</button>' : '') + '<button type="button" class="btn sm ghost" data-act="roster-shuffle">' + tt('Regenerate') + '</button><button type="button" class="btn sm ghost" data-act="roster-courts" title="' + tt('Pick other courts and generate again') + '">' + tt('Change courts') + '</button><button type="button" class="btn sm ghost" data-act="roster-close">' + tt('Close') + '</button><span style="flex:1 1 auto"></span><button type="button" class="btn sm" data-act="roster-preview">' + tt('Preview') + '</button></div>' +
       ratingsHTML(ctx) + '</div>';
   }
@@ -3207,6 +3223,7 @@ function footerHTML(vm) {
 /* ================= render ================= */
 function inputFocused() { const a = document.activeElement; const app = $('#app'); if (!a || !app || !app.contains(a)) return false; if (/^(TEXTAREA|SELECT)$/.test(a.tagName)) return true; return a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/.test(a.type); }
 function render() {
+  if (DND.on) return;   // the chips under the finger must stay; dndEnd() draws again
   if (!S.vm) S.vm = buildVM(S.data);
   syncEventForm();
   // sign-ups that just opened: also for the sessions behind the other tabs
@@ -3617,6 +3634,152 @@ const actions = {
   'clear-yes': async () => { U().clearConfirm = false; S.drafts = {}; store.set('vb.drafts', S.drafts); if (B.resetDemo) await B.resetDemo(); toast(tt('Demo data reset')); }
 };
 
+/* ================= roster editor: drag and drop =================
+   A second way to do what tapping does. A player dragged onto another player: they swap (also with a player under
+   "Not in the roster": that one comes in, the dragged one goes out). Onto a team: the player moves there. Onto the
+   free space of "Not in the roster": the player is taken out. A player from "Not in the roster" dragged onto a
+   player takes that place, dragged onto a team joins it.
+   With a mouse the drag starts after a few pixels. With a finger it starts after a short press and hold, so that
+   a swipe still scrolls the page; holding and letting go without moving counts as a tap. Tapping works as before.
+   While a drag is on, the page is not redrawn (the chip under the finger has to stay, or the browser stops
+   reporting the finger); it is drawn again right after, which also catches up on anything that changed meanwhile.
+   Nothing moves when a drag starts: the labels and sizes of the teams stay as they are, only colours change. */
+const DND = { on: false, pend: null, key: '', from: '', src: null, ghost: null, over: null, x: 0, y: 0, x0: 0, y0: 0, dx: 0, dy: 0, gw: 0, gh: 0, raf: 0, touch: false, tid: null, far: false, free: false, sel0: null, noClick: 0 };
+const DND_HOLD_MS = 300, DND_MOUSE_PX = 6, DND_TOUCH_PX = 7, DND_EDGE_PX = 72, DND_NOCLICK_MS = 250;
+// One move in the draft, by player (not by position: the draft may have changed since the chips were drawn).
+// to: { k } another player · { t } a team · { pool: true } "Not in the roster". Returns whether anything changed.
+function rosterMove(ctx, fromKey, to) {
+  const d = draftFor(ctx); if (!d || !fromKey || !to) return false;
+  const find = k => { for (let t = 0; t < d.length; t++) { const i = (d[t] || []).findIndex(p => p.k === k); if (i >= 0) return { t, i }; } return null; };
+  const here = k => (ctx.attendees || []).find(p => p.key === k) || null;   // signed up right now (ctx.people also knows those who have left)
+  const a = find(fromKey); const person = a ? null : here(fromKey); if (!a && !person) return false;   // left the session meanwhile
+  if (to.pool) { if (!a) return false; d[a.t].splice(a.i, 1); }
+  else if (to.k != null) {
+    if (to.k === fromKey) return false; const b = find(to.k);
+    if (a && b) { const x = d[a.t][a.i]; d[a.t][a.i] = d[b.t][b.i]; d[b.t][b.i] = x; }   // two placed players swap
+    else if (b) d[b.t][b.i] = { k: person.key, n: person.name };                         // from "Not in the roster": takes the place
+    else if (a) { const q = here(to.k); if (!q) return false; d[a.t][a.i] = { k: q.key, n: q.name }; }   // onto one who is not in the roster: that one comes in
+    else return false;
+  }
+  else if (to.t != null && Array.isArray(d[to.t])) {
+    if (a) { if (a.t === to.t) return false; const m = d[a.t].splice(a.i, 1)[0]; d[to.t].push(m); }
+    else d[to.t].push({ k: person.key, n: person.name });
+  }
+  else return false;
+  setDraft(ctx, d); return true;
+}
+function dndSource(el) {   // the chip a drag can start on: a placed player, or one of "Not in the roster"
+  const c = el && el.closest ? el.closest('.chip[data-act="roster-chip"], .chip[data-act="roster-pool"]') : null;
+  if (!c || U().roster.mode !== 'edit') return null;
+  const pool = c.dataset.act === 'roster-pool'; const key = pool ? c.dataset.key : c.dataset.k;
+  return key ? { el: c, key, from: pool ? 'pool' : 'team' } : null;
+}
+function dndTargetAt(x, y) {   // what lies under the pointer and would take the drop
+  const el = document.elementFromPoint(x, y); if (!el || !el.closest) return null;
+  const chip = el.closest('.chip[data-act="roster-chip"]'); if (chip && chip.dataset.k) return chip.dataset.k === DND.key ? null : { el: chip, k: chip.dataset.k };
+  const team = el.closest('.team[data-team]'); if (team) return DND.from === 'team' && DND.src && DND.src.closest('.team') === team ? null : { el: team, t: +team.dataset.team };
+  if (DND.from !== 'team') return null;   // who is not in the roster has nowhere to go inside "Not in the roster"
+  const out = el.closest('.chip[data-act="roster-pool"]'); if (out && out.dataset.key) return { el: out, k: out.dataset.key };
+  const pool = el.closest('[data-drop="pool"]'); return pool ? { el: pool, pool: true } : null;
+}
+function dndHover() {
+  const t = DND.on ? dndTargetAt(DND.x, DND.y) : null; const el = t ? t.el : null;
+  if (DND.over && DND.over.el !== el) DND.over.el.classList.remove('dnd-over');
+  if (el && (!DND.over || DND.over.el !== el)) el.classList.add('dnd-over');
+  DND.over = t;
+}
+function dndPlace() {   // the floating chip follows the pointer and stays inside the window
+  if (!DND.ghost) return; const x = Math.max(4, Math.min(DND.x - DND.dx, window.innerWidth - DND.gw - 4)), y = Math.max(4, Math.min(DND.y - DND.dy, window.innerHeight - DND.gh - 4));
+  DND.ghost.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) scale(1.04)';
+}
+function dndScroll() {   // near the top or bottom edge the page scrolls, faster the closer the pointer is
+  if (!DND.on) return; const h = window.innerHeight; let dy = 0; const top = DND.y < DND_EDGE_PX, bottom = DND.y > h - DND_EDGE_PX;
+  // a player picked up right at an edge does not set the page off: only once the pointer has moved towards that edge, or has been away from the edges
+  if (!top && !bottom) DND.free = true;
+  if (top && (DND.free || DND.y < DND.y0 - 8)) dy = -Math.ceil((DND_EDGE_PX - DND.y) / 5); else if (bottom && (DND.free || DND.y > DND.y0 + 8)) dy = Math.ceil((DND.y - (h - DND_EDGE_PX)) / 5);
+  if (dy) { const y0 = window.scrollY; window.scrollBy(0, dy); if (window.scrollY !== y0) dndHover(); }
+  DND.raf = requestAnimationFrame(dndScroll);
+}
+function dndBegin() {
+  const p = DND.pend; DND.pend = null; if (!p || DND.on || !document.body.contains(p.el) || U().roster.mode !== 'edit') return;
+  const r = p.el.getBoundingClientRect(); const g = p.el.cloneNode(true);
+  g.removeAttribute('data-act'); g.removeAttribute('title'); g.classList.remove('sel'); g.classList.add('dnd-ghost'); g.setAttribute('aria-hidden', 'true'); g.style.width = Math.ceil(r.width) + 'px';
+  // the floating chip starts where the chip is and lifts off from there
+  g.style.transform = 'translate(' + Math.round(r.left) + 'px,' + Math.round(r.top) + 'px)'; document.body.appendChild(g); g.getBoundingClientRect(); g.classList.add('lift'); setTimeout(() => g.classList.remove('lift'), 170);
+  // it never sits on what is under the pointer: with a finger it floats above the fingertip, with a mouse it hangs just below
+  // the pointer, so the name it would be dropped on stays readable
+  Object.assign(DND, { on: true, key: p.key, from: p.from, src: p.el, ghost: g, over: null, touch: p.touch, tid: p.touch ? p.id : null, far: false, free: false, x: p.x, y: p.y, x0: p.x0, y0: p.y0,
+    gw: r.width * 1.04, gh: r.height * 1.04, dx: Math.min(Math.max(p.x0 - r.left, 0), r.width), dy: p.touch ? r.height + 22 : -14, sel0: U().roster.sel });
+  // a player picked by tap before is let go (kept in sel0: a hold that turns out to be a slow tap needs it)
+  U().roster.sel = null; document.querySelectorAll('#app .courts .chip.sel, #app [data-drop="pool"] .chip.sel').forEach(c => c.classList.remove('sel'));
+  p.el.classList.add('dnd-src'); document.documentElement.classList.add('dnd-on');
+  // "Not in the roster" gets a free spot to drop on when a placed player is dragged; it sits below the courts, so no team moves
+  if (p.from === 'team') { const box = document.querySelector('#app [data-drop="pool"] .chips'); if (box) { const s = document.createElement('span'); s.className = 'chip add dnd-out'; s.textContent = tt('Take out of the roster'); box.insertBefore(s, box.firstChild); } }
+  if (!p.touch) {
+    if (p.pid != null) { try { p.el.setPointerCapture(p.pid); } catch (e) {} }
+    // the pressed chip has the keyboard focus; let go of it now, not in the middle of the redraw after the drop
+    // (Chrome lays the page out half-way through that redraw when the focused, pressed element goes, and the page jumps)
+    const ae = document.activeElement; if (ae && ae !== document.body && p.el.contains(ae)) { try { ae.blur(); } catch (e) {} }
+  }
+  else buzz(12);
+  dndPlace(); dndHover(); DND.raf = requestAnimationFrame(dndScroll);
+}
+function dndEnd(drop) {
+  if (DND.pend) { clearTimeout(DND.pend.timer); DND.pend = null; }
+  if (!DND.on) return false;
+  cancelAnimationFrame(DND.raf); const to = drop ? dndTargetAt(DND.x, DND.y) : null; const key = DND.key; const y0 = window.scrollY;
+  if (DND.ghost) DND.ghost.remove(); if (DND.over) DND.over.el.classList.remove('dnd-over'); if (DND.src) DND.src.classList.remove('dnd-src');
+  document.documentElement.classList.remove('dnd-on');
+  Object.assign(DND, { on: false, key: '', from: '', src: null, ghost: null, over: null, tid: null, far: false, sel0: null, noClick: Date.now() + DND_NOCLICK_MS });
+  const ctx = activeCtx(); let done = false;
+  if (to && ctx && U().roster.mode === 'edit') { done = rosterMove(ctx, key, to); if (done) U().roster.sel = null; }
+  S.lastHTML = ''; render();
+  if (window.scrollY !== y0) window.scrollTo(0, y0);   // the page stays where it was, whatever the browser did during the redraw
+  return done;
+}
+// Pressed, held and let go without moving: a slow tap. It does what a tap does, with the player picked before (if any).
+function dndTap() {
+  const s = DND.src; const ds = s ? { act: s.dataset.act, t: s.dataset.t, i: s.dataset.i, key: s.dataset.key } : null; const sel = DND.sel0;
+  dndEnd(false); if (!ds || !actions[ds.act] || U().roster.mode !== 'edit') return;
+  U().roster.sel = sel; actions[ds.act]({ dataset: ds });
+}
+function dndInit(app) {
+  const drop = p => { if (p) clearTimeout(p.timer); DND.pend = null; };
+  // mouse and pen
+  app.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button !== 0 || e.ctrlKey || DND.on) return; const s = dndSource(e.target); if (!s) return;
+    DND.pend = { el: s.el, key: s.key, from: s.from, touch: false, pen: e.pointerType === 'pen', pid: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, timer: 0 }; });
+  window.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && DND.on && !DND.touch) dndEnd(false); }, true);   // a press while a drag is still on: its end was missed
+  window.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const held = (e.buttons & 1) === 1;
+    const p = DND.pend; if (p && !p.touch) { if (!held) drop(p); else { p.x = e.clientX; p.y = e.clientY; if (Math.hypot(p.x - p.x0, p.y - p.y0) >= DND_MOUSE_PX) dndBegin(); } }
+    if (DND.on && !DND.touch) { if (!held) { dndEnd(false); return; }   // the button was let go where the page could not see it
+      DND.x = e.clientX; DND.y = e.clientY; dndPlace(); dndHover(); } });
+  window.addEventListener('pointerup', e => { if (e.pointerType === 'touch') return; if (DND.on && !DND.touch) { DND.x = e.clientX; DND.y = e.clientY; dndEnd(true); } else if (DND.pend && !DND.pend.touch) drop(DND.pend); });
+  window.addEventListener('pointercancel', e => { if (e.pointerType === 'touch') return; if (DND.on && !DND.touch) dndEnd(false); else if (DND.pend && !DND.pend.touch) drop(DND.pend); });
+  // fingers: press and hold starts the drag; a swipe before that is left to the browser, which scrolls
+  window.addEventListener('touchstart', e => {   // a second finger, or a new touch while a drag is still on (its end was missed): call it off
+    if (DND.on && DND.touch && (e.touches.length > 1 || ![].some.call(e.touches, x => x.identifier === DND.tid))) dndEnd(false);
+    else if (DND.pend && DND.pend.touch && (e.touches.length > 1 || ![].some.call(e.touches, x => x.identifier === DND.pend.id))) drop(DND.pend); }, { capture: true, passive: true });
+  app.addEventListener('touchstart', e => {
+    if (DND.pend && DND.pend.pen) drop(DND.pend);   // a pen that also reports as a touch (iPad, Android) is handled like a finger: hold to drag, a stroke scrolls
+    if (DND.on || DND.pend || e.touches.length !== 1) return; const s = dndSource(e.target); if (!s) return; const t = e.touches[0];
+    const p = DND.pend = { el: s.el, key: s.key, from: s.from, touch: true, id: t.identifier, x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, timer: 0 };
+    p.timer = setTimeout(() => { if (DND.pend === p) dndBegin(); }, DND_HOLD_MS); }, { passive: true });
+  window.addEventListener('touchmove', e => { const p = DND.pend;
+    if (p && p.touch) { const t = [].find.call(e.touches, x => x.identifier === p.id); if (!t || Math.hypot(t.clientX - p.x0, t.clientY - p.y0) > DND_TOUCH_PX) drop(p); else { p.x = t.clientX; p.y = t.clientY; } return; }
+    if (DND.on && DND.touch) { const t = [].find.call(e.touches, x => x.identifier === DND.tid); if (!t) return;
+      if (!e.cancelable) { dndEnd(false); return; }   // the browser has taken the gesture and scrolls: give up rather than fight it
+      e.preventDefault(); DND.x = t.clientX; DND.y = t.clientY; if (!DND.far && Math.hypot(DND.x - DND.x0, DND.y - DND.y0) > DND_TOUCH_PX) DND.far = true; dndPlace(); dndHover(); } }, { passive: false });
+  window.addEventListener('touchend', e => { const p = DND.pend; if (p && p.touch) { if ([].some.call(e.changedTouches, x => x.identifier === p.id)) drop(p); return; }
+    if (DND.on && DND.touch) { const t = [].find.call(e.changedTouches, x => x.identifier === DND.tid); if (!t) return; DND.x = t.clientX; DND.y = t.clientY; if (e.cancelable) e.preventDefault();   // no tap after the drop
+      if (DND.far) dndEnd(true); else dndTap(); } }, { passive: false });
+  window.addEventListener('touchcancel', () => { if (DND.on && DND.touch) dndEnd(false); else if (DND.pend && DND.pend.touch) drop(DND.pend); });
+  app.addEventListener('contextmenu', e => { if (DND.on || (DND.pend && DND.pend.touch)) e.preventDefault(); });   // the long-press menu of some phones
+  window.addEventListener('scroll', () => { if (DND.on) dndHover(); }, { passive: true });   // the wheel moved the page under the pointer
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && DND.on) dndEnd(false); });
+  window.addEventListener('blur', () => { if (DND.on) dndEnd(false); else drop(DND.pend); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (DND.on) dndEnd(false); else drop(DND.pend); } });
+}
+
 /* ================= wiring ================= */
 let B = null;
 function init() {
@@ -3624,7 +3787,10 @@ function init() {
   B = conf ? firebaseBackend(conf) : localBackend();
   S.data = emptyData(B.mode); S.vm = buildVM(S.data); render();
   const app = $('#app');
+  dndInit(app);
   app.addEventListener('click', e => {
+    if (DND.on) { e.preventDefault(); return; }   // nothing else is carried out while a player is being dragged (a second pointer, the keyboard)
+    if (DND.noClick) { const late = Date.now() >= DND.noClick; DND.noClick = 0; if (!late && e.target.closest('.courts, [data-drop="pool"]')) { e.preventDefault(); return; } }
     const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'INPUT') return;
     const act = el.dataset.act; const fn = actions[act]; if (!fn) return;
     if (el.tagName !== 'A') e.preventDefault();
@@ -3714,7 +3880,7 @@ function handleInput(el) {
   if (/^ac/.test(k)) { ui.acErr = ''; ui.acInfo = ''; }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-window.__vb = { S, actions, render, buildVM, rulesFor, brokenRules, ruleCheck, settleRules, knownNames, ruleEnd, activeIds, nextActive, eventState, selectEvent, rebuild, levelRange, rangeText, levelBlock, levelText, lvlOf, bandOf, playerRows, legacyLevels, SV_Q, svOptions, surveyLevel, canSurvey, needsSurvey, tt, setLang, get LANG() { return LANG; }, get TR() { return TR; }, detailT, summaryOf, rosterText, generateTeams, suggestCourts, courtsLabel, capacityOf, benchCapOf, announceText, listText, myRecord, lateLeaves, icsText, toLatin1, nameKey, attendanceStats, makePDF, rosterHTML, fbExplain, logCSV, logRows, logLine, get B() { return B; } };
+window.__vb = { S, actions, render, DND, rosterMove, buildVM, rulesFor, brokenRules, ruleCheck, settleRules, knownNames, ruleEnd, activeIds, nextActive, eventState, selectEvent, rebuild, levelRange, rangeText, levelBlock, levelText, lvlOf, bandOf, playerRows, legacyLevels, SV_Q, svOptions, surveyLevel, canSurvey, needsSurvey, tt, setLang, get LANG() { return LANG; }, get TR() { return TR; }, detailT, summaryOf, rosterText, generateTeams, suggestCourts, courtsLabel, capacityOf, benchCapOf, announceText, listText, myRecord, lateLeaves, icsText, toLatin1, nameKey, attendanceStats, makePDF, rosterHTML, fbExplain, logCSV, logRows, logLine, get B() { return B; } };
 })();
 </script>
 

@@ -11,6 +11,7 @@ These files are kept as they were run. They expect this layout (paths are writte
 | `/home/claude/fbwork/v12/index.html` | the page source: `demo/index.html` of this repository (it carries the empty demo config) |
 | `/home/claude/fbwork/v12/index.v26.html` | build v26, for the cross-version suites: `git show e83b2a0:demo/index.html` |
 | `/home/claude/fbwork/v12/index.v27.html` | build v27 (version 2.0), the page that was live before 2.1: `git show 1f0629c:demo/index.html` |
+| `/home/claude/fbwork/v12/index.v29.html` | build v29 (version 2.1), the page that was live before 2.2: `git show 5f5d73c:demo/index.html` |
 | `/home/claude/fbwork/test/` | this folder, plus `v19-demo.html` (`git show 46d6263:demo/index.html`) and `v20-demo.html` (`git show 9eb0e8a:demo/index.html`) |
 | `/home/claude/fbwork/i18n/` | the folder `i18n/` of this folder (translation tooling, see below) |
 | `/home/claude/fbwork/build.py` | `build.py` of this folder |
@@ -36,10 +37,11 @@ and can answer slowly (`window.__fakeFirstSnapMs`, used by run26 to look at the 
 | run30 | the built files: live config, version files, rules file, the suites and the translation tooling in the repository are the ones that ran, nothing private in the repository |
 | run31 | the level questions: wording and table of the group's document, sign-up, existing players, once only, rules, organizers, double tap, reload, Turkish, page with the rules of 2.0, demo |
 | run32 | Turkish: static checks on the source, language at the first visit, the EN / TR toggle, a walk through 54 screens in both languages (a text that reads the same in both is data or a leftover), stored log details, exports, narrow phone |
-| monkey | random walks through the demo page as organizer and as player |
+| run33 | drag and drop in the roster editor: mouse (swap, move to a team, take out, bring in, drops that do nothing, Esc, a missed mouse-up, the wheel, the page keeps its place), a finger through the browser's touch pipeline (press and hold, a swipe still scrolls, slow tap, a second finger, the system taking the touch), edges that scroll, Turkish, 320 px, changes that arrive during a drag, rules between players, saving, a v29 page next to it |
+| monkey | random walks through the demo page as organizer and as player; a third walk stays in the roster editor and drags players at random (mouse and finger; dropped, called off, left hanging) |
 | run3final, run14final, explore | roster algorithm, organizer guide, layout and page weight |
 
-Results: `docs/test-report-2.1.md` (`docs/test-report-2.0.md` for build v27, `docs/test-report-1.0.md` for builds v19 to v26).
+Results: `docs/test-report-2.2.md` (`docs/test-report-2.1.md` for builds v28 and v29, `docs/test-report-2.0.md` for build v27, `docs/test-report-1.0.md` for builds v19 to v26).
 
 ## Texts and translations (`i18n/`)
 

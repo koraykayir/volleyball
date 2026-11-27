@@ -1,0 +1,2 @@
+749: {0}. {1} Bir oyuncuyu başka bir oyuncunun üzerine sürükleyerek yerlerini değiştir ya da bir takıma sürükleyerek oraya taşı; telefonda önce basılı tut. Dokunarak da olur: bir oyuncuya, sonra başka bir oyuncuya ya da "Buraya taşı"ya dokun. Kesik çizgili olanlar ödemedi.
+750: Kadrodan çıkar

@@ -41,13 +41,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('log: session-create by Gürkan', (await logs('session-create')).length === 1 && (await logs('session-create'))[0].byName === 'Gürkan');
   const ann = await page.evaluate(() => window.__vb.announceText(window.__vb.S.vm));
   check('announcement: group format with venue, games, spots, price, link, opening time', ann.startsWith('🏐 Volley Berlin | Beachvolleyball\n\n📅 ') && ann.includes('📍 Beach Mitte · Outdoor') && ann.includes('🏐 Mixed games · 2v2') && ann.includes('👥 4 spots') && ann.includes('💶 8 EUR per person') && ann.includes('👉 Sign up: https://koraykayir.github.io/volleyball/') && ann.includes('⏰ Sign-ups open'), ann);
-  // sign-ups open in 2 seconds (the preset set a date days away; the stand-in lets us move it)
-  await setSession({ opensAtTs: Date.now() + 2000 });
+  // sign-ups open in 6 seconds (the preset set a date days away; the stand-in lets us move it). Not 2 any more:
+  // since 2.1 signing up includes the level questions, and on a busy machine that alone can take 2 seconds
+  await setSession({ opensAtTs: Date.now() + 6000 });
 
   // ---------- 2. players arrive before the opening
   await register('Ana', 'ana@example.com');
   check('before opening: countdown, no join button', !!(await page.$('#countdown')) && !(await page.$('button[data-act="join"]')));
-  await sleep(2600);
+  for (let i = 0; i < 40 && !(await page.$('button[data-act="join"]')); i++) await sleep(250);   // until the opening time has come
+  await sleep(300);
   check('at zero: join button appears by itself + toast', !!(await page.$('button[data-act="join"]')) && (await toastText()).includes('Sign-ups are open!'), await toastText());
   await page.click('button[data-act="join"]'); await sleep(300);
   check('Ana is #1', (await card()).includes("You're in · #1"));

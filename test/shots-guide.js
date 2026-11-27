@@ -1,5 +1,5 @@
-// Screenshots for the organizer guide (demo page, 2x). Build v29 (first written for v28): session cards, the level questions, Turkish,
-// levels in four groups, Players page, rules between players.
+// Screenshots for the organizer guide (demo page, 2x). Build v30 (first written for v28): session cards, the level questions, Turkish,
+// levels in four groups, Players page, rules between players, a player being dragged in the roster editor.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { SV, PICKS_FOR, pickFast } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
@@ -96,6 +96,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await save('org-courts-step', await sub('Final roster'));
   await p.click('[data-act="roster-generate"]'); await sleep(250);
   await save('org-roster-editor', await sub('Final roster'));
+  // a player being dragged onto another (mouse; the drag is called off afterwards, so the teams stay as generated)
+  { await scrollTo('.courts'); const cs = await p.$$('.courts .team[data-team="0"] .chip[data-act="roster-chip"], .courts .team[data-team="3"] .chip[data-act="roster-chip"]'); const a = await cs[0].boundingBox(), b = await cs[cs.length - 1].boundingBox();
+    await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + a.width / 2 + 8, a.y + a.height / 2 + 3, { steps: 2 }); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 }); await sleep(320); await killToast();
+    const clip = await p.evaluate(() => { const a = document.querySelector('.courts').getBoundingClientRect(), b = document.querySelector('[data-drop="pool"]').getBoundingClientRect(); const y = Math.max(0, a.top - 10); return { x: 0, y, width: 390, height: Math.min(window.innerHeight, b.bottom + 10) - y }; });
+    if (!(await p.$('.dnd-ghost')) || !(await p.$('.chip.dnd-over'))) throw new Error('the drag for the picture did not get going');
+    await p.screenshot({ path: path.join(OUT, 'org-roster-drag.png'), clip }); console.log('shot', 'org-roster-drag');
+    await p.keyboard.press('Escape'); await p.mouse.up(); await sleep(200); }
   await p.click('[data-act="ratings-toggle"]'); await sleep(120);
   await p.evaluate(() => { const el = document.querySelector('.rulesbox'); window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY - 800); }); await sleep(150); await shotPage('org-ratings'); // the last levels and the rules of this list
   await p.click('[data-act="ratings-toggle"]'); await sleep(80);

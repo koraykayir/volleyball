@@ -14,6 +14,8 @@ const codeSinks = [
   /^arr<obj\.join @(icsText|calIcs|icsFor|ics)\b/,
   /@(seedLocalDb|sessionLabel|sessionDiff|withMoveUp)$/,   // demo data and stored log details stay English
   /@(detailT|langHTML|pickLang|setLang|tt)$/, /<var:D_(DAYS|MON|WORDS)\b/,   // the language runtime itself
+  /^set:[\w.$()\[\]]*\.style\.\w+/,   // inline styles set from script (the drag and drop ghost)
+  /^set:[\w.$()\[\]]*\.className\b/,   // class names set from script
 ];
 // plain literals (no html) that are visible text: by sink, '*' = every literal there, or a list of values
 const uiPlainRules = [

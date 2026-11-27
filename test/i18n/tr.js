@@ -743,5 +743,7 @@ module.exports = {
  "kept~rule": "tutuldu",
  "Only the level is saved, not your answers.": "Yalnızca seviyen kaydedilir, cevapların kaydedilmez.",
  "Your level is not set yet": "Seviyen henüz belirlenmedi",
- "<b>You can't join this session yet: your level has not been set.</b> It is for {0}. Answer the 10 level questions to get your level; it takes about a minute.": "<b>Bu etkinliğe henüz katılamazsın: seviyen belirlenmemiş.</b> Etkinlik şunlar için: {0}. Seviyeni belirlemek için 10 seviye sorusunu yanıtla; yaklaşık bir dakika sürer."
+ "<b>You can't join this session yet: your level has not been set.</b> It is for {0}. Answer the 10 level questions to get your level; it takes about a minute.": "<b>Bu etkinliğe henüz katılamazsın: seviyen belirlenmemiş.</b> Etkinlik şunlar için: {0}. Seviyeni belirlemek için 10 seviye sorusunu yanıtla; yaklaşık bir dakika sürer.",
+ "{0}. {1} Drag a player onto another to swap them, or onto a team to move them there; on a phone, press and hold first. Tapping works too: tap a player, then another player or \"Move here\". Dashed chips haven't paid.": "{0}. {1} Bir oyuncuyu başka bir oyuncunun üzerine sürükleyerek yerlerini değiştir ya da bir takıma sürükleyerek oraya taşı; telefonda önce basılı tut. Dokunarak da olur: bir oyuncuya, sonra başka bir oyuncuya ya da \"Buraya taşı\"ya dokun. Kesik çizgili olanlar ödemedi.",
+ "Take out of the roster": "Kadrodan çıkar"
 };

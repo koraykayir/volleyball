@@ -40,7 +40,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // page weight
   const bytes = fs.statSync('/home/claude/volleyball/index.html').size;
   const gz = require('zlib').gzipSync(fs.readFileSync('/home/claude/volleyball/index.html'), { level: 9 }).length; // what a phone downloads (GitHub Pages serves it compressed)
-  check('page weight: under 125 KB on the wire (' + Math.round(gz / 1024) + ' KB compressed, ' + Math.round(bytes / 1024) + ' KB as a file; version 2.1 added about 26 KB compressed, 19 of them the Turkish texts)', gz < 125 * 1024 && bytes < 420 * 1024, [gz, bytes]);
+  check('page weight: under 125 KB on the wire (' + Math.round(gz / 1024) + ' KB compressed, ' + Math.round(bytes / 1024) + ' KB as a file; version 2.1 added about 26 KB compressed, 19 of them the Turkish texts; dragging in 2.2 about 5 KB)', gz < 125 * 1024 && bytes < 420 * 1024, [gz, bytes]);
   check('no page errors', errs.length === 0, errs);
   await browser.close(); console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASSED'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error('CRASH', e); process.exit(2); });
