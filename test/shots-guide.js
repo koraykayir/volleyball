@@ -1,5 +1,6 @@
-// Screenshots for the organizer guide (demo page, 2x). Build v31 (first written for v28): session cards, the level questions, Turkish,
-// levels in four groups, Players page, rules between players, a player being dragged in the roster editor.
+// Screenshots for the organizer guide (demo page, 2x). Build v32 (first written for v28): session cards, the level questions, Turkish,
+// levels in four groups, Players page, rules between players, a player being dragged in the roster editor, cash face to face
+// (a second player asks for it, the organizer approves; another one is marked by the organizer and shows as "· cash" in the teams).
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { SV, PICKS_FOR, pickFast } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
@@ -58,6 +59,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.click('.status button[data-act="account-open"]'); await sleep(250);
   await save('player-account', await p.$('.authcard'));
   await p.click('[data-act="account-close"]'); await sleep(100);
+  // a second player, who brings cash: "I will pay cash face to face", and the card while waiting for an organizer
+  await p.click('.status [data-act="logout"]'); await sleep(150);
+  await p.click('.card button[data-act="auth-open"]'); await sleep(80); await p.click('[data-act="auth-mode"][data-mode="register"]'); await sleep(80);
+  await p.fill('#auName', 'Selin'); await p.fill('#auEmail', 'selin@example.com'); await p.fill('#auPass', 'secret12'); await p.click('[data-act="auth-register"]'); await sleep(350);
+  for (let i = 0; i < 10; i++) await pickFast(p, 2);
+  await p.click('[data-act="survey-save"]'); await sleep(400); await p.click('[data-act="survey-continue"]'); await sleep(250);
+  await p.click('button[data-act="join"]'); await sleep(250);
+  await p.click('input[data-act="cash-ask"]'); await sleep(250);
+  await save('player-cash-waiting', await p.$('.wrap > section.card'));
 
   // ---- organizer: the tabs from the organizer side, then one session only for the rest
   await asOrg();
@@ -78,10 +88,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await p.fill('#addName', 'Dana'); await p.fill('#addEmail', 'dana@example.com');
   await scrollTo('#addName'); await shotPage('org-add-player');
   await p.click('[data-act="add-player"]'); await sleep(200);
-  // payments
+  // payments: Niko brings cash (the organizer's own tick), Selin's request is open, Koray says he has paid
+  const keyOf = name => p.evaluate(n => (window.__vb.S.vm.attendees.find(x => x.name === n) || {}).key || '', name);
+  const nikoKey = await keyOf('Niko'), selinKey = await keyOf('Selin'); if (!nikoKey || !selinKey) throw new Error('Niko or Selin is not on the list');
+  await p.click('input[data-act="cash-toggle"][data-key="' + nikoKey + '"]'); await sleep(200);
   await save('org-payments', await sub('Payments'));
+  // the request in the list, and the same rows after "Approve"
+  await scrollTo('section.bench'); await save('org-cash-request', await p.$('section.bench .list'));
+  await p.click('[data-act="cash-approve"][data-key="' + selinKey + '"]'); await sleep(250);
+  await scrollTo('section.bench'); await save('org-cash-approved', await p.$('section.bench .list'));
   await p.click('[data-act="claims-confirm"]'); await sleep(150);
   await p.click('[data-act="allpaid-ask"]'); await p.click('[data-act="allpaid-yes"]'); await sleep(200);
+  // "Mark everyone paid" took Niko along; his money has not arrived, so the paid tick comes off again and he is down for cash as before
+  await p.click('input[data-act="paid-toggle"][data-key="' + nikoKey + '"]'); await sleep(200);
+  if (!(await p.$('input[data-act="cash-toggle"][data-key="' + nikoKey + '"]:checked'))) throw new Error('Niko should be down for cash again');
   // players page: levels, rules
   await p.click('.orgbtns [data-act="players-open"]'); await sleep(200); await top();
   await p.selectOption('.prow select[data-label="Koray"]', '6'); await sleep(250);

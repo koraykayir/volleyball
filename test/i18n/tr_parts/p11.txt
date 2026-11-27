@@ -1,0 +1,35 @@
+753: Elden nakit ödeme onaylandı. Parayı etkinliğe getir.
+754: Nakit işaretin kaldırıldı. Lütfen önceden öde.
+755: Elden nakit ödeme onaylanmadı. Lütfen önceden öde.
+756: Elden nakit ödeyecek
+757: · nakit
+758: Elden nakit · onaylandı
+759: Elden nakit mi? Bir organizatörün onayı bekleniyor
+760: Nakit olmayacak, geri al
+761: Elden nakit ödeyeceğim
+762: Elden nakit ödenecek
+763: nakit
+764: Elden nakit ödemek istiyor.
+765: Onayla
+766: Reddet
+767: Elden nakit ödeyecekti
+768: · elden nakit: <b>{0}</b>
+769: <b>Elden nakit ödemek istiyor:</b> {0}
+770: Onayla
+771: Hepsini onayla ({0})
+772: Elden nakit: {0}
+773: {2} kayıttan {0} kişi ödedi, {1} kişi elden nakit ödeyecek{3}.
+774: (şimdiye kadar {0} kişi ödedi ya da nakit ödeyecek)
+775: "· nakit" olanlar elden nakit ödeyecek.
+776: {0} elden nakit ödemek istiyor
+777: {0} nakit talebini geri aldı
+778: {0}, {1} için elden nakit ödemeyi onayladı
+779: {0}, {1} için elden nakit ödemeyi onaylamadı
+780: {0}, {1} için "elden nakit" işaretledi
+781: {0}, {1} için nakit işaretini kaldırdı
+782: Not edildi. Bir organizatörün onaylaması gerekiyor.
+783: : nakit ✓
+784: : nakit işareti yok
+785: {0}: nakit onaylandı.
+786: {0}: nakit onaylanmadı.
+787: Nakit onaylandı: {0}

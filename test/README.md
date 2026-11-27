@@ -2,7 +2,7 @@
 
 Automated suites for the sign-up page. They run in Chromium (Playwright) against the page source with an in-memory
 stand-in for the Firebase SDK (`fakefirebase.js`) that enforces a JavaScript port of `firestore.rules`
-(`fakerules.js`: rule generations v19, v20, v21, v27 and v28; 10 look-ups per write and 20 per batch, like Firestore).
+(`fakerules.js`: rule generations v19, v20, v21, v27, v28 and v32; 10 look-ups per write and 20 per batch, like Firestore).
 
 These files are kept as they were run. They expect this layout (paths are written out in the suites):
 
@@ -13,6 +13,7 @@ These files are kept as they were run. They expect this layout (paths are writte
 | `/home/claude/fbwork/v12/index.v27.html` | build v27 (version 2.0), the page that was live before 2.1: `git show 1f0629c:demo/index.html` |
 | `/home/claude/fbwork/v12/index.v29.html` | build v29 (version 2.1), the page that was live before 2.2: `git show 5f5d73c:demo/index.html` |
 | `/home/claude/fbwork/v12/index.v30.html` | build v30 (version 2.2), the page that was live before build v31: `git show a83eea3:demo/index.html` |
+| `/home/claude/fbwork/v12/index.v31.html` | build v31 (version 2.2), the page that was live before 2.3: `git show be567d9:demo/index.html` |
 | `/home/claude/fbwork/test/` | this folder, plus `v19-demo.html` (`git show 46d6263:demo/index.html`) and `v20-demo.html` (`git show 9eb0e8a:demo/index.html`) |
 | `/home/claude/fbwork/i18n/` | the folder `i18n/` of this folder (translation tooling, see below) |
 | `/home/claude/fbwork/build.py` | `build.py` of this folder |
@@ -37,13 +38,14 @@ and can answer slowly (`window.__fakeFirstSnapMs`, used by run26 to look at the 
 | run29 | two organizers at once, failing writes, states by the clock, markup in names, narrow phone, dark mode, six sessions, full-size rosters |
 | run30 | the built files: live config, version files, rules file, the suites and the translation tooling in the repository are the ones that ran, nothing private in the repository |
 | run31 | the level questions: wording and table of the group's document, sign-up, existing players, once only, rules, organizers, double tap, reload, Turkish, page with the rules of 2.0, demo |
-| run32 | Turkish: static checks on the source, language at the first visit, the EN / TR toggle, a walk through 54 screens in both languages (a text that reads the same in both is data or a leftover), stored log details, exports, narrow phone |
+| run32 | Turkish: static checks on the source, language at the first visit, the EN / TR toggle, a walk through 58 screens in both languages (a text that reads the same in both is data or a leftover; the screens of cash face to face among them), stored log details, exports, narrow phone |
 | run33 | drag and drop in the roster editor: mouse (swap, move to a team, take out, bring in, drops that do nothing, Esc, a missed mouse-up, the wheel, the page keeps its place), a finger through the browser's touch pipeline (press and hold, a swipe still scrolls, slow tap, a second finger, the system taking the touch), edges that scroll, Turkish, 320 px, changes that arrive during a drag, rules between players, saving, a v29 page next to it |
 | run34 | organizers and the level range of a session: an organizer outside the range (or without a level) gets the usual join card and joins; players are held back as before, also by the rules; list, bench and opening time count for organizers like for everyone; rejoin at the back; Turkish; a v30 page next to it; the demo organizer |
-| monkey | random walks through the demo page as organizer and as player; a third walk stays in the roster editor and drags players at random (mouse and finger; dropped, called off, left hanging) |
+| run35 | cash face to face: a player asks ("I will pay cash face to face") and takes it back; an organizer approves, declines, or sets and clears the mark with the box in the list; one box at a time in a row (cash hides paid and the other way round); what the rules refuse a player; "Generate roster" takes paid and approved cash, nobody else, also for a played session; adding by hand; reminders and Payments; "Mark everyone paid"; many requests approved in batches; leaving and joining again; the summary of a played session, Previous sessions and reopening; activity log; Turkish; 320 px; a v31 page next to it; the new page with the rules of 2.2; the demo page |
+| monkey | random walks through the demo page as organizer and as player (the cash boxes and buttons are among what gets tapped; the marks stay well-formed); a third walk stays in the roster editor and drags players at random (mouse and finger; dropped, called off, left hanging) |
 | run3final, run14final, explore | roster algorithm, organizer guide, layout and page weight |
 
-Results: `docs/test-report-2.2.md` (`docs/test-report-2.1.md` for builds v28 and v29, `docs/test-report-2.0.md` for build v27, `docs/test-report-1.0.md` for builds v19 to v26).
+Results: `docs/test-report-2.3.md` (`docs/test-report-2.2.md` for builds v30 and v31, `docs/test-report-2.1.md` for builds v28 and v29, `docs/test-report-2.0.md` for build v27, `docs/test-report-1.0.md` for builds v19 to v26).
 
 ## Texts and translations (`i18n/`)
 
@@ -80,5 +82,5 @@ The glossary used for the Turkish texts: session = etkinlik, list = liste, bench
 roster = kadro, court = saha, team = takım, organizer = organizatör, player = oyuncu, level = seviye,
 sign-ups = kayıtlar, account = hesap, log in = giriş yap, activity log = işlem geçmişi, previous sessions = geçmiş
 etkinlikler, rules = kurallar, announcement = duyuru, payments = ödemeler, settings = ayarlar, guide = kılavuz,
-Unknown = Bilinmiyor. Informal "sen". The names of the level groups (Basics, Developing, Experienced, Advanced) are
+Unknown = Bilinmiyor, cash face to face = elden nakit. Informal "sen". The names of the level groups (Basics, Developing, Experienced, Advanced) are
 not translated. A name or a number never gets a suffix: the sentence is built around it.

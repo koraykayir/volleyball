@@ -1,7 +1,8 @@
-// Random walk through the demo page (build v30): hundreds of random taps on anything tappable, as an organizer and
+// Random walk through the demo page (build v32): hundreds of random taps on anything tappable, as an organizer and
 // as a player, on two seeds each. A third walk stays in the roster editor and mostly drags players at random (mouse
 // and finger; dropped, called off, or left hanging), mixed with taps on players, free spots and the editor's buttons. The page must never throw, never go blank, and the data must stay well-formed
-// (every open session exists and is not played; every sign-up belongs to a session; teams never hold a player twice).
+// (every open session exists and is not played; every sign-up belongs to a session; teams never hold a player twice;
+// the marks for cash face to face are yes or no, and nobody is down for cash with a request still open).
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { SV, PICKS_FOR } = require('./sv.js');
 let fails = 0; const check = (n, c, x) => { if (c) console.log('ok   ' + n); else { fails++; console.log('FAIL ' + n + (x !== undefined ? ' :: ' + JSON.stringify(x).slice(0, 1500) : '')); } };
@@ -60,7 +61,10 @@ const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
       const act = vb.activeIds({ config: db.config, sessions: Object.values(db.sessions) });
       (db.config.currentSessionIds || []).forEach(id => { if (db.sessions[id] && db.sessions[id].status === 'played' && act.includes(id)) problems.push('played session counted as open: ' + id); });
       if ((db.config.currentSessionId || '') !== (act[0] || '') && !(db.config.currentSessionId && !db.sessions[db.config.currentSessionId])) problems.push('old-style id ' + db.config.currentSessionId + ' vs first open ' + act[0]);
-      Object.values(db.signups).forEach(x => { if (!db.sessions[x.sessionId]) problems.push('sign-up without session: ' + x.id); if (!['active', 'leaving', 'left', 'removed'].includes(x.status)) problems.push('bad status ' + x.id); });
+      Object.values(db.signups).forEach(x => { if (!db.sessions[x.sessionId]) problems.push('sign-up without session: ' + x.id); if (!['active', 'leaving', 'left', 'removed'].includes(x.status)) problems.push('bad status ' + x.id);
+        if ('cash' in x && typeof x.cash !== 'boolean') problems.push('cash mark is not yes or no: ' + x.id); if (x.cash === true && 'cashAskedAt' in x) problems.push('down for cash with the request still open: ' + x.id); if (typeof x.paid !== 'boolean') problems.push('paid mark is not yes or no: ' + x.id); });
+      Object.values(db.sessions).forEach(x => ((x.summary && x.summary.attendees) || []).forEach(a => { if ('cash' in a && !(a.cash === true && typeof a.paid === 'boolean')) problems.push('odd cash note in the summary of ' + x.id); }));
+      const cash = hist.filter(h => /cash-/.test(h)).length; const cashMarks = Object.values(db.signups).filter(x => x.cash === true).length;
       Object.values(db.sessions).forEach(x => { if (x.roster && Array.isArray(x.roster.t)) { const all = x.roster.t.flat(); if (new Set(all).size !== all.length) problems.push('player twice in the saved teams of ' + x.id); } if (x.status === 'played' && !(x.summary && Array.isArray(x.summary.attendees))) problems.push('played without summary: ' + x.id); if (x.minLevel != null && !(x.minLevel >= 1 && x.maxLevel <= 10 && x.minLevel <= x.maxLevel)) problems.push('bad range ' + x.id); });
       Object.values(db.players).forEach(pl => { if ('lvl' in pl && !(Number.isInteger(pl.lvl) && pl.lvl >= 1 && pl.lvl <= 10)) problems.push('bad level ' + pl.name + ' ' + pl.lvl); });
       Object.values(db.rules || {}).forEach(r => { if (!['sameTeam', 'sameCourt', 'diffTeam', 'diffCourt'].includes(r.t) || !r.a || !r.b || r.a === r.b) problems.push('bad rule ' + r.id); });
@@ -68,11 +72,11 @@ const SRC = process.env.SRC || '/home/claude/fbwork/v12/index.html';
       Object.entries(vb.S.drafts || {}).forEach(([id, d]) => { const t = d && Array.isArray(d.t) ? d.t : d; if (!Array.isArray(t)) return; const all = t.flat(); if (all.some(p => !p || !p.k || typeof p.n !== 'string')) problems.push('broken entry in the draft of ' + id); const ks = all.filter(Boolean).map(p => p.k); if (new Set(ks).size !== ks.length) problems.push('player twice in the draft of ' + id); });
       if (vb.DND.on || vb.DND.pend || document.querySelector('.dnd-ghost') || document.documentElement.classList.contains('dnd-on')) problems.push('a drag is still on after the walk');
       const drags = {}; hist.forEach(h => { if (h.indexOf('drag:') === 0) drags[h.slice(5)] = (drags[h.slice(5)] || 0) + 1; });
-      return { drags, moved, kinds: [...new Set(hist)].length, n: hist.length, problems, open: act.length, sessions: Object.keys(db.sessions).length, rules: Object.keys(db.rules || {}).length, last: hist.slice(-6) };
+      return { drags, moved, cash, cashMarks, kinds: [...new Set(hist)].length, n: hist.length, problems, open: act.length, sessions: Object.keys(db.sessions).length, rules: Object.keys(db.rules || {}).length, last: hist.slice(-6) };
     }, { steps, seed, role });
     check(`[${role}, seed ${seed}] ${res.n} random actions (${res.kinds} different kinds${res.drags && Object.keys(res.drags).length ? '; drags in the roster editor: ' + Object.entries(res.drags).map(([k, v]) => v + ' ' + k).join(', ') : ''}): no error, never blank`, errs.length === 0 && res.blank === undefined, [errs, res]);
     if (role === 'roster') check(`[${role}, seed ${seed}] the drags did their work: ${res.moved} of them changed the teams (the rest were called off, too short, or ended on nothing)`, res.moved >= 25, res.moved);
-    check(`[${role}, seed ${seed}] data still well-formed afterwards (${res.sessions} sessions, ${res.open} open, ${res.rules} rules)`, res.problems && res.problems.length === 0, res.problems);
+    check(`[${role}, seed ${seed}] data still well-formed afterwards (${res.sessions} sessions, ${res.open} open, ${res.rules} rules${res.cash ? `; ${res.cash} taps on the cash controls, ${res.cashMarks} people down for cash at the end` : ''})`, res.problems && res.problems.length === 0, res.problems);
     await ctx.close();
   }
   await browser.close(); console.log('\n' + (fails ? fails + ' FAILURE(S)' : 'all random-walk checks passed')); process.exit(fails ? 1 : 0);

@@ -148,7 +148,14 @@ a{color:var(--court)}
 .who .n{font-weight:500; overflow-wrap:anywhere}
 .who .e{font-size:12.5px; color:var(--muted); overflow-wrap:anywhere}
 .who .t{font-size:12px; color:var(--muted)}
-.right{display:flex; align-items:center; gap:8px}
+.right{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; row-gap:6px; max-width:100%}
+.row .right{max-width:min(46vw, 300px)}
+.ticks{display:inline-flex; flex-direction:column; align-items:flex-start; gap:7px}
+.row .decide.cashask span{flex:1 0 100%}
+.cashmark{font-weight:400; opacity:.8}
+.payacts{row-gap:10px}
+.cashno{margin:0}
+.pill.cashwait, .pill.cashok{white-space:normal; line-height:1.3; padding:3px 8px; border-radius:11px}
 .pill{font:500 12px/1 var(--body); padding:5px 8px; border-radius:999px; background:var(--soft); color:var(--muted); white-space:nowrap}
 .pill.ok{background:var(--ok-soft); color:var(--ok)}
 .pill.pend{background:transparent; border:1px dashed var(--line)}
@@ -456,6 +463,9 @@ const store = {
 'You\'re on the bench now · {0}.': 'Artık yedek listesindesin · {0}.',
 'You\'re marked as paid. Thanks!': 'Ödemen işaretlendi. Teşekkürler!',
 'Your payment mark was removed.': 'Ödeme işaretin kaldırıldı.',
+'Cash face to face is approved. Bring the money to the session.': 'Elden nakit ödeme onaylandı. Parayı etkinliğe getir.',
+'Your cash mark was removed. Please pay ahead.': 'Nakit işaretin kaldırıldı. Lütfen önceden öde.',
+'Cash face to face was not approved. Please pay ahead.': 'Elden nakit ödeme onaylanmadı. Lütfen önceden öde.',
 'Volleyball': 'Voleybol',
 'Played': 'Oynandı',
 'Opens {0}': 'Açılış: {0}',
@@ -613,6 +623,8 @@ const store = {
 'Clear examples': 'Örnekleri temizle',
 'Part of a broken rule': 'Bozulan bir kuralın parçası',
 'Not paid': 'Ödemedi',
+'Pays cash face to face': 'Elden nakit ödeyecek',
+'· cash': '· nakit',
 'Move here': 'Buraya taşı',
 '+ add': '+ ekle',
 '· ø {0}': '· ø {0}',
@@ -645,11 +657,15 @@ const store = {
 'Your place counts from the moment it reaches the list, usually within a second.': 'Sıran, kaydın listeye ulaştığı andan itibaren sayılır; genellikle bir saniye içinde.',
 'Paid': 'Ödendi',
 'Paid? waiting for the organizer to confirm': 'Ödendi mi? Organizatörün onayı bekleniyor',
+'Cash face to face · approved': 'Elden nakit · onaylandı',
+'Cash face to face? waiting for an organizer to approve': 'Elden nakit mi? Bir organizatörün onayı bekleniyor',
 'Pay {0}{1}': 'Ödenecek tutar: {0}{1}',
 'to {0}': '· alıcı: {0}',
 'Not paid yet': 'Henüz ödenmedi',
 'Not paid yet, take it back': 'Henüz ödemedim, geri al',
+'No cash after all, take it back': 'Nakit olmayacak, geri al',
 'I\'ve paid': 'Ödedim',
+'I will pay cash face to face': 'Elden nakit ödeyeceğim',
 '<b>Leave requested.</b> An organizer has to confirm it. Until then you keep your spot, so nobody moves up yet.': '<b>Ayrılma isteği gönderildi.</b> Bir organizatörün onaylaması gerekiyor. O zamana kadar yerin sende kalır, yani henüz kimse öne geçmez.',
 'Changed your mind? Stay on the list': 'Fikrini mi değiştirdin? Listede kal',
 'Your spot goes to the next person{0} right away.': 'Yerin hemen{0} sıradaki kişiye geçer.',
@@ -690,6 +706,8 @@ const store = {
 'The player says they have paid': 'Oyuncu ödediğini söylüyor',
 'says paid': 'ödedim diyor',
 'Outside the level range of this session': 'Bu etkinliğin seviye aralığının dışında',
+'Will be paid cash face to face': 'Elden nakit ödenecek',
+'cash': 'nakit',
 'paid': 'ödedi',
 'Remove': 'Çıkar',
 'Keep': 'Kalsın',
@@ -701,6 +719,9 @@ const store = {
 'Wants to leave.': 'Ayrılmak istiyor.',
 'Let go': 'İzin ver',
 'Keep on the list': 'Listede kalsın',
+'Wants to pay cash face to face.': 'Elden nakit ödemek istiyor.',
+'Approve': 'Onayla',
+'Decline': 'Reddet',
 'level {0}': 'seviye {0}',
 'level unknown': 'seviye bilinmiyor',
 'Nobody yet. Be the first.': 'Henüz kimse yok. İlk sen ol.',
@@ -730,6 +751,7 @@ const store = {
 'Edit teams': 'Takımları düzenle',
 'No teams stored for this session.': 'Bu etkinlik için kayıtlı takım yok.',
 'Set teams': 'Takımları belirle',
+'Was down for cash face to face': 'Elden nakit ödeyecekti',
 'payment open': 'ödeme açık',
 'Delete this session for good? Its list, payments and teams are removed and it disappears from Previous sessions. Only the activity log keeps a line about it.{0}': 'Bu etkinlik kalıcı olarak silinsin mi? Listesi, ödemeleri ve takımları kaldırılır ve Geçmiş etkinlikler bölümünden kaybolur. Yalnızca işlem geçmişinde bununla ilgili bir satır kalır.{0}',
 '{0} sign-up{1} will be deleted.': '{0} kayıt silinecek.',
@@ -843,11 +865,16 @@ const store = {
 'Hi all, still to pay for {0}: {1}.{2} Thanks! 🙏': 'Herkese merhaba, {0} için ödemesi bekleyenler: {1}.{2} Teşekkürler! 🙏',
 'Paid: <b>{0}</b> of {1}{2}': 'Ödeyen: <b>{0}</b> / {1}{2}',
 '· collected <b>{0}</b> · outstanding <b>{1}</b>': '· toplanan <b>{0}</b> · kalan <b>{1}</b>',
+'· cash face to face: <b>{0}</b>': '· elden nakit: <b>{0}</b>',
 '<b>Says paid:</b> {0}': '<b>Ödedim diyenler:</b> {0}',
 'Confirm it': 'Onayla',
 'Confirm all {0}': 'Hepsini onayla ({0})',
+'<b>Wants to pay cash face to face:</b> {0}': '<b>Elden nakit ödemek istiyor:</b> {0}',
+'Approve it': 'Onayla',
+'Approve all {0}': 'Hepsini onayla ({0})',
 'Payments': 'Ödemeler',
 'Everyone who plays has paid.': 'Oynayan herkes ödedi.',
+'Cash face to face: {0}': 'Elden nakit: {0}',
 '{0} · payment for {1}': '{0} · {1} ödemesi',
 'Email reminder ({0})': 'E-postayla hatırlat ({0})',
 'Mark all {0} as paid?': '{0} kişinin hepsi ödedi olarak işaretlensin mi?',
@@ -876,8 +903,9 @@ const store = {
 '{0} more rule{1} about people who are not both here.': 'İkisi birden burada olmayan kişilerle ilgili {0} kural daha var.',
 '{0} · teams for {1}': '{0} · {1} takımları',
 'Email to players ({0})': 'Oyunculara e-posta ({0})',
-'{0} paid of {1} signed up{2}.': '{1} kayıttan {0} kişi ödedi{2}.',
 '· not paid yet: {0}': '· henüz ödemeyenler: {0}',
+'{0} paid and {1} cash face to face of {2} signed up{3}.': '{2} kayıttan {0} kişi ödedi, {1} kişi elden nakit ödeyecek{3}.',
+'{0} paid of {1} signed up{2}.': '{1} kayıttan {0} kişi ödedi{2}.',
 'Open the roster': 'Kadroyu aç',
 'Generate roster': 'Kadro oluştur',
 'Teams are saved{0}.': 'Takımlar kaydedildi{0}.',
@@ -890,6 +918,7 @@ const store = {
 'That is {0} too many.': 'Bu, {0} kişi fazla.',
 'An odd roster count can never match; change it in the session form.': 'Tek sayılı bir kadro hiçbir zaman uymaz; etkinlik formunda değiştir.',
 'How many courts of each type? The roster has <b>{0}</b> spots{1}. People who often played together are grouped first and stay together on one court; strength only decides among what is left.': 'Her türden kaç saha olsun? Kadroda <b>{0}</b> yer var{1}. Sık birlikte oynayanlar önce gruplanır ve aynı sahada kalır; geri kalanlarda belirleyici olan güçtür.',
+'({0} paid or cash so far)': '(şimdiye kadar {0} kişi ödedi ya da nakit ödeyecek)',
 '({0} paid so far)': '(şimdiye kadar {0} kişi ödedi)',
 'Generate teams': 'Takımları oluştur',
 '{0}teams are split so their average levels are as close as possible.': '{0}takımlar, ortalama seviyeleri olabildiğince yakın olacak şekilde ayrılır.',
@@ -910,6 +939,7 @@ const store = {
 '· not paid': '· ödemedi',
 'Everyone is placed.': 'Herkes yerleştirildi.',
 '{0}. {1} Drag a player onto another to swap them, or onto a team to move them there; on a phone, press and hold first. Tapping works too: tap a player, then another player or "Move here". Dashed chips haven\'t paid.': '{0}. {1} Bir oyuncuyu başka bir oyuncunun üzerine sürükleyerek yerlerini değiştir ya da bir takıma sürükleyerek oraya taşı; telefonda önce basılı tut. Dokunarak da olur: bir oyuncuya, sonra başka bir oyuncuya ya da "Buraya taşı"ya dokun. Kesik çizgili olanlar ödemedi.',
+'"· cash" pays cash face to face.': '"· nakit" olanlar elden nakit ödeyecek.',
 'Not in the roster': 'Kadroda olmayanlar',
 'Remove from roster': 'Kadrodan çıkar',
 'Regenerate': 'Yeniden oluştur',
@@ -1001,6 +1031,12 @@ const store = {
 '{0} changed name': '{0} ismini değiştirdi',
 '{0} says they have paid': '{0} ödediğini söylüyor',
 '{0} took back the payment note': '{0} ödeme bildirimini geri aldı',
+'{0} wants to pay cash face to face': '{0} elden nakit ödemek istiyor',
+'{0} took back the cash request': '{0} nakit talebini geri aldı',
+'{0} approved cash face to face for {1}': '{0}, {1} için elden nakit ödemeyi onayladı',
+'{0} did not approve cash face to face for {1}': '{0}, {1} için elden nakit ödemeyi onaylamadı',
+'{0} marked {1} as paying cash face to face': '{0}, {1} için "elden nakit" işaretledi',
+'{0} removed the cash mark of {1}': '{0}, {1} için nakit işaretini kaldırdı',
 '{0} put {1} back on the list': '{0}, {1} adlı oyuncuyu yeniden listeye aldı',
 '{0} deleted their account': '{0} hesabını sildi',
 'Time~log': 'Zaman',
@@ -1049,6 +1085,12 @@ const store = {
 'For safety, log out, log in again and try once more.': 'Güvenlik için çıkış yap, yeniden giriş yap ve bir kez daha dene.',
 'Noted. The organizer will confirm it.': 'Not edildi. Organizatör onaylayacak.',
 'Confirmed: {0}': 'Onaylandı: {0}',
+'Noted. An organizer has to approve it.': 'Not edildi. Bir organizatörün onaylaması gerekiyor.',
+': cash ✓': ': nakit ✓',
+': no cash mark': ': nakit işareti yok',
+'{0}: cash approved.': '{0}: nakit onaylandı.',
+'{0}: cash not approved.': '{0}: nakit onaylanmadı.',
+'Cash approved: {0}': 'Nakit onaylandı: {0}',
 'The QR code is not ready yet.': 'QR kodu henüz hazır değil.',
 'Could not save the QR code.': 'QR kodu kaydedilemedi.',
 'Reset link sent to {0}. Check spam too.': 'Sıfırlama bağlantısı şu adrese gönderildi: {0}. Spam klasörüne de bak.',
@@ -1327,7 +1369,7 @@ function buildVM(d, sid) {
   const uid = d.user && d.user.uid;
   const sign = cur ? (d.signups || []).filter(x => x.sessionId === cur.id).sort(serverOrder) : [];
   sign.forEach(x => {
-    st.people.set(x.id, { key: x.id, tsMs: x.createdAt || 0, name: normName(x.name), email: (d.contacts || {})[x.id] || (x.addedBy === 'self' && (d.players || {})[x.uid] ? (d.players[x.uid].email || '') : ''), ts: x.createdAt ? new Date(x.createdAt).toISOString() : '', active: x.status === 'active' || x.status === 'leaving', leaving: x.status === 'leaving', claimed: !x.paid && !!x.paidClaimedAt, declined: !!(x.status === 'active' && x.leaveDeclinedAt && (!x.leaveRequestedAt || x.leaveDeclinedAt >= x.leaveRequestedAt)), paid: !!x.paid, noshow: !!x.noshow, guestOf: x.guestOf || '', pending: !!x.pending, uid: x.uid || '', addedBy: x.addedBy || 'self' });
+    st.people.set(x.id, { key: x.id, tsMs: x.createdAt || 0, name: normName(x.name), email: (d.contacts || {})[x.id] || (x.addedBy === 'self' && (d.players || {})[x.uid] ? (d.players[x.uid].email || '') : ''), ts: x.createdAt ? new Date(x.createdAt).toISOString() : '', active: x.status === 'active' || x.status === 'leaving', leaving: x.status === 'leaving', claimed: !x.paid && !!x.paidClaimedAt, cash: !!x.cash, cashAsked: !x.paid && !x.cash && !!x.cashAskedAt, cashNo: !x.paid && !x.cash && !x.cashAskedAt && !!x.cashDeclinedAt, declined: !!(x.status === 'active' && x.leaveDeclinedAt && (!x.leaveRequestedAt || x.leaveDeclinedAt >= x.leaveRequestedAt)), paid: !!x.paid, noshow: !!x.noshow, guestOf: x.guestOf || '', pending: !!x.pending, uid: x.uid || '', addedBy: x.addedBy || 'self' });
   });
   st.attendees = sign.map(x => st.people.get(x.id)).filter(p => p.active);
   const mine = uid ? st.attendees.find(p => p.uid === uid && !p.guestOf && p.addedBy !== 'organizer') : null;
@@ -1339,7 +1381,11 @@ function buildVM(d, sid) {
   st.history = sessions.filter(s => s.id !== curId && !act.includes(s.id)).map(s => ({ id: s.id, event: sessionEvent(s), attendees: s.summary && Array.isArray(s.summary.attendees) ? s.summary.attendees : [], roster: s.roster && Array.isArray(s.roster.t) ? s.roster : null, played: s.status === 'played', doneTs: s.playedAt ? new Date(s.playedAt).toISOString() : '' }));
   return st;
 }
-function summaryOf(vm, noshowExtra) { return { attendees: vm.attendees.map(p => ({ key: p.key, uid: p.addedBy === 'self' ? p.uid : '', name: p.name, paid: !!p.paid, noshow: !!(p.noshow || (noshowExtra && noshowExtra[p.key])), guestOf: p.guestOf || '' })) }; }
+// Money and the roster. "Generate roster" takes who has paid (an organizer's tick) and who is down for cash face to
+// face with an organizer's okay. What a player says alone ("I've paid", "I will pay cash") does not count yet.
+const moneyOk = p => !!(p && (p.paid || p.cash));
+const cashOpen = p => !!(p && p.cash && !p.paid);   // okayed for cash, the money has not arrived yet
+function summaryOf(vm, noshowExtra) { return { attendees: vm.attendees.map(p => Object.assign({ key: p.key, uid: p.addedBy === 'self' ? p.uid : '', name: p.name, paid: !!p.paid, noshow: !!(p.noshow || (noshowExtra && noshowExtra[p.key])), guestOf: p.guestOf || '' }, cashOpen(p) ? { cash: true } : null)) }; }
 
 /* ================= state ================= */
 const S = {
@@ -1527,8 +1573,8 @@ function parsePairs(ctx) {
 }
 /* ================= backends ================= */
 const FB_VERSION = '10.12.2';
-const APP_VERSION = 'v31'; // build tag for the self-update check
-const APP_LABEL = '2.2'; // what people see
+const APP_VERSION = 'v32'; // build tag for the self-update check
+const APP_LABEL = '2.3'; // what people see
 const APP_SHOWN = APP_LABEL + ' (' + APP_VERSION + ')'; // in the status bar, so a new build is recognisable at a glance
 // Key of a name claim (names/{key}), stored in the profile as nameKey: lowercase and accent-insensitive, so
 // "Doğa Çalışkan", "Doga Caliskan" and "DOĞA ÇALIŞKAN" are one name. Computed here only; the rules engine does not
@@ -1547,7 +1593,7 @@ function fbExplain(e, where) {
   if (/unauthorized-domain/.test(c)) return tt('This website may not sign in yet. Add it in Firebase → Authentication → Settings → Authorized domains.');
   if (/popup-closed|cancelled-popup/.test(c)) return tt('Sign-in was cancelled.');
   if (/vb\/not-logged-in/.test(c)) return tt('Please log in first.');
-  if (/permission-denied/.test(c)) return where === 'join' ? tt('The list did not accept this. Sign-ups may be closed or not open yet, or the session is not open to your level.') : where === 'read' ? tt('Firebase refused to show the data. Check that the security rules are published.') : where === 'auth' ? tt('Firebase refused this. The security rules may be out of date; tell the organizer.') : (where === 'org' && isOrg() ? tt('Firebase refused this change. If the page was updated recently, publish the current firestore.rules in the Firebase console first (guide: "Updating the page").') : tt('Firebase refused this change. Are you signed in as an organizer?'));
+  if (/permission-denied/.test(c)) return where === 'join' ? tt('The list did not accept this. Sign-ups may be closed or not open yet, or the session is not open to your level.') : where === 'read' ? tt('Firebase refused to show the data. Check that the security rules are published.') : (where === 'auth' || where === 'cash') ? tt('Firebase refused this. The security rules may be out of date; tell the organizer.') : (where === 'org' && isOrg() ? tt('Firebase refused this change. If the page was updated recently, publish the current firestore.rules in the Firebase console first (guide: "Updating the page").') : tt('Firebase refused this change. Are you signed in as an organizer?'));
   if (/not-found|failed-precondition/.test(c) && /database/i.test(m)) return tt('The Firestore database does not exist yet. Create it in Firebase → Firestore Database.');
   if (/unavailable|network-request-failed/.test(c)) return tt('No connection to Firebase right now. Try again in a moment.');
   return m;
@@ -1598,7 +1644,7 @@ function firebaseBackend(conf) {
     want.forEach(sid => {
       if (signSubs.has(sid)) return; const rec = { rows: [], unsub: () => {} }; signSubs.set(sid, rec);
       rec.unsub = fs.collection('signups').where('sessionId', '==', sid).onSnapshot({ includeMetadataChanges: true }, snap => {
-        rec.rows = snap.docs.map(x => { const v = x.data({ serverTimestamps: 'none' }) || {}; const c = v.createdAt; return Object.assign({}, v, { id: x.id, createdAt: ms(c), createdSub: c && typeof c.nanoseconds === 'number' ? c.nanoseconds % 1000000 : 0, leaveRequestedAt: ms(v.leaveRequestedAt), leaveDeclinedAt: ms(v.leaveDeclinedAt), leftAt: ms(v.leftAt), paidClaimedAt: ms(v.paidClaimedAt), pending: !!x.metadata.hasPendingWrites || !c }); });
+        rec.rows = snap.docs.map(x => { const v = x.data({ serverTimestamps: 'none' }) || {}; const c = v.createdAt; return Object.assign({}, v, { id: x.id, createdAt: ms(c), createdSub: c && typeof c.nanoseconds === 'number' ? c.nanoseconds % 1000000 : 0, leaveRequestedAt: ms(v.leaveRequestedAt), leaveDeclinedAt: ms(v.leaveDeclinedAt), leftAt: ms(v.leftAt), paidClaimedAt: ms(v.paidClaimedAt), cashAskedAt: ms(v.cashAskedAt), cashDeclinedAt: ms(v.cashDeclinedAt), pending: !!x.metadata.hasPendingWrites || !c }); });
         if (signSubs.get(sid) === rec) { collect(); emit(); }
       }, readFail);
     });
@@ -1860,6 +1906,14 @@ function firebaseBackend(conf) {
     // "I've paid" note by the player; the organizer confirms by ticking paid.
     claimPaid(k, e) { return one(b => b.update(fs.collection('signups').doc(k), { paidClaimedAt: TS() }), Object.assign({}, e, { type: 'paid-claim' })); },
     unclaimPaid(k, e) { return one(b => b.update(fs.collection('signups').doc(k), { paidClaimedAt: firebase.firestore.FieldValue.delete() }), Object.assign({}, e, { type: 'paid-unclaim' })); },
+    // Cash face to face. The player asks or takes that back; an organizer approves (or sets the mark without a request), clears it, or declines.
+    askCash(k, e) { return one(b => b.update(fs.collection('signups').doc(k), { cashAskedAt: TS() }), Object.assign({}, e, { type: 'cash-ask' })); },
+    unaskCash(k, e) { return one(b => b.update(fs.collection('signups').doc(k), { cashAskedAt: firebase.firestore.FieldValue.delete() }), Object.assign({}, e, { type: 'cash-unask' })); },
+    async setCash(keys, on, logs) {
+      const patch = on ? { cash: true, cashAskedAt: firebase.firestore.FieldValue.delete(), cashDeclinedAt: firebase.firestore.FieldValue.delete() } : { cash: false }; const ls = logs || []; const STEP = 5;
+      for (let i = 0; i < Math.max(keys.length, ls.length); i += STEP) { const b = fs.batch(); keys.slice(i, i + STEP).forEach(k => b.update(fs.collection('signups').doc(k), patch)); ls.slice(i, i + STEP).forEach(e => addLog(b, e)); await b.commit(); }
+    },
+    declineCash(k, e) { return one(b => b.update(fs.collection('signups').doc(k), { cashAskedAt: firebase.firestore.FieldValue.delete(), cashDeclinedAt: TS() }), e); },
     async mySignups() { const u = me(); const sn = await fs.collection('signups').where('uid', '==', u.uid).get(); return sn.docs.map(x => { const v = x.data() || {}; return Object.assign({}, v, { id: x.id, createdAt: ms(v.createdAt), leftAt: ms(v.leftAt) }); }).filter(x => x.addedBy === 'self'); },
     async leftSignups() { const sn = await fs.collection('signups').where('status', '==', 'left').get(); return sn.docs.map(x => { const v = x.data() || {}; return { id: x.id, name: v.name, sessionId: v.sessionId, leftAt: ms(v.leftAt) }; }); },
     // Delete the own account: profile and name claim first (needs a fresh login), then the login itself.
@@ -1992,6 +2046,10 @@ function localBackend() {
     async changePassword(current, next) { const a = db.accounts[session]; if (!a || a.provider !== 'password') throw err('vb/no-password', 'no password'); if (a.pw !== current) throw err('auth/invalid-credential', 'wrong'); a.pw = next; emit(); },
     async claimPaid(k, e) { if (db.signups[k]) { db.signups[k].paidClaimedAt = Date.now(); addLog(Object.assign({}, e, { type: 'paid-claim' })); emit(); } },
     async unclaimPaid(k, e) { if (db.signups[k]) { delete db.signups[k].paidClaimedAt; addLog(Object.assign({}, e, { type: 'paid-unclaim' })); emit(); } },
+    async askCash(k, e) { if (db.signups[k]) { db.signups[k].cashAskedAt = Date.now(); addLog(Object.assign({}, e, { type: 'cash-ask' })); emit(); } },
+    async unaskCash(k, e) { if (db.signups[k]) { delete db.signups[k].cashAskedAt; addLog(Object.assign({}, e, { type: 'cash-unask' })); emit(); } },
+    async setCash(keys, on, logs) { keys.forEach(k => { const s = db.signups[k]; if (!s) return; if (on) { s.cash = true; delete s.cashAskedAt; delete s.cashDeclinedAt; } else s.cash = false; }); (logs || []).forEach(addLog); emit(); },
+    async declineCash(k, e) { const s = db.signups[k]; if (!s) return; delete s.cashAskedAt; s.cashDeclinedAt = Date.now(); addLog(e); emit(); },
     async mySignups() { const uid = curUid(); return Object.values(copy(db.signups)).filter(x => x.uid === uid && x.addedBy === 'self'); },
     async leftSignups() { return Object.values(copy(db.signups)).filter(x => x.status === 'left').map(x => ({ id: x.id, name: x.name, sessionId: x.sessionId, leftAt: x.leftAt })); },
     async deleteAccount(password) {
@@ -2013,13 +2071,13 @@ function localBackend() {
 function myState(d, vm) {
   const u = d.user; if (!u || !vm.eventId) return null;
   const rec = (d.signups || []).find(x => x.sessionId === vm.eventId && x.uid === u.uid && x.addedBy === 'self');
-  if (!rec) return { sid: vm.eventId, uid: u.uid, status: 'none', pending: false, idx: -1, bench: false, pos: '', paid: false };
+  if (!rec) return { sid: vm.eventId, uid: u.uid, status: 'none', pending: false, idx: -1, bench: false, pos: '', paid: false, cash: false, cashNoAt: 0 };
   const p = vm.people.get(rec.id); const idx = p && p.active ? vm.attendees.indexOf(p) : -1;
-  return { sid: vm.eventId, uid: u.uid, key: rec.id, status: rec.status, pending: !!rec.pending, idx, bench: idx >= vm.capacity, pos: idx < 0 ? '' : (idx >= vm.capacity ? 'B' + (idx - vm.capacity + 1) : '#' + (idx + 1)), paid: !!rec.paid };
+  return { sid: vm.eventId, uid: u.uid, key: rec.id, status: rec.status, pending: !!rec.pending, idx, bench: idx >= vm.capacity, pos: idx < 0 ? '' : (idx >= vm.capacity ? 'B' + (idx - vm.capacity + 1) : '#' + (idx + 1)), paid: !!rec.paid, cash: !!rec.cash && !rec.paid, cashNoAt: (!rec.paid && !rec.cash && !rec.cashAskedAt && rec.cashDeclinedAt) || 0 };
 }
 function trackChanges(d) {
   // last change of the lists (for the status line)
-  const fp = (d.signups || []).map(x => x.id + ':' + x.status + ':' + (x.createdAt || '') + ':' + x.name + ':' + (x.paid ? 1 : 0)).join('|') + '#' + (d.sessions || []).map(x => x.id + ':' + x.status + ':' + (x.roster ? 1 : 0)).join('|') + '#' + activeIds(d).join(',');
+  const fp = (d.signups || []).map(x => x.id + ':' + x.status + ':' + (x.createdAt || '') + ':' + x.name + ':' + (x.paid ? 1 : 0) + ':' + (x.cash ? 1 : 0)).join('|') + '#' + (d.sessions || []).map(x => x.id + ':' + x.status + ':' + (x.roster ? 1 : 0)).join('|') + '#' + activeIds(d).join(',');
   if (fp !== S.fp) { if (S.fp) S.lastChangeAt = Date.now(); S.fp = fp; }
   // every open session is watched, also the ones behind the other tabs; with several open, messages name theirs
   const multi = S.vms.size > 1;
@@ -2063,6 +2121,8 @@ function noticeMine(prev, cur, tag, shown) {
     else if (!prev.bench && cur.bench && cur.idx >= 0) { msg = tt('You\'re on the bench now · {0}.', cur.pos); flash = true; }
     else if (cur.idx >= 0 && prev.idx > cur.idx) flash = true;
     if (prev.paid !== cur.paid) { toast((tag || '') + (cur.paid ? tt('You\'re marked as paid. Thanks!') : tt('Your payment mark was removed.')), { ms: 4000 }); vib = true; }
+    else if (prev.cash !== cur.cash) { toast((tag || '') + (cur.cash ? tt('Cash face to face is approved. Bring the money to the session.') : tt('Your cash mark was removed. Please pay ahead.')), { ms: 5000 }); vib = true; }
+    else if (cur.cashNoAt && cur.cashNoAt !== prev.cashNoAt) { toast((tag || '') + tt('Cash face to face was not approved. Please pay ahead.'), { ms: 5000 }); vib = true; }
   }
   if (msg) toast((tag || '') + msg, { ms: 4000 }); if (vib) buzz([40, 60, 40]); if (flash && shown !== false) S.flashMe = Date.now();
   if (act && (msg || prev.status !== cur.status)) S.selfAction = null;
@@ -2099,7 +2159,7 @@ function toast(msg, opts) {
 // A short buzz on phones for things that happen to you (ignored where unsupported).
 function buzz(pattern) { try { if (navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(pattern || 40); } catch (e) {} }
 // Buttons whose action writes to the server show a waiting label and refuse double taps until the write settles.
-const BUSY_LABEL = { 'join': tn('Saving…'), 'leave-yes': tn('Sending…'), 'leave-cancel': tn('Saving…'), 'leave-approve': tn('Saving…'), 'leave-decline': tn('Saving…'), 'add-player': tn('Adding…'), 'ev-update': tn('Saving…'), 'ev-new-yes': tn('Starting…'), 'ev-new-ask': tn('Creating…'), 'ev-delete-yes': tn('Deleting…'), 'hist-delete-yes': tn('Deleting…'), 'rule-add': tn('Adding…'), 'rule-remove': tn('Removing…'), 'rules-convert-old': tn('Converting…'), 'remove-yes': tn('Removing…'), 'done-yes': tn('Saving…'), 'reopen': tn('Saving…'), 'allpaid-yes': tn('Saving…'), 'roster-save': tn('Saving…'), 'account-rename': tn('Saving…'), 'account-password': tn('Saving…'), 'account-forgot': tn('Sending…'), 'auth-reset': tn('Sending…'), 'auth-login': tn('Logging in…'), 'auth-register': tn('Creating…'), 'survey-save': tn('Saving…'), 'auth-google': tn('Opening Google…'), 'profile-save': tn('Saving…'), 'setup-save': tn('Saving…'), 'levels-convert-yes': tn('Converting…'), 'clear-yes': tn('Resetting…'), 'skill-set': null };
+const BUSY_LABEL = { 'join': tn('Saving…'), 'leave-yes': tn('Sending…'), 'leave-cancel': tn('Saving…'), 'leave-approve': tn('Saving…'), 'leave-decline': tn('Saving…'), 'add-player': tn('Adding…'), 'ev-update': tn('Saving…'), 'ev-new-yes': tn('Starting…'), 'ev-new-ask': tn('Creating…'), 'ev-delete-yes': tn('Deleting…'), 'hist-delete-yes': tn('Deleting…'), 'rule-add': tn('Adding…'), 'rule-remove': tn('Removing…'), 'rules-convert-old': tn('Converting…'), 'remove-yes': tn('Removing…'), 'done-yes': tn('Saving…'), 'reopen': tn('Saving…'), 'allpaid-yes': tn('Saving…'), 'cash-approve': tn('Saving…'), 'cash-decline': tn('Saving…'), 'cash-approve-all': tn('Saving…'), 'cash-unask': tn('Saving…'), 'roster-save': tn('Saving…'), 'account-rename': tn('Saving…'), 'account-password': tn('Saving…'), 'account-forgot': tn('Sending…'), 'auth-reset': tn('Sending…'), 'auth-login': tn('Logging in…'), 'auth-register': tn('Creating…'), 'survey-save': tn('Saving…'), 'auth-google': tn('Opening Google…'), 'profile-save': tn('Saving…'), 'setup-save': tn('Saving…'), 'levels-convert-yes': tn('Converting…'), 'clear-yes': tn('Resetting…'), 'skill-set': null };
 function busyKey(el) { return el.dataset.act + '|' + (el.dataset.key || el.dataset.id || ''); }
 function applyBusy() {
   document.querySelectorAll('[data-busy]').forEach(el => { if (!S.busy.has(el.dataset.busy)) { if (el.dataset.busyText != null) el.textContent = el.dataset.busyText; el.disabled = el.dataset.busyWas === '1'; delete el.dataset.busy; delete el.dataset.busyText; delete el.dataset.busyWas; } });
@@ -2145,7 +2205,7 @@ function ctxFor(id) {
   if (!id || id === vm.eventId) return vm.eventId ? { id: vm.eventId, ev: vm.event, attendees: vm.attendees, people: vm.people, roster: vm.roster, current: true } : null;
   const s = vm.history.find(h => h.id === id); if (!s) return null;
   const people = new Map();
-  const attendees = (s.attendees || []).map(a => { const p = { key: a.key || keyOf(a.name, ''), uid: a.uid || '', addedBy: a.uid ? 'self' : 'organizer', name: a.name, paid: !!a.paid, active: true }; people.set(p.key, p); return p; });
+  const attendees = (s.attendees || []).map(a => { const p = { key: a.key || keyOf(a.name, ''), uid: a.uid || '', addedBy: a.uid ? 'self' : 'organizer', name: a.name, paid: !!a.paid, cash: !!a.cash, active: true }; people.set(p.key, p); return p; });
   return { id, ev: s.event || {}, attendees, people, roster: s.roster, current: false, played: s.played };
 }
 function activeCtx() { return ctxFor(U().roster.id); }
@@ -2175,7 +2235,7 @@ function generateTeams(ctx, courtsIn) {
   const courts = (courtsIn && courtsIn.length ? courtsIn : rosterCourtsFor(ctx)).slice();
   const caps = teamCaps(courts); if (!caps.length) return [];
   const total = caps.reduce((a, b) => a + b, 0);
-  const pool = ctx.attendees.filter(p => p.paid).slice(0, total);
+  const pool = ctx.attendees.filter(moneyOk).slice(0, total);   // paid, or cash face to face with an organizer's okay
   S.genInfo = { id: ctx.id, rules: 0, broken: 0, exact: true };
   if (!pool.length) return caps.map(() => []);
   const nC = courts.length; const lc = p => p.name.toLowerCase();
@@ -2695,10 +2755,10 @@ function courtsHTML(teams, opts, ctx, courtsIn) {
     const t = i => {
       const team = teams[i] || []; const label = i % 2 === 0 ? tt('Team A') : tt('Team B'); const target = caps[i] || perSide(cl[c / 2] || '4v4');
       const chips = team.map((p, idx) => {
-        const person = ctx.people.get(p.k); const unpaid = !person || !person.paid; const sel = o.edit && o.sel && o.sel.t === i && o.sel.i === idx;
+        const person = ctx.people.get(p.k); const unpaid = !moneyOk(person); const cashy = cashOpen(person); const sel = o.edit && o.sel && o.sel.t === i && o.sel.i === idx;
         const bad = !!(o.bad && o.bad.has(p.k));
         if (!o.edit) return '<span class="chip static' + (unpaid && o.flag ? ' unpaid' : '') + (bad ? ' rulebad' : '') + '"' + (bad ? ' title="' + tt('Part of a broken rule') + '"' : '') + '>' + esc(p.n) + '</span>';
-        return '<button type="button" class="chip' + (sel ? ' sel' : '') + (unpaid ? ' unpaid' : '') + (bad ? ' rulebad' : '') + '" data-act="roster-chip" data-t="' + i + '" data-i="' + idx + '" data-k="' + esc(p.k) + '" title="' + [unpaid ? tt('Not paid') : '', bad ? tt('Part of a broken rule') : ''].filter(Boolean).join(' · ') + '">' + esc(p.n) + '</button>';
+        return '<button type="button" class="chip' + (sel ? ' sel' : '') + (unpaid ? ' unpaid' : '') + (bad ? ' rulebad' : '') + '" data-act="roster-chip" data-t="' + i + '" data-i="' + idx + '" data-k="' + esc(p.k) + '" title="' + [unpaid ? tt('Not paid') : cashy ? tt('Pays cash face to face') : '', bad ? tt('Part of a broken rule') : ''].filter(Boolean).join(' · ') + '">' + esc(p.n) + (cashy ? ' <span class="cashmark">' + tt('· cash') + '</span>' : '') + '</button>';
       });
       if (o.edit) chips.push('<button type="button" class="chip add" data-act="roster-add" data-t="' + i + '">' + (o.sel ? tt('Move here') : tt('+ add')) + '</button>');
       const avgTxt = o.edit && team.length ? ' ' + tt('· ø {0}', (team.reduce((t, p) => t + ratingOf(p.n), 0) / team.length).toFixed(1)) : '';
@@ -2771,8 +2831,14 @@ function meHTML(vm) {
     let line = onBench ? '<h3>' + tt('You\'re on the bench · B{0}', (idx - vm.capacity + 1)) + '</h3><p class="muted">' + tt('{0}You move up as soon as someone leaves.', (idx - vm.capacity === 0 ? tt('You\'re first in line.') + ' ' : tt('{0} ahead of you.', (idx - vm.capacity)) + ' ')) + '</p>'
       : '<h3>' + tt('You\'re in · #{0}', (idx + 1)) + '</h3><p class="muted small">' + tt('Registered at {0} (server time). The list is in the order the server received sign-ups.', joinStamp(person)) + '</p>';
     if (person.pending) line = '<h3>' + tt('Saving your spot…') + '</h3><p class="muted">' + tt('Your place counts from the moment it reaches the list, usually within a second.') + '</p>';
-    const pay = paid ? '<span class="pill ok">' + tt('Paid') + '</span>' : person.claimed ? '<span class="pill warn">' + tt('Paid? waiting for the organizer to confirm') + '</span>' : '<span class="pill">' + (price ? tt('Pay {0}{1}', price, (S.cfg.organizer ? ' ' + tt('to {0}', esc(S.cfg.organizer)) : '')) : tt('Not paid yet')) + '</span>';
-    const payActs = paid ? '' : '<div class="actions">' + (person.claimed ? '<button type="button" class="btn xs ghost" data-act="paid-unclaim">' + tt('Not paid yet, take it back') + '</button>' : '<label class="chk"><input type="checkbox" data-act="paid-claim"> ' + tt('I\'ve paid') + '</label>') + '</div>';
+    // money, strongest first: paid (an organizer's tick) · "I've paid", waiting for that tick · cash face to face (okayed, or asked for) · nothing yet
+    const pay = paid ? '<span class="pill ok">' + tt('Paid') + '</span>' : person.claimed ? '<span class="pill warn">' + tt('Paid? waiting for the organizer to confirm') + '</span>'
+      : person.cash ? '<span class="pill ok cashok">' + tt('Cash face to face · approved') + '</span>' : person.cashAsked ? '<span class="pill warn cashwait">' + tt('Cash face to face? waiting for an organizer to approve') + '</span>'
+      : '<span class="pill">' + (price ? tt('Pay {0}{1}', price, (S.cfg.organizer ? ' ' + tt('to {0}', esc(S.cfg.organizer)) : '')) : tt('Not paid yet')) + '</span>';
+    const payActs = paid ? '' : '<div class="actions payacts">' + (person.claimed ? '<button type="button" class="btn xs ghost" data-act="paid-unclaim">' + tt('Not paid yet, take it back') + '</button>'
+      : person.cashAsked ? '<button type="button" class="btn xs ghost" data-act="cash-unask">' + tt('No cash after all, take it back') + '</button>'
+      : '<label class="chk"><input type="checkbox" data-act="paid-claim"> ' + tt('I\'ve paid') + '</label>' + (person.cash ? '' : '<label class="chk"><input type="checkbox" data-act="cash-ask"> ' + tt('I will pay cash face to face') + '</label>')) + '</div>' +
+      (person.cashNo && !person.claimed ? '<p class="small muted cashno">' + tt('Cash face to face was not approved. Please pay ahead.') + '</p>' : '');
     let leave;
     if (person.leaving) leave = '<div class="note warn">' + tt('<b>Leave requested.</b> An organizer has to confirm it. Until then you keep your spot, so nobody moves up yet.') + '</div><div class="actions"><button type="button" class="btn sm ghost" data-act="leave-cancel">' + tt('Changed your mind? Stay on the list') + '</button></div>';
     else if (ui.leaveConfirm) {
@@ -2814,14 +2880,19 @@ function rowHTML(p, label, vm, benchRow) {
     if (vm.played) right.push('<label class="chk"><input type="checkbox" data-act="noshow-toggle" data-key="' + esc(p.key) + '"' + (p.noshow ? ' checked' : '') + '> ' + tt('no-show') + '</label>');
     if (p.claimed) right.push('<span class="pill warn" title="' + tt('The player says they have paid') + '">' + tt('says paid') + '</span>');
     if (vm.outside && vm.outside.has(p.key)) right.push('<span class="pill warn" title="' + tt('Outside the level range of this session') + '">' + esc(vm.outside.get(p.key)) + '</span>');
-    right.push('<label class="chk"><input type="checkbox" data-act="paid-toggle" data-key="' + esc(p.key) + '"' + (p.paid ? ' checked' : '') + '> ' + tt('paid') + '</label>');
+    // Two ticks, cash above paid, so the right side stays as narrow as it was. One answer per person: with "paid" set only that tick
+    // is shown, with "cash" set only that one (Koray, 27 Nov 19:00). To turn cash into paid: take the cash tick off, then tick paid.
+    const cashSet = !!p.cash && !p.paid;
+    right.push('<span class="ticks">' + (p.paid ? '' : '<label class="chk cashchk" title="' + tt('Will be paid cash face to face') + '"><input type="checkbox" data-act="cash-toggle" data-key="' + esc(p.key) + '"' + (p.cash ? ' checked' : '') + '> ' + tt('cash') + '</label>') +
+      (cashSet ? '' : '<label class="chk"><input type="checkbox" data-act="paid-toggle" data-key="' + esc(p.key) + '"' + (p.paid ? ' checked' : '') + '> ' + tt('paid') + '</label>') + '</span>');
     if (!p.leaving) right.push(U().removeConfirm === p.key ? '<button type="button" class="btn xs danger" data-act="remove-yes" data-key="' + esc(p.key) + '">' + tt('Remove') + '</button><button type="button" class="btn xs ghost" data-act="remove-no">' + tt('Keep') + '</button>' : '<button type="button" class="btn xs ghost" data-act="remove-ask" data-key="' + esc(p.key) + '" title="' + tt('Remove from list') + '">×</button>');
   } else if (p.pending) right.push('<span class="pill pend">' + tt('pending') + '</span>');
   // highlights are time-based, so repeated renders of the same data keep them stable
   const was = S.posMap.get(p.key); if (was !== undefined && was !== String(label)) S.posChangedAt.set(p.key, Date.now()); S.posMap.set(p.key, String(label));
   const fresh = !p.pending && p.tsMs && now() - p.tsMs < 20000; const moved = S.posChangedAt.has(p.key) && Date.now() - S.posChangedAt.get(p.key) < 2500; const flash = me && S.flashMe && Date.now() - S.flashMe < 2500;
   return '<div class="row' + (p.pending ? ' pending' : '') + (p.leaving ? ' leaving' : '') + (fresh ? ' new' : '') + (moved || flash ? ' moved' : '') + '"><div class="pos">' + label + '</div><div class="who"><div class="n">' + esc(p.name) + (p.guestOf && vm.people.get(p.guestOf) ? ' <span class="muted small">' + tt('· guest of {0}', esc(vm.people.get(p.guestOf).name)) + '</span>' : '') + '</div>' + (org && p.email ? '<div class="e">' + esc(p.email) + '</div>' : '') + ((p.ts || p.pending) ? '<div class="t">' + (p.pending ? tt('saving…') : tt('joined {0}', joinStamp(p))) + '</div>' : '') + (p.leaving && !org ? '<div class="t leaving">' + tt('wants to leave · waiting for an organizer') + '</div>' : '') + '</div><div class="right">' + right.join('') + '</div>' +
-    (p.leaving && org ? '<div class="decide"><span>' + tt('Wants to leave.') + '</span><button type="button" class="btn xs" data-act="leave-approve" data-key="' + esc(p.key) + '">' + tt('Let go') + '</button><button type="button" class="btn xs ghost" data-act="leave-decline" data-key="' + esc(p.key) + '">' + tt('Keep on the list') + '</button></div>' : '') + '</div>';
+    (p.leaving && org ? '<div class="decide"><span>' + tt('Wants to leave.') + '</span><button type="button" class="btn xs" data-act="leave-approve" data-key="' + esc(p.key) + '">' + tt('Let go') + '</button><button type="button" class="btn xs ghost" data-act="leave-decline" data-key="' + esc(p.key) + '">' + tt('Keep on the list') + '</button></div>' : '') +
+    (p.cashAsked && org ? '<div class="decide cashask"><span>' + tt('Wants to pay cash face to face.') + '</span><button type="button" class="btn xs" data-act="cash-approve" data-key="' + esc(p.key) + '">' + tt('Approve') + '</button><button type="button" class="btn xs ghost" data-act="cash-decline" data-key="' + esc(p.key) + '">' + tt('Decline') + '</button></div>' : '') + '</div>';
 }
 function listsHTML(vm) {
   if (!vm.event) return '';
@@ -2872,7 +2943,7 @@ function historyHTML(vm) {
     if (editing) teams = '<div class="hroster"><div class="small muted">' + tt('Teams for this session') + '</div>' + (ui.roster.mode === 'courts' ? rosterCourtsHTML(ctx) : rosterEditorHTML(ctx)) + '</div>';
     else if (s.roster && Array.isArray(s.roster.t)) teams = '<div class="hroster"><div class="small muted">' + tt('Teams · {0}', esc(courtsLabel(rosterCourtsOf(s.roster) || courtList(ev)))) + '</div>' + courtsHTML(teamsFromNames(ctx, s.roster.t), { edit: false, flag: false }, ctx, rosterCourtsOf(s.roster) || courtList(ev)) + (isOrg() ? '<div class="actions"><button type="button" class="btn xs ghost" data-act="roster-open" data-id="' + esc(s.id) + '">' + tt('Edit teams') + '</button></div>' : '') + '</div>';
     else teams = '<div class="hroster"><span class="small muted">' + tt('No teams stored for this session.') + '</span>' + (isOrg() ? '<div class="actions"><button type="button" class="btn xs outline" data-act="roster-open" data-id="' + esc(s.id) + '">' + tt('Set teams') + '</button></div>' : '') + '</div>';
-    const row = (a, i) => '<li' + (org ? ' class="prow2"' : '') + '><span class="pn">' + esc(a.name) + (a.noshow && !org ? ' <span class="pill" style="color:var(--bad);background:var(--bad-soft)">' + tt('no-show') + '</span>' : '') + (!org && myUid && a.uid === myUid ? ' <span class="pill you">' + tt('you') + '</span>' + (ev.price && !a.noshow ? (a.paid ? ' <span class="pill ok">' + tt('paid') + '</span>' : ' <span class="pill warn">' + tt('payment open') + '</span>') : '') : '') + '</span>' +
+    const row = (a, i) => '<li' + (org ? ' class="prow2"' : '') + '><span class="pn">' + esc(a.name) + (org && a.cash && !a.paid ? ' <span class="pill warn" title="' + tt('Was down for cash face to face') + '">' + tt('cash') + '</span>' : '') + (a.noshow && !org ? ' <span class="pill" style="color:var(--bad);background:var(--bad-soft)">' + tt('no-show') + '</span>' : '') + (!org && myUid && a.uid === myUid ? ' <span class="pill you">' + tt('you') + '</span>' + (ev.price && !a.noshow ? (a.paid ? ' <span class="pill ok">' + tt('paid') + '</span>' : ' <span class="pill warn">' + tt('payment open') + '</span>') : '') : '') + '</span>' +
       (org ? '<span class="pticks"><label class="chk"><input type="checkbox" data-act="past-paid" data-id="' + esc(s.id) + '" data-i="' + i + '"' + (a.paid ? ' checked' : '') + '> ' + tt('paid') + '</label><label class="chk"><input type="checkbox" data-act="past-noshow" data-id="' + esc(s.id) + '" data-i="' + i + '"' + (a.noshow ? ' checked' : '') + '> ' + tt('no-show') + '</label></span>' : '') + '</li>';
     const reopen = !org ? '' : ui.histDel === s.id
       ? '<div class="note warn"><div class="stack"><span>' + tt('Delete this session for good? Its list, payments and teams are removed and it disappears from Previous sessions. Only the activity log keeps a line about it.{0}', (att.length ? ' ' + tt('{0} sign-up{1} will be deleted.', att.length, (att.length === 1 ? '' : 's')) : '')) + '</span><span class="actions"><button type="button" class="btn sm danger" data-act="hist-delete-yes" data-id="' + esc(s.id) + '">' + tt('Delete this session') + '</button><button type="button" class="btn sm ghost" data-act="hist-delete-no">' + tt('Cancel') + '</button></span></div></div>'
@@ -2983,16 +3054,20 @@ function reminderText(vm, unpaid) {
 }
 function paymentsHTML(vm) {
   const ui = U(); const ev = vm.event; const att = vm.attendees; const paid = att.filter(p => p.paid); const unpaid = vm.playing.filter(p => !p.paid && !p.noshow);
-  const pn = priceNumber(ev.price); const withMail = unpaid.filter(p => p.email);
-  const summary = '<div class="small">' + tt('Paid: <b>{0}</b> of {1}{2}', paid.length, att.length, (pn ? ' ' + tt('· collected <b>{0}</b> · outstanding <b>{1}</b>', fmtMoney(paid.length * pn, ev.price), fmtMoney(unpaid.length * pn, ev.price)) : '')) + '</div>';
+  const cashers = unpaid.filter(p => p.cash); const due = unpaid.filter(p => !p.cash);   // okayed for cash face to face · still to pay ahead (the reminders are for them)
+  const pn = priceNumber(ev.price); const withMail = due.filter(p => p.email);
+  const summary = '<div class="small">' + tt('Paid: <b>{0}</b> of {1}{2}', paid.length, att.length, (pn ? ' ' + tt('· collected <b>{0}</b> · outstanding <b>{1}</b>', fmtMoney(paid.length * pn, ev.price), fmtMoney(unpaid.length * pn, ev.price)) : '')) + (cashers.length ? ' ' + tt('· cash face to face: <b>{0}</b>', cashers.length) : '') + '</div>';
   const claims = att.filter(p => p.claimed);
   const claimsHTML = claims.length ? '<div class="note warn banner"><span>' + tt('<b>Says paid:</b> {0}', esc(claims.map(p => p.name).join(', '))) + '</span><button type="button" class="btn xs" data-act="claims-confirm">' + tt(claims.length === 1 ? 'Confirm it' : 'Confirm all {0}', claims.length) + '</button></div>' : '';
-  if (!unpaid.length) return '<div class="sub"><h2 class="sec">' + tt('Payments') + '</h2>' + summary + claimsHTML + '<div class="small muted">' + tt('Everyone who plays has paid.') + '</div></div>';
-  const t = reminderText(vm, unpaid);
-  const mail = withMail.length ? '<a class="btn sm ghost" href="' + esc(mailtoHref(withMail.map(p => p.email), tt('{0} · payment for {1}', (S.cfg.title || tt('Volleyball')), fmtEventDate(ev)), reminderText(vm, unpaid))) + '">' + tt('Email reminder ({0})', withMail.length) + '</a>' : '';
+  const asks = att.filter(p => p.cashAsked);
+  const asksHTML = asks.length ? '<div class="note warn banner cashasks"><span>' + tt('<b>Wants to pay cash face to face:</b> {0}', esc(asks.map(p => p.name).join(', '))) + '</span><button type="button" class="btn xs" data-act="cash-approve-all">' + tt(asks.length === 1 ? 'Approve it' : 'Approve all {0}', asks.length) + '</button></div>' : '';
+  if (!unpaid.length) return '<div class="sub"><h2 class="sec">' + tt('Payments') + '</h2>' + summary + claimsHTML + asksHTML + '<div class="small muted">' + tt('Everyone who plays has paid.') + '</div></div>';
+  const t = reminderText(vm, due);
+  const cashLine = cashers.length ? '<div class="small muted cashline">' + tt('Cash face to face: {0}', esc(cashers.map(p => p.name).join(', '))) + '</div>' : '';
+  const mail = withMail.length ? '<a class="btn sm ghost" href="' + esc(mailtoHref(withMail.map(p => p.email), tt('{0} · payment for {1}', (S.cfg.title || tt('Volleyball')), fmtEventDate(ev)), reminderText(vm, due))) + '">' + tt('Email reminder ({0})', withMail.length) + '</a>' : '';
   const all = ui.allPaidConfirm ? '<span class="small">' + tt('Mark all {0} as paid?', unpaid.length) + '</span><button type="button" class="btn sm" data-act="allpaid-yes">' + tt('Yes, all paid') + '</button><button type="button" class="btn sm ghost" data-act="allpaid-no">' + tt('Cancel') + '</button>' : '<button type="button" class="btn sm ghost" data-act="allpaid-ask">' + tt('Mark everyone paid') + '</button>';
-  return '<div class="sub"><h2 class="sec">' + tt('Payments') + '</h2>' + summary + claimsHTML + '<div class="small muted">' + tt('Still to pay: {0}', esc(unpaid.map(p => p.name).join(', '))) + '</div>' +
-    '<div class="actions"><a class="btn sm outline" href="https://wa.me/?text=' + encodeURIComponent(t) + '" target="_blank" rel="noopener">' + tt('Remind on WhatsApp') + '</a><button type="button" class="btn sm ghost" data-act="reminder-copy">' + tt('Copy reminder') + '</button>' + mail + '</div>' +
+  return '<div class="sub"><h2 class="sec">' + tt('Payments') + '</h2>' + summary + claimsHTML + asksHTML + (due.length ? '<div class="small muted">' + tt('Still to pay: {0}', esc(due.map(p => p.name).join(', '))) + '</div>' : '') + cashLine +
+    (due.length ? '<div class="actions"><a class="btn sm outline" href="https://wa.me/?text=' + encodeURIComponent(t) + '" target="_blank" rel="noopener">' + tt('Remind on WhatsApp') + '</a><button type="button" class="btn sm ghost" data-act="reminder-copy">' + tt('Copy reminder') + '</button>' + mail + '</div>' : '') +
     '<div class="actions">' + all + '</div></div>';
 }
 // Deleting the current session for good (open or played): its list, payments and roster go with it.
@@ -3028,11 +3103,12 @@ function rosterMailHTML(ctx) {
 }
 function rosterSectionHTML(vm) {
   const ui = U(); const r = ui.roster; const ctx = ctxFor(null); if (!ctx) return '';
-  const paid = vm.attendees.filter(p => p.paid); const unpaidPlaying = vm.playing.filter(p => !p.paid);
+  const paid = vm.attendees.filter(p => p.paid); const cashN = vm.attendees.filter(cashOpen).length; const unpaidPlaying = vm.playing.filter(p => !moneyOk(p));
+  const rest = unpaidPlaying.length ? ' ' + tt('· not paid yet: {0}', esc(unpaidPlaying.map(p => p.name).join(', '))) : '';
   const draft = draftFor(ctx); const editingCurrent = r.mode !== 'closed' && !r.id;
   let body = '';
   if (!editingCurrent) {
-    body = '<div class="small muted">' + tt('{0} paid of {1} signed up{2}.', paid.length, vm.attendees.length, (unpaidPlaying.length ? ' ' + tt('· not paid yet: {0}', esc(unpaidPlaying.map(p => p.name).join(', '))) : '')) + '</div>' +
+    body = '<div class="small muted">' + (cashN ? tt('{0} paid and {1} cash face to face of {2} signed up{3}.', paid.length, cashN, vm.attendees.length, rest) : tt('{0} paid of {1} signed up{2}.', paid.length, vm.attendees.length, rest)) + '</div>' +
       '<div class="actions"><button type="button" class="btn sm" data-act="roster-open">' + (draft || vm.roster ? tt('Open the roster') : tt('Generate roster')) + '</button>' + (vm.roster ? '<span class="small muted">' + tt('Teams are saved{0}.', (draft && !rosterSaved(ctx, draft) ? ' ' + tt('· draft has unsaved changes') : '')) + '</span>' : '') + '</div>';
   } else body = r.mode === 'courts' ? rosterCourtsHTML(ctx) : rosterEditorHTML(ctx);
   return '<div class="sub"><h2 class="sec">' + tt('Final roster') + '</h2>' + body + '</div>';
@@ -3040,12 +3116,12 @@ function rosterSectionHTML(vm) {
 // Step 1 of a new roster: how many courts of each type. Their total has to match the roster count.
 function rosterCourtsHTML(ctx) {
   const r = U().roster; const rc = r.rc || countsOf([]); const cap = capacityOf(ctx.ev); const list = listOf(rc); const hold = list.reduce((t, f) => t + courtSize(f), 0);
-  const paid = ctx.attendees.filter(p => p.paid).length; const ok = cap > 0 && hold === cap;
+  const paid = ctx.attendees.filter(moneyOk).length; const anyCash = ctx.attendees.some(cashOpen); const ok = cap > 0 && hold === cap;
   const rows = FORMATS.map(f => '<div class="field"><label class="f" for="rc' + f + '">' + f + ' <span class="muted">' + tt('({0} players)', courtSize(f)) + '</span></label><input class="inp" id="rc' + f + '" data-ui="rc' + f + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="' + (rc[f] || 0) + '"></div>').join('');
   const status = !cap ? '<div class="note bad">' + tt('This session has no roster count. Set it in the session form first.') + '</div>'
     : ok ? '<div class="note ok">' + tt('{0}: room for exactly {1} players.', esc(courtsLabel(list)), cap) + '</div>'
     : '<div class="note bad">' + tt('These courts hold <b>{0}</b> players, but the roster is <b>{1}</b>. {2}{3}', hold, cap, (hold < cap ? tt('Add room for {0} more.', (cap - hold)) : tt('That is {0} too many.', (hold - cap))), (cap % 2 ? ' ' + tt('An odd roster count can never match; change it in the session form.') : '')) + '</div>';
-  return '<div class="stack"><div class="small muted">' + tt('How many courts of each type? The roster has <b>{0}</b> spots{1}. People who often played together are grouped first and stay together on one court; strength only decides among what is left.', cap, (paid !== cap ? ' ' + tt('({0} paid so far)', paid) : '')) + '</div><div class="grid2">' + rows + '</div>' + status +
+  return '<div class="stack"><div class="small muted">' + tt('How many courts of each type? The roster has <b>{0}</b> spots{1}. People who often played together are grouped first and stay together on one court; strength only decides among what is left.', cap, (paid !== cap ? ' ' + (anyCash ? tt('({0} paid or cash so far)', paid) : tt('({0} paid so far)', paid)) : '')) + '</div><div class="grid2">' + rows + '</div>' + status +
     '<div class="actions"><button type="button" class="btn sm" data-act="roster-generate"' + (ok ? '' : ' disabled') + '>' + tt('Generate teams') + '</button><button type="button" class="btn sm ghost" data-act="roster-close">' + tt('Cancel') + '</button></div></div>';
 }
 function rosterHowHTML(ctx, courts) {
@@ -3073,8 +3149,8 @@ function rosterEditorHTML(ctx) {
   const data = rosterData(ctx, teams, benchNames, courts); const saved = rosterSaved(ctx, teams);
   const rc = ruleCheck(ctx, teams, courts);
   if (r.mode === 'edit') {
-    const poolChips = pool.map(p => '<button type="button" class="chip' + (r.sel && r.sel.pool === p.key ? ' sel' : '') + (p.paid ? '' : ' unpaid') + '" data-act="roster-pool" data-key="' + esc(p.key) + '">' + esc(p.name) + (p.paid ? '' : ' ' + tt('· not paid')) + '</button>').join('') || '<span class="small muted">' + tt('Everyone is placed.') + '</span>';
-    return '<div class="stack"><div class="legend">' + tt('{0}. {1} Drag a player onto another to swap them, or onto a team to move them there; on a phone, press and hold first. Tapping works too: tap a player, then another player or "Move here". Dashed chips haven\'t paid.', esc(courtsLabel(courts)), rosterHowHTML(ctx, courts)) + '</div>' +
+    const poolChips = pool.map(p => '<button type="button" class="chip' + (r.sel && r.sel.pool === p.key ? ' sel' : '') + (moneyOk(p) ? '' : ' unpaid') + '" data-act="roster-pool" data-key="' + esc(p.key) + '">' + esc(p.name) + (p.paid ? '' : ' ' + (p.cash ? tt('· cash') : tt('· not paid'))) + '</button>').join('') || '<span class="small muted">' + tt('Everyone is placed.') + '</span>';
+    return '<div class="stack"><div class="legend">' + tt('{0}. {1} Drag a player onto another to swap them, or onto a team to move them there; on a phone, press and hold first. Tapping works too: tap a player, then another player or "Move here". Dashed chips haven\'t paid.', esc(courtsLabel(courts)), rosterHowHTML(ctx, courts)) + (ctx.attendees.some(cashOpen) ? ' ' + tt('"· cash" pays cash face to face.') : '') + '</div>' +
       rc.note + courtsHTML(teams, { edit: true, sel: r.sel, bad: rc.bad }, ctx, courts) +
       '<div class="pool" data-drop="pool"><h2 class="sec"><span class="dot"></span>' + tt('Not in the roster') + ' <span class="cnt">' + pool.length + '</span></h2><div class="chips">' + poolChips + '</div></div>' +
       '<div class="actions">' + (r.sel && r.sel.t != null ? '<button type="button" class="btn sm danger" data-act="roster-remove">' + tt('Remove from roster') + '</button>' : '') + '<button type="button" class="btn sm ghost" data-act="roster-shuffle">' + tt('Regenerate') + '</button><button type="button" class="btn sm ghost" data-act="roster-courts" title="' + tt('Pick other courts and generate again') + '">' + tt('Change courts') + '</button><button type="button" class="btn sm ghost" data-act="roster-close">' + tt('Close') + '</button><span style="flex:1 1 auto"></span><button type="button" class="btn sm" data-act="roster-preview">' + tt('Preview') + '</button></div>' +
@@ -3151,7 +3227,7 @@ function rulesPageHTML() {
 }
 /* ---- activity log (organizers) ---- */
 const LOG_LIMIT = 400;
-const LOG_GROUPS = { joins: ['join', 'rejoin', 'org-add'], leaves: ['leave', 'leave-request', 'leave-cancel', 'leave-approved', 'leave-declined', 'org-remove'], org: ['paid', 'unpaid', 'paid-claim', 'paid-unclaim', 'noshow', 'noshow-undo', 'played', 'reopened', 'session-create', 'session-update', 'session-delete', 'roster', 'level', 'levels-convert', 'rating', 'rule-add', 'rule-remove', 'rules-convert', 'org-restore'], account: ['register', 'level-self', 'rename', 'account-delete'] };
+const LOG_GROUPS = { joins: ['join', 'rejoin', 'org-add'], leaves: ['leave', 'leave-request', 'leave-cancel', 'leave-approved', 'leave-declined', 'org-remove'], org: ['paid', 'unpaid', 'paid-claim', 'paid-unclaim', 'cash', 'cash-undo', 'cash-ask', 'cash-unask', 'cash-approved', 'cash-declined', 'noshow', 'noshow-undo', 'played', 'reopened', 'session-create', 'session-update', 'session-delete', 'roster', 'level', 'levels-convert', 'rating', 'rule-add', 'rule-remove', 'rules-convert', 'org-restore'], account: ['register', 'level-self', 'rename', 'account-delete'] };
 function logLine(e, plain) {
   const t = plain ? (x => String(x)) : esc; const b = plain ? (x => x) : (x => '<b>' + x + '</b>');
   const n = b(t(e.name || '?')), by = t(e.byName || tt('an organizer')), dt = e.detail ? t(detailT(e.detail)) : '';
@@ -3186,6 +3262,12 @@ function logLine(e, plain) {
     case 'rename': return (dt ? tt('{0} is now {1}', dt, n) : tt('{0} changed name', n));
     case 'paid-claim': return tt('{0} says they have paid', n);
     case 'paid-unclaim': return tt('{0} took back the payment note', n);
+    case 'cash-ask': return tt('{0} wants to pay cash face to face', n);
+    case 'cash-unask': return tt('{0} took back the cash request', n);
+    case 'cash-approved': return tt('{0} approved cash face to face for {1}', by, n);
+    case 'cash-declined': return tt('{0} did not approve cash face to face for {1}', by, n);
+    case 'cash': return tt('{0} marked {1} as paying cash face to face', by, n);
+    case 'cash-undo': return tt('{0} removed the cash mark of {1}', by, n);
     case 'org-restore': return tt('{0} put {1} back on the list', by, n);
     case 'account-delete': return tt('{0} deleted their account', n);
     default: return n + ' ' + t(e.type) + (dt ? ' · ' + dt : '');
@@ -3394,6 +3476,13 @@ const actions = {
   'paid-claim': async () => { const k = S.vm.myKey; const p = k && S.vm.people.get(k); if (!p) return; const ok = await run(() => B.claimPaid(k, logEntryFor(p)).then(() => true), 'leave'); if (ok) toast(tt('Noted. The organizer will confirm it.')); },
   'paid-unclaim': async () => { const k = S.vm.myKey; const p = k && S.vm.people.get(k); if (!p) return; await run(() => B.unclaimPaid(k, logEntryFor(p)), 'leave'); },
   'claims-confirm': async () => { const claims = S.vm.attendees.filter(p => p.claimed); if (!claims.length) return; const ok = await run(() => B.updateSignups(claims.map(p => p.key), { paid: true }, claims.map(p => logEntryFor(p, 'paid'))).then(() => true), 'org'); if (ok) toast(tt('Confirmed: {0}', claims.map(p => p.name).join(', '))); },
+  // Cash face to face. A player asks or takes it back; an organizer approves, declines, or sets and clears the mark with the tick in the list.
+  'cash-ask': async () => { const k = S.vm.myKey; const p = k && S.vm.people.get(k); if (!p || p.paid || p.cash || p.cashAsked) { S.lastHTML = ''; render(); return; } const ok = await run(() => B.askCash(k, logEntryFor(p)).then(() => true), 'cash'); if (ok) toast(tt('Noted. An organizer has to approve it.')); },
+  'cash-unask': async () => { const k = S.vm.myKey; const p = k && S.vm.people.get(k); if (!p) return; await run(() => B.unaskCash(k, logEntryFor(p)), 'cash'); },
+  'cash-toggle': async (el) => { const k = el.dataset.key; const p = S.vm.people.get(k); if (!p) return; const on = !p.cash; const ok = await run(() => B.setCash([k], on, [logEntryFor(p, on ? (p.cashAsked ? 'cash-approved' : 'cash') : 'cash-undo')]).then(() => true), 'org'); if (ok) toast(p.name + (on ? tt(': cash ✓') : tt(': no cash mark'))); },
+  'cash-approve': async (el) => { const k = el.dataset.key; const p = S.vm.people.get(k); if (!p) return; const ok = await run(() => B.setCash([k], true, [logEntryFor(p, 'cash-approved')]).then(() => true), 'org'); if (ok) toast(tt('{0}: cash approved.', p.name)); },
+  'cash-decline': async (el) => { const k = el.dataset.key; const p = S.vm.people.get(k); if (!p) return; const ok = await run(() => B.declineCash(k, logEntryFor(p, 'cash-declined')).then(() => true), 'org'); if (ok) toast(tt('{0}: cash not approved.', p.name)); },
+  'cash-approve-all': async () => { const asks = S.vm.attendees.filter(p => p.cashAsked); if (!asks.length) return; const ok = await run(() => B.setCash(asks.map(p => p.key), true, asks.map(p => logEntryFor(p, 'cash-approved'))).then(() => true), 'org'); if (ok) toast(tt('Cash approved: {0}', asks.map(p => p.name).join(', '))); },
   'list-copy': () => copyText(listText(S.vm)),
   'link-copy': () => { if (S.cfg.pageUrl) copyText(eventLink(S.vm)); },
   'qr-save': async () => { if (!window.qrcode || !S.cfg.pageUrl) { toast(tt('The QR code is not ready yet.')); return; } try { const q = qrcode(0, 'M'); q.addData(S.cfg.pageUrl); q.make(); const dataUrl = q.createDataURL(10, 4); const blob = await (await fetch(dataUrl)).blob(); await saveFile('volleyball-signup-qr.gif', blob, 'image/gif'); } catch (e) { toast(tt('Could not save the QR code.')); } },
@@ -3581,7 +3670,7 @@ const actions = {
   },
   'ev-copy-last': () => { if (fillNextWeek(S.vm.event || (S.vm.history.length ? S.vm.history[S.vm.history.length - 1].event : null))) { render(); toast(tt('Filled in from the last session. Check it, then start the new session.')); } },
   'announce-copy': () => copyText(announceText(S.vm)),
-  'reminder-copy': () => { const unpaid = S.vm.playing.filter(p => !p.paid && !p.noshow); copyText(reminderText(S.vm, unpaid)); },
+  'reminder-copy': () => { const due = S.vm.playing.filter(p => !p.paid && !p.noshow && !p.cash); copyText(reminderText(S.vm, due)); },
   'allpaid-ask': () => { U().allPaidConfirm = true; render(); },
   'allpaid-no': () => { U().allPaidConfirm = false; render(); },
   'allpaid-yes': async () => { U().allPaidConfirm = false; const unpaid = S.vm.playing.filter(p => !p.paid && !p.noshow); if (!unpaid.length) { render(); return; } const ok = await run(() => B.updateSignups(unpaid.map(p => p.key), { paid: true }, unpaid.map(p => logEntryFor(p, 'paid'))).then(() => true), 'org'); if (ok) toast(tt('Marked {0} as paid', unpaid.length)); },
@@ -3806,7 +3895,7 @@ function init() {
   window.addEventListener('offline', () => { S.online = false; S.lastHTML = ''; render(); });
   app.addEventListener('change', e => {
     const el = e.target;
-    if (el.dataset && (el.dataset.act === 'paid-toggle' || el.dataset.act === 'noshow-toggle' || el.dataset.act === 'noshow-sel' || el.dataset.act === 'paid-claim' || el.dataset.act === 'past-paid' || el.dataset.act === 'past-noshow')) { actions[el.dataset.act](el); return; }
+    if (el.dataset && (el.dataset.act === 'paid-toggle' || el.dataset.act === 'noshow-toggle' || el.dataset.act === 'noshow-sel' || el.dataset.act === 'paid-claim' || el.dataset.act === 'cash-toggle' || el.dataset.act === 'cash-ask' || el.dataset.act === 'past-paid' || el.dataset.act === 'past-noshow')) { actions[el.dataset.act](el); return; }
     if (el.tagName === 'SELECT' && el.dataset && el.dataset.act && actions[el.dataset.act]) { actions[el.dataset.act](el); return; }
     handleInput(el);
   });

@@ -122,10 +122,28 @@ const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await click('.status button[data-act="account-open"]', 300); await stop('account');
   if (await page.$('[data-act="account-delete-ask"]')) { await click('[data-act="account-delete-ask"]'); await stop('account: delete?'); }
   await click('[data-act="account-close"]');
+  // -- cash face to face (build v32). The player takes "I've paid" back and asks for cash; for a moment the same person is the
+  //    demo organizer too, to answer the own request: declined, asked again, approved. One other player stays marked for cash,
+  //    so the screens that follow (Payments, the roster editor, Previous sessions) show their cash texts as well.
+  await click('[data-act="paid-unclaim"]', 250);
+  await click('input[data-act="cash-ask"]', 250); s = await stop('cash: asked, waiting for an organizer');
+  check('cash, waiting: the card in both languages', s.en.includes('Cash face to face? waiting for an organizer to approve') && s.en.includes('No cash after all, take it back') && s.tr.includes('Elden nakit mi? Bir organizatörün onayı bekleniyor') && s.tr.includes('Nakit olmayacak, geri al'), s.tr.filter(x => /nakit/i.test(x)));
+  await click('[data-act="org-open"]'); await click('[data-act="org-demo"]', 300); s = await stop('cash: the request as an organizer sees it');
+  check('cash, the request for the organizer: the line in the row with Approve / Decline, the banner in Payments, the two boxes', s.en.includes('Wants to pay cash face to face.') && s.en.includes('Approve') && s.en.includes('Decline') && s.en.includes('Approve it') && s.en.includes('Will be paid cash face to face') && s.tr.includes('Elden nakit ödemek istiyor.') && s.tr.includes('Onayla') && s.tr.includes('Reddet') && s.tr.includes('Elden nakit ödenecek') && s.tr.includes('nakit') && s.tr.includes('ödedi') && s.tr.some(x => /^Elden nakit ödemek istiyor:$/.test(x)), s.tr.filter(x => /nakit/i.test(x)));
+  const cashKey = await page.evaluate(() => window.__vb.S.vm.myKey);
+  await click('[data-act="cash-decline"][data-key="' + cashKey + '"]', 250); s = await stop('cash: not approved');
+  check('cash, declined: the line on the card in both languages', s.en.includes('Cash face to face was not approved. Please pay ahead.') && s.tr.includes('Elden nakit ödeme onaylanmadı. Lütfen önceden öde.'), s.tr.filter(x => /nakit/i.test(x)));
+  await click('input[data-act="cash-ask"]', 250); await click('[data-act="cash-approve-all"]', 250); s = await stop('cash: approved');
+  check('cash, approved: the card and the count over the roster in both languages (the player is on the bench, so Payments does not list him)', s.en.includes('Cash face to face · approved') && s.en.some(x => /8 paid and 1 cash face to face of 16 signed up/.test(x)) && s.tr.includes('Elden nakit · onaylandı') && s.tr.some(x => /16 kayıttan 8 kişi ödedi, 1 kişi elden nakit ödeyecek/.test(x)), s.tr.filter(x => /nakit/i.test(x)));
+  // back to where the walk was (no cash mark, "I've paid" ticked); another player is marked for cash from here on
+  await click('input[data-act="cash-toggle"][data-key="' + cashKey + '"]', 250); await click('input[data-act="paid-claim"]', 250);
+  const cashOther = await page.evaluate(() => { const v = window.__vb.S.vm; const p = v.playing.find(p => !p.paid && p.key !== v.myKey); return p ? p.key : ''; });
+  await click('input[data-act="cash-toggle"][data-key="' + cashOther + '"]', 250);
   await click('.status [data-act="logout"]', 200);
   // -- organizer
   await click('[data-act="org-open"]'); await stop('organizer tools, closed (demo)'); await click('[data-act="org-demo"]', 300);
   s = await stop('organizer panel');
+  check('organizer panel, one playing person down for cash: Payments name the count and the person in both languages', s.en.some(x => /^· cash face to face:/.test(x)) && s.en.some(x => /^Cash face to face: \p{L}+$/u.test(x)) && s.tr.some(x => /^· elden nakit:/.test(x)) && s.tr.some(x => /^Elden nakit: \p{L}+$/u.test(x)), s.tr.filter(x => /nakit/i.test(x)));
   check('organizer panel: session form labels in Turkish', s.tr.includes('Tarih') && s.tr.includes('Saat') && s.tr.includes('Yer') && s.tr.some(x => /Kimler katılabilir/.test(x)), s.tr.filter(x => /Tarih|Saat|Kimler/.test(x)));
   await click('[data-act="setup-toggle"]'); await stop('settings'); await click('[data-act="setup-toggle"]');
   await click('[data-act="ev-new-open"]'); await page.fill('#evDate', dayPlus(9).form).catch(() => {}); await sleep(100); await stop('new session form'); await click('[data-act="ev-new-cancel"]');
@@ -135,7 +153,8 @@ const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   await click('[data-act="ev-delete-ask"]'); await stop('delete session?'); await click('[data-act="ev-delete-no"]').catch(() => page.click('.note.warn [data-act="ev-delete-no"]').catch(() => {}));
   await click('[data-act="done-ask"]'); await stop('mark as played?'); await click('[data-act="done-no"]').catch(() => {});
   if (await page.$('[data-act="allpaid-ask"]')) { await click('[data-act="allpaid-ask"]'); await stop('mark everyone paid?'); await click('[data-act="allpaid-no"]').catch(() => {}); }
-  await click('[data-act="roster-open"]'); await stop('roster: courts'); await click('[data-act="roster-generate"]', 300); await stop('roster: editor');
+  await click('[data-act="roster-open"]'); await stop('roster: courts'); await click('[data-act="roster-generate"]', 300); s = await stop('roster: editor');
+  check('roster editor with someone down for cash: "· cash" on the chip and the sentence that explains it, in both languages', s.en.includes('· cash') && s.en.includes('Pays cash face to face') && s.en.some(x => /"· cash" pays cash face to face\.$/.test(x)) && s.tr.includes('· nakit') && s.tr.includes('Elden nakit ödeyecek') && s.tr.some(x => /"· nakit" olanlar elden nakit ödeyecek\.$/.test(x)), s.tr.filter(x => /nakit/i.test(x)));
   await click('[data-act="ratings-toggle"]'); await stop('roster: levels and rules of this list'); await click('[data-act="ratings-toggle"]');
   await click('[data-act="roster-preview"]'); await stop('roster: preview'); await click('[data-act="roster-save"]', 200); await stop('roster: saved'); await click('[data-act="roster-close"]');
   await stop('main page with final roster (organizer)');

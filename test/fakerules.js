@@ -1,22 +1,24 @@
 // JavaScript port of firestore.rules for the in-memory stand-in (fakefirebase.js), so tests run with the
 // permission checks the real database applies. Options (set before this script runs):
-//   window.__rulesVersion = 'v19' | 'v20' | 'v21' | 'v27' | 'v28' (default): which generation of the rules to apply
+//   window.__rulesVersion = 'v19' | 'v20' | 'v21' | 'v27' | 'v28' | 'v32' (default): which generation of the rules to apply
 //     v19 = published before 7 Nov (names: get needs a login, key == name.lower())
 //     v20 = sent 7 Nov evening (public get, key == name.replace('İ','i').lower())
 //     v21 = published 8 Nov, live with builds v21-v26 (page-computed key stored as players.nameKey; strict check for
 //           ASCII names only; profiles need a self-chosen level 1-5)
 //     v27 = published 22 Nov, live with build v27 (level 1-10 in players.lvl, organizers only; profile level
 //           optional; joining checks the event's minLevel / maxLevel / allowUnknown)
-//     v28 = current file (the player may set lvl once together with surveyAt: the level questionnaire; log type
-//           level-self for that write)
+//     v28 = published 26 Nov, live with builds v28-v31 (the player may set lvl once together with surveyAt: the
+//           level questionnaire; log type level-self for that write)
+//     v32 = current file (the player may set and take back cashAskedAt on the own sign-up: "I will pay cash face
+//           to face"; log types cash-ask / cash-unask for that write)
 //   window.__rulesLower = 'ascii' (default; what the real engine evidently does: only A-Z are lowercased)
 //                       | 'full' (like JavaScript) | 'simple' (full, but İ -> i)
 if (window.top !== window) { /* frames (the map embed) don't get the stand-in */ } else (function () {
   const F = window.__fake;
   const lowerMode = window.__rulesLower || 'ascii';
   const lower = s => lowerMode === 'ascii' ? String(s).replace(/[A-Z]/g, c => c.toLowerCase()) : lowerMode === 'simple' ? String(s).replace(/\u0130/g, 'i').toLowerCase() : String(s).toLowerCase();
-  const VR = window.__rulesVersion || (window.__rulesLegacy ? 'v19' : 'v28');
-  const v28 = VR === 'v28'; const V = v28 ? 'v27' : VR;   // v28 = v27 plus the questionnaire
+  const VR = window.__rulesVersion || (window.__rulesLegacy ? 'v19' : 'v32');
+  const v32 = VR === 'v32'; const v28 = VR === 'v28' || v32; const V = v28 ? 'v27' : VR;   // v28 = v27 plus the questionnaire; v32 = v28 plus the cash request
   const v21p = V === 'v21' || V === 'v27'; // v21 and later
   const legacy = V === 'v19';
   const nameKeyOf = n => legacy ? lower(n) : lower(String(n).replace(/\u0130/g, 'i')); // v19 / v20 server-side key
@@ -103,6 +105,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
         || (cur.status === 'active' && sessOpen() && only(['status', 'leftAt']) && next.status === 'left' && F.isServerTs(data.leftAt) && leaveIsFree(before, cur.sessionId))
         || (cur.status === 'active' && sessOpen() && only(['status', 'leaveRequestedAt']) && next.status === 'leaving' && F.isServerTs(data.leaveRequestedAt))
         || ((cur.status === 'active' || cur.status === 'leaving') && only(['paidClaimedAt']) && (!('paidClaimedAt' in next) || F.isServerTs(data.paidClaimedAt)))
+        || (v32 && (cur.status === 'active' || cur.status === 'leaving') && only(['cashAskedAt']) && (!('cashAskedAt' in next) || F.isServerTs(data.cashAskedAt)))
         || (cur.status === 'leaving' && only(['status']) && next.status === 'active')
         || (cur.status === 'left' && only(['status', 'createdAt', 'name']) && next.status === 'active' && F.isServerTs(data.createdAt) && next.name === profileAfter().name && mayJoin(cur.sessionId));
     }
@@ -115,6 +118,8 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
         || (e.type === 'leave-cancel' && signupAfter(e.sessionId).status === 'active')
         || (e.type === 'paid-claim' && 'paidClaimedAt' in signupAfter(e.sessionId))
         || (e.type === 'paid-unclaim' && !('paidClaimedAt' in signupAfter(e.sessionId)))
+        || (v32 && e.type === 'cash-ask' && 'cashAskedAt' in signupAfter(e.sessionId))
+        || (v32 && e.type === 'cash-unask' && !('cashAskedAt' in signupAfter(e.sessionId)))
         || (['register', 'rename'].includes(e.type) && profileAfter().name === e.name)
         || (v28 && e.type === 'level-self' && profileAfter().name === e.name && 'surveyAt' in profileAfter() && !('surveyAt' in (before.get('players/' + u.uid) || {})))   // one get() + the getAfter()
         || (e.type === 'account-delete' && !after.has('players/' + u.uid));

@@ -120,7 +120,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <li><b>Start the session.</b> In the Organizer panel, tap "+ New session" (or "Same as last time, +7 days"), check the form and tap "Create session". Sessions that are already open are not touched: several can be open at the same time (section 3). Right after "Mark as played", the note at the bottom offers "Start next week's" in one tap.</li>
   <li><b>Announce it.</b> Share the announcement on WhatsApp (text with the sign-up link, plus the QR image if you like).</li>
   <li><b>Let people sign up.</b> If you set an opening time, the page shows a countdown and opens by itself. Nothing to do.</li>
-  <li><b>During the week:</b> confirm leave requests when they come in (more than 3 hours before the start), tick payments, add people by hand if needed.</li>
+  <li><b>During the week:</b> confirm leave requests when they come in (more than 3 hours before the start), tick payments, approve people who want to pay cash face to face, add people by hand if needed.</li>
   <li><b>Before the game:</b> generate the roster (choose the courts, generate, adjust, save) and share it. Everyone sees the saved roster on the page.</li>
   <li><b>After the game:</b> "Mark as played" and tick no-shows. The session moves to Previous sessions, where you keep ticking payments (section 9).</li>
 </ol>
@@ -200,12 +200,13 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <h2>5. The list</h2>
 <p>The list is strictly first come, first served, in the order the server received each sign-up (the time with seconds next to every name). The first <i>roster count</i> people play; everyone after that is on the bench and moves up automatically when someone ahead leaves.</p>
 <div class="figs">
-  <figure><img src="img/org-add-player.png" alt="List as the organizer sees it"><figcaption>Organizer view: emails, paid boxes, remove buttons, Copy list, and the row to add someone by hand.</figcaption></figure>
+  <figure><img src="img/org-add-player.png" alt="List as the organizer sees it"><figcaption>Organizer view: emails, the boxes for cash and paid, a player's request to pay cash, remove buttons, and the row to add someone by hand.</figcaption></figure>
 </div>
 <h3>What only organizers see</h3>
 <ul>
   <li>Emails (from the player's account, or the one you typed when adding someone).</li>
-  <li>The <b>paid</b> box per person and <span class="pill warn">says paid</span> when a player ticked "I've paid" themselves.</li>
+  <li>Two boxes per person: <b>cash</b> (will be paid cash face to face) and <b>paid</b>. A row shows one answer: once <b>cash</b> is ticked only that box is shown, once <b>paid</b> is ticked only that one. Take the tick off and both are back (section 7).</li>
+  <li><span class="pill warn">says paid</span> when a player ticked "I've paid" themselves, and "Wants to pay cash face to face." with <b>Approve</b> / <b>Decline</b> under the name when a player asked for that.</li>
   <li><span class="pill warn">level 8</span> or <span class="pill warn">level unknown</span> next to someone who is outside the level range of the session (the range was changed after they joined, an organizer added them, or it is an organizer who joined).</li>
   <li><b>×</b> to remove someone (asks once; the toast offers <b>Undo</b> for ten seconds).</li>
   <li><b>Copy list</b>: the list as numbered text for WhatsApp.</li>
@@ -238,21 +239,32 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <section class="s" id="pay">
 <h2>7. Payments</h2>
 <div class="figs">
-  <figure class="wide"><img src="img/org-payments.png" alt="Payments section"><figcaption>Payments: totals, "Says paid" with one-tap confirmation, reminders.</figcaption></figure>
+  <figure class="wide"><img src="img/org-payments.png" alt="Payments section"><figcaption>Payments: totals, "Says paid" and "Wants to pay cash face to face" with one-tap answers, who still has to pay, who brings cash, reminders.</figcaption></figure>
+  <figure><img src="img/org-cash-request.png" alt="A request to pay cash, in the list"><figcaption>A player asked to pay cash: Approve or Decline under the name. Until you answer, both boxes are empty.</figcaption></figure>
+  <figure><img src="img/org-cash-approved.png" alt="The same rows after approving"><figcaption>Approved: the row shows the ticked <b>cash</b> box and nothing else.</figcaption></figure>
 </div>
 <ul>
-  <li>Tick <b>paid</b> next to a name in the list, or <b>Mark everyone paid</b> in Payments.</li>
+  <li>Tick <b>paid</b> next to a name in the list, or <b>Mark everyone paid</b> in Payments. Someone who brings cash gets a tick at <b>cash</b> instead (below).</li>
   <li>Players can tick <b>"I've paid"</b> on their own card after transferring. That does not count as paid yet: you see <span class="pill warn">says paid</span> next to the name and a "Says paid: …" banner in Payments with <b>Confirm</b>. Confirming sets paid.</li>
-  <li><b>Remind on WhatsApp</b> / <b>Copy reminder</b> / <b>Email reminder</b> address the people who still owe. Email only works for people with an email on file.</li>
-  <li>The totals (collected / outstanding) use the price from the session.</li>
+  <li><b>Remind on WhatsApp</b> / <b>Copy reminder</b> / <b>Email reminder</b> address the people who still owe and are not down for cash. Email only works for people with an email on file.</li>
+  <li>The totals (collected / outstanding) use the price from the session. Money that is promised in cash counts as outstanding until you tick paid.</li>
   <li>After "Mark as played" the session is under Previous sessions: open its entry there and keep ticking <b>paid</b> next to the names as the money comes in.</li>
 </ul>
-<div class="note">Payment information is organizer-only. Players see their own state ("Pay 8 € to Gürkan", "Paid? waiting for the organizer to confirm", "Paid") and nothing about others.</div>
+<h3>Cash face to face</h3>
+<p>For people who hand over the money at the session instead of transferring it.</p>
+<ul>
+  <li><b>You mark it:</b> tick <b>cash</b> next to the name in the list. That is your okay; nothing else is needed.</li>
+  <li><b>The player asks:</b> on their own card players can tick <b>"I will pay cash face to face"</b>. That does not count yet. You see "Wants to pay cash face to face." under the name with <b>Approve</b> and <b>Decline</b>, and a "Wants to pay cash face to face: …" banner in Payments with <b>Approve</b> for all of them. Approving ticks <b>cash</b>. Declining tells the player "Cash face to face was not approved. Please pay ahead."; they can ask again or transfer.</li>
+  <li><b>What your okay does:</b> the person is taken by "Generate roster" like someone who has paid (section 8), is left out of the reminders, and is listed under "Cash face to face" in Payments. The player reads "Cash face to face · approved".</li>
+  <li><b>One box at a time:</b> with <b>cash</b> ticked the <b>paid</b> box is hidden, and the other way round. When the money arrives, take the tick off <b>cash</b> and tick <b>paid</b>. "Mark everyone paid" also takes the people down for cash along, and so does <b>paid</b> under Previous sessions after the game, where a <span class="pill warn">cash</span> label shows who still owes it.</li>
+  <li>If you untick <b>paid</b> for someone "Mark everyone paid" or a confirmed "I've paid" had covered, the row goes back to <b>cash</b>: the mark was kept underneath.</li>
+</ul>
+<div class="note">Payment information is organizer-only. Players see their own state ("Pay 8 € to Gürkan", "Paid? waiting for the organizer to confirm", "Cash face to face? waiting for an organizer to approve", "Cash face to face · approved", "Paid") and nothing about others.</div>
 </section>
 
 <section class="s" id="roster">
 <h2>8. Roster and teams</h2>
-<p>The roster is made from <b>players who have paid</b>, in list order, up to the roster count. Unpaid people in the playing group show up as "not in the roster" so you notice.</p>
+<p>The roster is made from <b>players who have paid</b> and <b>players who are down for cash face to face with an organizer's okay</b> (the ticked <b>cash</b> box), in list order, up to the roster count. What a player says alone does not count: neither "I've paid" nor a request to pay cash that nobody approved. Everyone else in the playing group shows up as "not in the roster" so you notice, and you can still put anyone in by hand.</p>
 <ol class="steps">
   <li><b>Courts.</b> Tap "Generate roster" and say how many courts of each kind (2v2 = 4 players, 3v3 = 6, 4v4 = 8, 5v5 = 10). The total has to be exactly the roster count, otherwise "Generate teams" stays disabled and the message says how far off you are. The page suggests a split for you.</li>
   <li><b>Generate.</b> Teams appear in the editor. "Regenerate" gives another variant; "Change courts" goes back to step 1.</li>
@@ -262,7 +274,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 </ol>
 <div class="figs">
   <figure><img src="img/org-courts-step.png" alt="Courts step"><figcaption>Step 1: the courts have to hold exactly the roster count.</figcaption></figure>
-  <figure><img src="img/org-roster-editor.png" alt="Roster editor"><figcaption>Step 2: the editor. Dashed chips haven't paid.</figcaption></figure>
+  <figure><img src="img/org-roster-editor.png" alt="Roster editor"><figcaption>Step 2: the editor. Dashed chips haven't paid; "· cash" pays cash face to face.</figcaption></figure>
   <figure><img src="img/org-roster-preview.png" alt="Preview and export"><figcaption>Preview, save, export.</figcaption></figure>
   <figure><img src="img/everyone-final-roster.png" alt="Final roster on the page"><figcaption>The saved roster as everyone sees it.</figcaption></figure>
 </div>
@@ -324,12 +336,12 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <h2>9. After the game</h2>
 <div class="figs">
   <figure class="wide"><img src="img/org-mark-played.png" alt="Mark as played"><figcaption>Mark as played: tick anyone who didn't show up.</figcaption></figure>
-  <figure class="wide"><img src="img/org-after-played.png" alt="The session under Previous sessions"><figcaption>Afterwards, under Previous sessions: paid and no-show boxes next to every name, Reopen, Delete.</figcaption></figure>
+  <figure class="wide"><img src="img/org-after-played.png" alt="The session under Previous sessions"><figcaption>Afterwards, under Previous sessions: paid and no-show boxes next to every name, "cash" next to who was down for cash and has not paid, Reopen, Delete.</figcaption></figure>
 </div>
 <ul>
   <li><b>Mark as played</b> closes joining and leaving, records the no-shows you tick, saves the teams if a draft was open, and moves the session to <b>Previous sessions</b> right away. Its card disappears for everyone; people who were on the list get a short notice. One organizer doing this is enough.</li>
   <li>The note that appears offers <b>"Start next week's"</b>: a copy with date + 7 days, the same time, place, roster and bench counts, price, note, levels and opening time (+7 days), created at once and selected, with the announcement ready.</li>
-  <li><b>Payments and no-shows after the game:</b> open the session under Previous sessions and tick <b>paid</b> / <b>no-show</b> next to the names. Nothing needs to be reopened for that.</li>
+  <li><b>Payments and no-shows after the game:</b> open the session under Previous sessions and tick <b>paid</b> / <b>no-show</b> next to the names. Nothing needs to be reopened for that. Who was down for cash face to face and is not ticked as paid carries a <span class="pill warn">cash</span> label there, so you see whose money you still expect.</li>
   <li><b>Reopen this session</b> (in its entry under Previous sessions) puts it back among the open sessions with its list, for example when you marked it too early or want to add someone. Mark it as played again when you are done.</li>
 </ul>
 </section>
@@ -340,7 +352,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <figure><img src="img/org-history.png" alt="Previous sessions and attendance stats"><figcaption>Previous sessions with the attendance table (organizer view includes the Late leave column).</figcaption></figure>
 </div>
 <ul>
-  <li>Each past session lists who played, who was on the bench, and the stored teams. Organizers have a <b>paid</b> and a <b>no-show</b> box next to every name, plus "Reopen this session" and "Delete this session…". Players see their own line marked "you" with their payment state.</li>
+  <li>Each past session lists who played, who was on the bench, and the stored teams. Organizers have a <b>paid</b> and a <b>no-show</b> box next to every name (and "cash" where cash is still expected), plus "Reopen this session" and "Delete this session…". Players see their own line marked "you" with their payment state.</li>
   <li>An entry that says "not marked as played" is a session that an earlier version replaced by a new one without marking it. It can be ticked and reopened like the others.</li>
   <li><b>Attendance so far</b> counts played / bench / no-show per person across all past sessions. Organizers also see <b>Late leave</b>: how often someone left the list in the last 3 hours before a start.</li>
   <li>Players see their own numbers on their account page ("Your record").</li>
@@ -352,7 +364,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <div class="figs">
   <figure><img src="img/org-activity-log.png" alt="Activity log"><figcaption>The activity log, filtered to organizer changes.</figcaption></figure>
 </div>
-<p>Every join, rejoin, leave, leave request and decision, "I've paid" note, registration, rename, account deletion, and every organizer action (add, remove, undo, paid, no-show, session created or changed with a diff, marked as played, reopened or deleted, teams saved, level changes and the one-time level conversion, rules between players added or removed) is written together with the change itself, so the log can't miss anything. "← Back to the list" stays at the top while you scroll.</p>
+<p>Every join, rejoin, leave, leave request and decision, "I've paid" note, request to pay cash face to face (asked, taken back, approved, not approved), registration, rename, account deletion, and every organizer action (add, remove, undo, paid, cash marks, no-show, session created or changed with a diff, marked as played, reopened or deleted, teams saved, level changes and the one-time level conversion, rules between players added or removed) is written together with the change itself, so the log can't miss anything. "← Back to the list" stays at the top while you scroll.</p>
 <ul>
   <li>Filter by session, by kind (Joins, Leaves, Organizer changes, Accounts) and by name; newest first; the latest 400 entries.</li>
   <li><b>Download CSV</b> exports what is currently filtered.</li>
@@ -432,7 +444,8 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <h2>14. What players see and do</h2>
 <div class="figs">
   <figure><img src="img/player-login.png" alt="Login page"><figcaption>Login with Google or email; "How it works" explains the rules.</figcaption></figure>
-  <figure><img src="img/player-card.png" alt="Player card"><figcaption>After joining: position, payment state, "I've paid", leave, calendar.</figcaption></figure>
+  <figure><img src="img/player-card.png" alt="Player card"><figcaption>After joining: position, payment state, "I've paid" and "I will pay cash face to face", leave, calendar.</figcaption></figure>
+  <figure><img src="img/player-cash-waiting.png" alt="Player card after asking to pay cash"><figcaption>After ticking "I will pay cash face to face": waiting for an organizer, with a way to take it back.</figcaption></figure>
   <figure><img src="img/player-leave-confirm.png" alt="Leave confirmation"><figcaption>Leaving asks for confirmation and explains the 3-hour rule.</figcaption></figure>
   <figure><img src="img/player-account.png" alt="Account page"><figcaption>Account page: name, level, password, own record, delete account.</figcaption></figure>
   <figure><img src="img/player-level-warning.png" alt="Level warning"><figcaption>A session that is not open to the player's level: the card says so and explains why, instead of the Join button.</figcaption></figure>
@@ -443,7 +456,8 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <li>The card of each open session is at the top; with several open sessions they pick one there. A card shows the state of that session and where they stand in it. They can be on the list of more than one.</li>
   <li>"Your level" is shown under the status line. For a session that is limited to certain levels the card says who it is for, and a player outside the range gets a warning that names the range and the own level instead of the Join button; the card is then headed "Not for your level". Someone without a level reads "Your level is not set yet": if the level questions are still open to them (their answer could not be saved and they went on without a level), the warning has a button to the questions; if they answered before and an organizer set them back to Unknown, it tells them to ask an organizer. Organizers are not held to the range: they get the usual Join button, with a line that says so.</li>
   <li>Players see name, position and registration time for everyone, plus "wants to leave" markers and no-shows after a game. They do not see emails or who has paid.</li>
-  <li>The page tells them what happens to them: joined, moved up from the bench, marked paid, let go, kept, removed, list full, sign-ups open, session marked as played (with a short buzz on phones). The browser tab shows their position.</li>
+  <li>Paying: after a transfer they tick "I've paid"; if they bring cash they tick "I will pay cash face to face". Both are notes to the organizers and count only once an organizer confirms the payment or approves the cash (section 7). One of the two can be open at a time, and each can be taken back.</li>
+  <li>The page tells them what happens to them: joined, moved up from the bench, marked paid, cash approved or not approved, let go, kept, removed, list full, sign-ups open, session marked as played (with a short buzz on phones). The browser tab shows their position.</li>
   <li>Under Previous sessions their own line is marked "you", with "paid" or "payment open".</li>
   <li>Calendar links (Google Calendar, .ics) are on their card; the map snippet under the band and "Map ↗" open the place in Google Maps.</li>
 </ul>
@@ -466,10 +480,10 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <table>
 <tr><th>Who</th><th>Can</th></tr>
 <tr><td>Anyone</td><td>See the list, the final roster, previous sessions and attendance (without payment info).</td></tr>
-<tr><td>Logged-in player</td><td>Answer the level questions once, join each open session once (when it is open, not full, and their level fits it), ask to leave or leave in the 3-hour window, take a request back, rejoin at the back, tick "I've paid", change own name and password, see own record, delete own account.</td></tr>
-<tr><td>Organizer</td><td>Everything above, plus: join a session whatever its level range (the sizes of the list and the bench still count), sessions, announcement, add and remove people, undo, decide leave requests, paid and no-show marks (also in Previous sessions), everyone's level, rules between players, roster and teams, mark as played, reopen, history teams, activity log, settings.</td></tr>
+<tr><td>Logged-in player</td><td>Answer the level questions once, join each open session once (when it is open, not full, and their level fits it), ask to leave or leave in the 3-hour window, take a request back, rejoin at the back, tick "I've paid", ask to pay cash face to face (and take that back), change own name and password, see own record, delete own account.</td></tr>
+<tr><td>Organizer</td><td>Everything above, plus: join a session whatever its level range (the sizes of the list and the bench still count), sessions, announcement, add and remove people, undo, decide leave requests, paid and no-show marks (also in Previous sessions), cash face to face (mark it, approve or decline a request), everyone's level, rules between players, roster and teams, mark as played, reopen, history teams, activity log, settings.</td></tr>
 </table>
-<p class="small muted">These limits are enforced by the server (Firebase security rules), not only by the page. Times are stamped by the server, so the order of the list and the opening time cannot be gamed with a device clock. A player's level can be stored by the player exactly once (the result of the level questions, a number from 1 to 10, together with the server's time); after that only organizers can change it. A player's sign-up outside a session's level range is refused by the server even if someone bypasses the page.</p>
+<p class="small muted">These limits are enforced by the server (Firebase security rules), not only by the page. Times are stamped by the server, so the order of the list and the opening time cannot be gamed with a device clock. A player's level can be stored by the player exactly once (the result of the level questions, a number from 1 to 10, together with the server's time); after that only organizers can change it. A player's sign-up outside a session's level range is refused by the server even if someone bypasses the page. Likewise a player can only <i>ask</i> for cash face to face: the approval, like the paid mark, can be written by organizers only.</p>
 </section>
 
 <section class="s" id="trouble">
@@ -477,7 +491,9 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <table>
 <tr><th>You see</th><th>What it means</th></tr>
 <tr><td>"Firebase refused this change. Are you signed in as an organizer?"</td><td>Your account is not on the organizer list.</td></tr>
-<tr><td>"Firebase refused this change. If the page was updated recently, publish the current firestore.rules…" (organizers), or "The security rules may be out of date; tell the organizer." (a new sign-up)</td><td>The database rules in the Firebase console are older than the page. Publish the current <code>firestore.rules</code> (section 18). Until then new sign-ups and level changes are refused; joining, leaving and payments keep working.</td></tr>
+<tr><td>"Firebase refused this change. If the page was updated recently, publish the current firestore.rules…" (organizers), or "The security rules may be out of date; tell the organizer." (a new sign-up, or a player who ticks "I will pay cash face to face")</td><td>The database rules in the Firebase console are older than the page. Publish the current <code>firestore.rules</code> (section 18). Until then the newest things are refused (for version 2.3: a player's request to pay cash); joining, leaving, "I've paid" and everything organizers do keep working.</td></tr>
+<tr><td>Someone is missing from the generated teams</td><td>"Generate roster" takes people who are ticked as <b>paid</b> or as <b>cash</b>. A player who only said "I've paid" or only asked to pay cash is not taken until you confirm or approve. Tick the box and tap "Regenerate", or put the player in by hand.</td></tr>
+<tr><td>I ticked "cash" and the "paid" box is gone</td><td>That is intended: a row shows one answer. Take the tick off <b>cash</b> and both boxes are back; then tick <b>paid</b>.</td></tr>
 <tr><td>"Your level could not be saved: this page is newer than the database rules…" (after the level questions)</td><td>Version 2.1 needs the rules of 26 November 2026 (section 18). Until they are published the player taps "Continue without a level" and uses the page as Unknown; the questions come back at the next visit.</td></tr>
 <tr><td>A player says the level from the questions is wrong</td><td>Change it on the Players page; that is what it is for. Players answer only once, so they cannot redo the questions themselves.</td></tr>
 <tr><td>Someone who has played with you for years is asked the level questions</td><td>They had no level yet. One minute of answers fixes it for good; or set their level on the Players page before their next visit and they are not asked.</td></tr>
@@ -512,6 +528,13 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
   <li><b>Then the page goes live.</b> The status line shows the new build once it is there.</li>
 </ol>
 <table>
+<tr><th>Version 2.3 (build v32)</th><th></th></tr>
+<tr><td>Needs</td><td>The rules of 27 November 2026. They add one thing: a player may set, and take back, the request "I will pay cash face to face" on the own sign-up (the server's time, nothing else in the same write), with a line in the activity log. The approval itself is written by organizers, which the rules have always allowed. Everything else is unchanged, so the 2.2 page keeps working with them.</td></tr>
+<tr><td>If the page goes live before the rules</td><td>A player who ticks "I will pay cash face to face" gets "Firebase refused this. The security rules may be out of date; tell the organizer." and nothing is stored. The <b>cash</b> box of organizers works already, and so does everything else.</td></tr>
+<tr><td>What it does to existing data</td><td>Nothing by itself: opening the page writes nothing. A sign-up gets a cash mark when an organizer ticks it, and the time of a request when its player asks. Existing sign-ups have neither and simply show both boxes empty. Paid marks, "I've paid" notes, lists, teams and past sessions stay as they are.</td></tr>
+<tr><td>Phones that have not reloaded yet</td><td>Keep working on 2.2, which knows nothing about cash: a person down for cash looks unpaid there, "Generate roster" on such a page takes paid people only, and its reminders include them. The page reloads itself once, so this lasts a moment.</td></tr>
+</table>
+<table>
 <tr><th>Version 2.2 (builds v30 and v31)</th><th></th></tr>
 <tr><td>Needs</td><td>No new rules: the rules of 26 November 2026 stay as they are. Only the page changes. That also holds for build v31 (organizers join whatever the level range): the rules have always let an organizer write any sign-up; the level check is in the part for players.</td></tr>
 <tr><td>What it does to existing data</td><td>Nothing. Dragging changes the same draft that tapping changes, on the organizer's device, and saved teams have the same form as before.</td></tr>
@@ -534,9 +557,10 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 
 <section class="s" id="changelog">
 <h2>19. Changelog</h2>
-<p>The status line at the top of the page shows the version people see and, in brackets, the build: <b>Live · 2.2 (v31)</b>. The build number goes up with every deployment, so you can tell at a glance whether a change is live. The page reloads itself once when a newer build is published. The <a href="../docs/changelog-1.0.pdf">1.0 changelog with screenshots (PDF)</a> covers builds v11 to v16 in detail.</p>
+<p>The status line at the top of the page shows the version people see and, in brackets, the build: <b>Live · 2.3 (v32)</b>. The build number goes up with every deployment, so you can tell at a glance whether a change is live. The page reloads itself once when a newer build is published. The <a href="../docs/changelog-1.0.pdf">1.0 changelog with screenshots (PDF)</a> covers builds v11 to v16 in detail.</p>
 <table>
 <tr><th>Build</th><th>Date</th><th>What changed</th></tr>
+<tr><td>v32 · <b>2.3</b></td><td>27 Nov 2026</td><td>Version 2.3. <b>Cash face to face</b> as a second way to settle the fee. Organizers have a <b>cash</b> box next to the <b>paid</b> box in the list ("will be paid cash face to face"); a row shows one answer, so with one box ticked the other is hidden until the tick is taken off again. Players can tick <b>"I will pay cash face to face"</b> on their card; that is a request, and an organizer approves or declines it in the list or in Payments. <b>"Generate roster" takes who has paid and who is down for cash with an organizer's okay</b>; a request that is not approved counts as little as "I've paid" without the organizer's tick, and everyone can still be put in by hand. In the editor these players carry "· cash"; the reminders leave them out; Payments lists them under "Cash face to face"; under Previous sessions a "cash" label shows who still owes it. Every step is in the activity log. Needs the rules of 27 November 2026 (section 18).</td></tr>
 <tr><td>v31 · <b>2.2</b></td><td>27 Nov 2026</td><td><b>Organizers can join any session, whatever their level.</b> The level range of a session is for players: an organizer outside it, or without a level, gets the usual Join button and the line "As an organizer you can join anyway." instead of "Not for your level". Everything else about joining is the same for organizers as for everyone: a spot on the list while there is one, then the bench, nothing when both are full, and not before sign-ups open. The session form says so where the range is set. No new rules.</td></tr>
 <tr><td>v30 · <b>2.2</b></td><td>27 Nov 2026</td><td>Version 2.2. <b>Drag and drop in the roster editor:</b> drag a player onto another player and the two swap; onto a team and the player moves there; onto "Take out of the roster" and the player is out. A player from "Not in the roster" can be dragged onto a team, or onto a player to take that place. With a mouse just drag; on a phone press and hold for a moment first (a quick swipe still scrolls the page). The spot a player would land on is marked while you drag, the page scrolls near its top and bottom edge, and rules between players are checked after every drop. Tapping works as before. Nothing changes in the rules or the data.</td></tr>
 <tr><td>v29 · <b>2.1</b></td><td>26 Nov 2026</td><td>The card of a session that is not open to a player is headed "Not for your level" (or "Your level is not set yet") instead of "Join this session" with a count of free spots or a countdown. Someone without a level who can still answer the level questions (an organizer who tapped "Not now") is pointed to the questions, with a button, instead of being told to ask an organizer. Nothing changes in the rules or the data.</td></tr>
@@ -565,7 +589,7 @@ footer{color:var(--muted); font-size:13px; margin-top:24px}
 <tr><td>—</td><td>30 Oct 2026</td><td>First version of the sign-up page.</td></tr>
 </table>
 <a class="back" href="../">← Back to the page</a>
-<footer>Organizer guide for version 2.2 · updated 27 Nov 2026 (build v31)</footer>
+<footer>Organizer guide for version 2.3 · updated 27 Nov 2026 (build v32)</footer>
 </section>
 </div>
 </body>
