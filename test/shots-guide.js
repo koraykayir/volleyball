@@ -1,4 +1,4 @@
-// Screenshots for the organizer guide (demo page, 2x). Build v30 (first written for v28): session cards, the level questions, Turkish,
+// Screenshots for the organizer guide (demo page, 2x). Build v31 (first written for v28): session cards, the level questions, Turkish,
 // levels in four groups, Players page, rules between players, a player being dragged in the roster editor.
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { SV, PICKS_FOR, pickFast } = require('./sv.js');

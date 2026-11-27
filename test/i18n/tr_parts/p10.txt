@@ -1,0 +1,2 @@
+751: Organizatör olarak yine de katılabilirsin.
+752: <b>{0}</b> katılabilir{1}{2} Organizatörler her zaman katılabilir; "Listeye ekle" ile yine de istediğin kişiyi kendin ekleyebilirsin.

@@ -162,3 +162,41 @@ There is no order to keep for this release: only the page changes.
   phone. A preview of this build is there for that before anything goes live.
 - Firebase security rules run only on Google's servers. This version does not touch them.
 - Real Google sign-in and the QR library from the CDN are outside the sandbox, as before.
+
+## Build v31 · 27 November 2026
+
+**Organizers can join any session, whatever its level range.** The range of a session is for players. Before, an
+organizer whose level was outside it (or not set) read "Not for your level" like everyone else. The sizes of the
+list and the bench and the opening time count for organizers as before.
+
+Nothing changes in the database rules or in the data. The rules have always let an organizer write any sign-up
+(the level check sits in the part for players), so the block for organizers was in the page only.
+
+**36 suites, 1,282 checks, 0 failures.** New suite run34 (36 checks), on the stand-in with the rules that are live:
+
+- **What they see.** An organizer with a level outside the range and one without a level get the usual join card
+  ("Join this session", the free spots, the Join button) with one more line: "As an organizer you can join
+  anyway." The session cards at the top name the range and do not say "Not for your level". A player outside the
+  range, a player without a level and a player inside it see what they saw before.
+- **Players are held back as before**, also by the rules when they write past the page.
+- **Joining.** The organizer's own entry, written by himself, accepted by the rules and logged as a join. The
+  list marks him for organizers as outside the range, like anyone who is on it and outside.
+- **Slots count.** With two spots and one bench place: the second organizer is offered the bench and lands on it,
+  no spot is made for him. The third finds list and bench full: the button is off, and asking the page anyway
+  writes nothing. When someone is taken off the list, people move up in the order they joined, organizer or not.
+  An organizer who is off the list and joins again goes to the back of the queue.
+- **The opening time counts.** A session that opens in an hour shows an organizer "Not open yet" and the button
+  that waits.
+- **The session form** says "Organizers can always join" where the range is set, and still lists who is on the
+  list but outside the range.
+- **Turkish** for both new texts. **A phone on build v30** shows the organizer the old block until it reloads, and
+  shows an entry made from the new page like any other. **The demo organizer**, who has no level, joins a demo
+  session limited to levels 7 to 10 and lands on the bench because the list is full.
+
+Changed in the older suites, and why:
+
+- run25 and run31 used an organizer without a level to show the warning of a session that is limited to levels.
+  That organizer now gets the Join button, which both suites check instead. The warning with the button to the
+  level questions (build v29) is shown with a player who went on without a level (run31, two more checks).
+- run30 expects v31 and run34 among the files; run14final expects the guide of v31 (one more check).
+- The pictures of the guide are unchanged.

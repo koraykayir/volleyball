@@ -249,6 +249,8 @@ module.exports = {
  "Your spot goes to the next person{0} right away.": "Yerin hemen{0} sıradaki kişiye geçer.",
  "on the bench": "yedek listesinde",
  "An organizer has to confirm this{0} You keep your spot until they confirm.": "Bunu bir organizatörün onaylaması gerekiyor{0} Onaylanana kadar yerin sende kalır.",
+ "As an organizer you can join anyway.": "Organizatör olarak yine de katılabilirsin.",
+ "<b>{0}</b> can join{1}{2} Organizers can always join, and you can still add anyone yourself with \"Add to list\".": "<b>{0}</b> katılabilir{1}{2} Organizatörler her zaman katılabilir; \"Listeye ekle\" ile yine de istediğin kişiyi kendin ekleyebilirsin.",
  "until {0} (3 hours before the start). After that you can leave right away.": ", şu saate kadar: {0} (başlangıçtan 3 saat önce). Ondan sonra hemen ayrılabilirsin.",
  "<b>Leave the list?</b> {0}": "<b>Listeden ayrılmak istiyor musun?</b> {0}",
  "No, stay": "Hayır, kalıyorum",

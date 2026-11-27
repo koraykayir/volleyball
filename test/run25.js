@@ -83,7 +83,7 @@ const google = async (page, email, name) => { await page.click('.status [data-ac
   check('Fay (answered the questions once, set back to Unknown): heading "Your level is not set yet"; no button to the questions, an organizer has to set it', cFay.h3.join('|') === 'Your level is not set yet' && !/Join this session/.test(cFay.text) && !/spots? left/.test(cFay.text) && !cFay.btn && !/Answer the 10/.test(cFay.text), cFay);
   check('Fay: refused by the rules as well (the old self-chosen level 3 does not count)', (await direct(dev.Fay, 'uFay', 'Fay')) === 'permission-denied');
   check('Eve (10): warning with her level', /your level is 10 · Advanced/.test(await dev.Eve.textContent('.lvwarn')));
-  check('the organizer (own level not set) gets the same warning on the own card', /your level has not been set/.test(await org.textContent('.lvwarn')));
+  check('the organizer (own level not set) is not held to the range (v31): the Join button and the line for organizers, no warning', !(await org.$('.lvwarn')) && !!(await org.$('[data-act="join"]')) && /As an organizer you can join anyway\./.test(await org.textContent('.lvfor')), await org.textContent('.lvfor').catch(() => null));
 
   // ---- 3. allow unknown levels
   await org.check('#evLvUnknown'); await sleep(150);
