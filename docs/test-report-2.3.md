@@ -214,8 +214,13 @@ can prove. The SDK's own checks on the data were not on that list, and they shou
   place. What a suite seeds is checked the same way, so a suite cannot start from data the database could not hold.
 - **Compared with the real SDK.** `firebase` 10.12.2 from npm, the version the page loads, used offline (a batch
   checks its data without sending anything). It refuses the old form with the exact message from the live page and
-  accepts the new one. On 22 kinds of data, valid and invalid, the stand-in and the SDK give the same verdict in
-  the same words, except for how an empty field name is printed.
+  accepts the new one. Before build v33 went live this was compared by hand on 22 kinds of data. Since then the
+  comparison is part of run36: 3,000 generated shapes (lists, maps, odd field names, undefined, functions, the
+  special values; set, merge and update), and the stand-in and the SDK give the same verdict and the same words
+  every time. Getting there took three corrections of the stand-in, all in refusals this page never triggers: the
+  wording for `delete()` inside a list, `delete()` deeper down in a merge (the SDK accepts it), and the rules for
+  field names and for paths in `update()`. One thing the stand-in does not model, a dotted path in `update()`; it
+  refuses that with a message of its own.
 
 ## What the stricter stand-in found
 
@@ -229,7 +234,12 @@ held:
 
 ## Result
 
-**38 suites, 1,399 checks, 0 failures** (run36 is new with 26 checks; run30 has two more, run14final one more).
+**38 suites, 1,399 checks, 0 failures** when build v33 went live (run36 was new with 26 checks; run30 had two
+more, run14final one more). With the comparison against the real SDK added to run36 afterwards (three more checks,
+no change to the page): **38 suites, 1,402 checks, 0 failures.**
+
+In that second complete run one check of run30 failed on its own expectation (it looks for a line of the stand-in's
+source, in which a name had changed). It was corrected and run30 was run again.
 
 In the complete run one check of run14final failed on its own expectation: it still looked for the heading "Version 2.3
 (build v32)" in the guide, which now reads "builds v32 and v33". The expectation was corrected, and run14final and
@@ -240,6 +250,9 @@ run30 were run again on the same page.
 - **The stand-in's own checks** (7): the old form is refused in the words Koray saw; the new form and deeper
   mixes of maps and lists are accepted; the other refusals carry the SDK's wording; seeds are checked; the checks
   can be switched off on purpose.
+- **The real SDK** (3, added after going live): it refuses the teams as build v32 sent them and accepts them as
+  this build sends them; on 3,000 generated shapes it and the stand-in agree in every verdict, and in every word
+  of every refusal.
 - **Build v32, reproduced** (2): "Generate teams" works, "Save teams" is refused with the message from the live
   page, nothing is written, players see no teams, and the draft is still there to share.
 - **This build** (14): generate, preview, save: no red box, "Teams saved", the button reads "Saved". The session

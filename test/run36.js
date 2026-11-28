@@ -8,9 +8,11 @@
 // refuses what the SDK refuses (fakefirebase.js: checkData), and teams are stored as a list of maps
 // ({ teams: [{ p: [names] }, …], b, c }) and read back into the page's shape at the edge of the Firebase backend.
 //
-// A. the stand-in refuses what the SDK refuses, in the SDK's words   B. build v32 (live when the bug was found): the
-// bug, reproduced   C. this build: generate, save, read, edit, a fresh device, played, Previous sessions, reopen
-// D. a save that fails for another reason   E. a v32 page next to teams stored in the new shape
+// A. the stand-in refuses what the SDK refuses, in the SDK's words; and, where the real SDK is installed next to
+// playwright (npm install firebase@10.12.2), the two are compared on a few thousand generated shapes of data
+// B. build v32 (live when the bug was found): the bug, reproduced   C. this build: generate, save, read, edit, a
+// device without the draft, played, Previous sessions, reopen   D. a save that fails for another reason
+// E. a v32 page next to teams stored in the new shape
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { SV } = require('./sv.js');
 const fs = require('fs'); const path = require('path');
@@ -45,6 +47,42 @@ const errBox = page => page.evaluate(() => { const e = document.querySelector('.
 const editorTeams = page => page.evaluate(() => [...document.querySelectorAll('.team[data-team]')].map(t => [...t.querySelectorAll('.chip[data-act="roster-chip"]')].map(c => c.textContent.trim())));
 // the section "Final roster" that everybody sees, not the editor or its preview
 const shownTeams = page => page.evaluate(() => { const s = [...document.querySelectorAll('section')].find(x => { const h = x.querySelector(':scope > h2.sec'); return h && /^Final roster/.test(h.textContent.trim()); }); return s ? [...s.querySelectorAll('.court .team')].map(t => [...t.querySelectorAll('.chip')].map(c => c.textContent.trim())) : []; });
+// ---- data for the comparison with the real SDK: values described in JSON, with markers for what JSON cannot say. Both sides
+//      build the same value from a description and answer "accepted" or with the message of the refusal.
+const SHARED = `
+function build(d, T) {
+  if (d === null || typeof d !== 'object') return d;
+  if (Array.isArray(d)) return d.map(x => build(x, T));
+  if ('$list' in d) return d.$list.map(x => build(x, T));
+  if ('$map' in d) { const o = {}; Object.keys(d.$map).forEach(k => { o[k] = build(d.$map[k], T); }); return o; }
+  if ('$date' in d) return new Date(86400000); if ('$ts' in d) return T.ts(d.$ts); if ('$undef' in d) return undefined; if ('$fn' in d) return function () {}; if ('$mapobj' in d) return new Map(); if ('$nan' in d) return NaN;
+  if ('$server' in d) return T.server(); if ('$del' in d) return T.del(); if ('$union' in d) return T.union(d.$union.map(x => build(x, T))); if ('$remove' in d) return T.remove(d.$remove.map(x => build(x, T)));
+  throw new Error('odd description');
+}
+function answers(cases, fsx, T) {
+  const ref = fsx.collection('sessions').doc('2026-11-28'); const quiet = p => { if (p && p.catch) p.catch(() => {}); };
+  return cases.map(c => { try { const data = {}; Object.keys(c.data).forEach(k => { data[k] = build(c.data[k], T); });
+      if (c.op === 'batch.set') fsx.batch().set(ref, data); else if (c.op === 'batch.merge') fsx.batch().set(ref, data, { merge: true }); else if (c.op === 'batch.update') fsx.batch().update(ref, data);
+      else if (c.op === 'doc.set') quiet(ref.set(data)); else if (c.op === 'doc.merge') quiet(ref.set(data, { merge: true })); else quiet(ref.update(data));
+      return 'accepted'; } catch (e) { return e.message; } });
+}`;
+function makeCases(count, seed) {
+  let a = seed; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const LEAVES = [null, true, false, 0, 1.5, -3, '', 'x', 'Ana', { $date: 1 }, { $ts: 5 }, { $undef: 1 }, { $fn: 1 }, { $mapobj: 1 }, { $nan: 1 }, { $server: 1 }, { $del: 1 }, { $union: ['a', 'b'] }, { $remove: ['a'] }, { $union: [['a']] }, { $union: [{ $undef: 1 }] }];
+  const KEYS = ['a', 'b', 'name', 'roster', 't', 'p', '', 'a.b', '~x', '__x__', 'x/y', 'a..b', '.a', 'ü ö', '[0]', 'x*'];
+  const OPS = ['batch.set', 'batch.merge', 'batch.update', 'doc.set', 'doc.merge', 'doc.update']; const pick = l => l[Math.floor(rnd() * l.length)];
+  const gen = depth => { const r = rnd(); if (depth <= 0 || r < 0.42) return pick(LEAVES);
+    if (r < 0.72) { const n = Math.floor(rnd() * 3); const o = []; for (let i = 0; i <= n; i++) o.push(gen(depth - 1)); return { $list: o }; }
+    const n = Math.floor(rnd() * 3); const o = {}; for (let i = 0; i <= n; i++) o[pick(KEYS)] = gen(depth - 1); return { $map: o }; };
+  const L = x => ({ $list: x }), M = x => ({ $map: x }); const out = [];
+  // by hand first: what this page writes, and what it wrote up to build v32
+  [{ roster: M({ t: L([L(['Ana', 'Ben']), L(['Cem', 'Dia'])]), b: L([]), c: L(['2v2']) }) }, { roster: M({ teams: L([M({ p: L(['Ana', 'Ben']) }), M({ p: L(['Cem', 'Dia']) })]), b: L([]), c: L(['2v2']) }) },
+    { summary: M({ attendees: L([M({ key: 'k', uid: '', name: 'Ana', paid: true, noshow: false, guestOf: '', cash: true })]) }) }, { status: 'played', playedAt: { $server: 1 }, summary: M({ attendees: L([]) }) },
+    { cash: true, cashAskedAt: { $del: 1 }, cashDeclinedAt: { $del: 1 } }, { cashAskedAt: { $server: 1 } }, { lvl: { $del: 1 } }, { currentSessionIds: { $union: ['2026-11-28'] } }, { currentSessionIds: L([]) }, { roster: null }, { note: { $undef: 1 } },
+    { a: L([L([])]) }, { a: L([M({ q: L([L([1])]) })]) }, { a: M({ b: M({ c: L([1, M({ d: L([2]) })]) }) }) }].forEach(d => OPS.forEach(op => out.push({ op, data: d })));
+  while (out.length < count) { const n = 1 + Math.floor(rnd() * 3); const d = {}; for (let i = 0; i < n; i++) d[pick(KEYS)] = gen(3); out.push({ op: pick(OPS), data: d }); }
+  return out;
+}
 // a list directly inside a list, anywhere in a value
 const nested = v => Array.isArray(v) ? v.some(x => Array.isArray(x) || nested(x)) : v && typeof v === 'object' ? Object.values(v).some(nested) : false;
 
@@ -80,6 +118,26 @@ const nested = v => Array.isArray(v) ? v.some(x => Array.isArray(x) || nested(x)
     check('stand-in: the server\'s time and delete() are accepted where Firestore takes them (top level; delete in an update or a merge) and refused elsewhere (inside a list; delete deeper down or in a plain set)', R.tsTop === 'accepted' && /serverTimestamp\(\) is not currently supported inside arrays/.test(R.tsList) && R.delTop === 'accepted' && R.delMerge === 'accepted' && /can only appear at the top level of your update data/.test(R.delDeep) && /cannot be used with set\(\) unless you pass \{merge:true\}/.test(R.delSet), [R.tsTop, R.tsList, R.delTop, R.delDeep, R.delSet, R.delMerge]);
     check('stand-in: plain values, dates, timestamps and arrayUnion are accepted; a Map object, a function and a list as the whole data are refused', R.dates === 'accepted' && R.union === 'accepted' && /a custom Map object/.test(R.mapObj) && /a function/.test(R.fn) && /Data must be an object/.test(R.list), [R.dates, R.union, R.mapObj, R.fn, R.list]);
     check('stand-in: a suite cannot seed what Firestore could not hold either; the checks can be switched off on purpose (window.__fakeLoose)', R.seed.includes(NESTED) && R.loose === 'accepted', [R.seed, R.loose]);
+    // ---- the same questions to the real SDK (the version the page loads), offline: a batch checks its data at the call and sends nothing
+    const SDK = ['/opt/npm-tools/node_modules/firebase', path.join(__dirname, 'node_modules', 'firebase')].find(d => fs.existsSync(path.join(d, 'package.json')));
+    const pageVer = (fs.readFileSync(SRC, 'utf8').match(/FB_VERSION = '([^']+)'/) || [])[1];
+    if (!SDK) console.log('note the real Firebase SDK is not installed here (cd /opt/npm-tools && npm install firebase@' + pageVer + '): the comparison with it was skipped');
+    else {
+      const N = 3000; const cases = makeCases(N, 20261128); const sdkVer = JSON.parse(fs.readFileSync(path.join(SDK, 'package.json'), 'utf8')).version;
+      const script = path.join(__dirname, 'fb36sdk.js');
+      fs.writeFileSync(script, "const firebase = require(" + J(path.join(SDK, 'compat', 'app')) + "); require(" + J(path.join(SDK, 'compat', 'firestore')) + ");\n" + SHARED + "\nfirebase.initializeApp({ apiKey: 'k', projectId: 'volley-check', appId: '1' }); const fsx = firebase.firestore(); const FV = firebase.firestore.FieldValue;\n" +
+        "const T = { server: () => FV.serverTimestamp(), del: () => FV.delete(), union: l => FV.arrayUnion(...l), remove: l => FV.arrayRemove(...l), ts: ms => firebase.firestore.Timestamp.fromMillis(ms) };\n" +
+        "const cases = JSON.parse(require('fs').readFileSync(0, 'utf8')); process.stdout.write(JSON.stringify(answers(cases, fsx, T)), () => process.exit(0));\n");
+      const real = JSON.parse(require('child_process').execFileSync(process.execPath, [script], { input: J(cases), maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'] }).toString());
+      await page.evaluate('(() => {' + SHARED + '; window.__answers = answers; })()');
+      const port = await page.evaluate(cases => { const FV = firebase.firestore.FieldValue; const f = window.__fake; return window.__answers(cases, firebase.firestore(), { server: () => FV.serverTimestamp(), del: () => FV.delete(), union: l => FV.arrayUnion(...l), remove: l => FV.arrayRemove(...l), ts: ms => new f.Timestamp(ms) }); }, cases);
+      let verdict = 0, words = 0, dotted = 0; const ex = [];
+      for (let i = 0; i < N; i++) { if (/^The stand-in does not model dotted paths/.test(port[i])) { dotted++; continue; } if ((real[i] === 'accepted') !== (port[i] === 'accepted')) { verdict++; if (ex.length < 4) ex.push([cases[i].op, J(cases[i].data).slice(0, 140), real[i], port[i]]); } else if (real[i] !== port[i]) { words++; if (ex.length < 4) ex.push([cases[i].op, J(cases[i].data).slice(0, 140), real[i], port[i]]); } }
+      const refused = real.filter(x => x !== 'accepted').length;
+      check('real SDK (firebase ' + sdkVer + ', the version the page loads): it refuses the teams as build v32 sent them with the message from the live page, and accepts them as this build sends them', sdkVer === pageVer && real[2] === 'Function WriteBatch.update() called with invalid data. Nested arrays are not supported (found in document sessions/2026-11-28)' && real[8] === 'accepted' && cases[2].op === 'batch.update' && cases[8].op === 'batch.update' && 't' in cases[2].data.roster.$map && 'teams' in cases[8].data.roster.$map, [sdkVer, pageVer, real[2], real[8]]);
+      check('real SDK and stand-in, ' + N + ' generated shapes of data (lists, maps, odd field names, undefined, functions, the special values; set, merge and update on batches and documents): the same verdict every time, ' + refused + ' refusals', verdict === 0 && refused > 500 && real.length === N && port.length === N, ex);
+      check('… and the same words in every refusal. ' + dotted + ' shapes with a dotted path in update() are not modelled by the stand-in, which says so instead of storing something Firestore would not', words === 0 && dotted > 0 && dotted < N / 10, ex);
+    }
     await ctx.close();
   }
 

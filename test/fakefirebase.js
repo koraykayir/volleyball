@@ -19,28 +19,41 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
   // live. Why this is here: up to build v32 the teams were stored as a list of lists. The stand-in took that, Firestore
   // does not ("Nested arrays are not supported"), so saving teams failed on the real database only (found 28 Nov 2026).
   // A suite can switch the checks off with window.__fakeLoose = true, to stand in for the old behaviour.
-  function invalidData(fn, why, docPath, field) { const e = new Error('Function ' + fn + '() called with invalid data. ' + why + ' (found' + (field ? ' in field ' + field : '') + ' in document ' + docPath + ')'); e.code = 'invalid-argument'; e.name = 'FirebaseError'; return e; }
-  function checkData(fn, docPath, data, kind) {
+  // (compared with the real SDK, firebase 10.12.2, on several thousand generated shapes: same verdict and same words; run36)
+  const fieldStr = segs => segs.map(x => { x = x.replace(/\\/g, '\\\\').replace(/`/g, '\\`'); return /^[_a-zA-Z][_a-zA-Z0-9]*$/.test(x) ? x : '`' + x + '`'; }).join('.');
+  // segs: the path of the field as a list of names, or null where the SDK names none (inside a list)
+  function invalidData(fn, why, docPath, segs) { const e = new Error('Function ' + fn + '() called with invalid data. ' + why + ' (found' + (segs && segs.length ? ' in field ' + fieldStr(segs) : '') + ' in document ' + docPath + ')'); e.code = 'invalid-argument'; e.name = 'FirebaseError'; return e; }
+  function checkData(fn0, docPath, data, kind) {
     if (window.__fakeLoose) return;
-    if (data === null || typeof data !== 'object' || Array.isArray(data) || data instanceof Timestamp) throw invalidData(fn, 'Data must be an object, but it was: ' + (Array.isArray(data) ? 'an array' : data === null ? 'null' : typeof data), docPath, '');
-    // el: the value is an element of a list (only there a list is refused). field: its path, or '' once inside a list, where the SDK names none.
-    const walk = (v, field, el, top) => {
-      if (v === undefined) throw invalidData(fn, 'Unsupported field value: undefined', docPath, field);
-      if (v === null || typeof v === 'string' || typeof v === 'boolean') return;
-      if (typeof v === 'number') return;   // NaN and Infinity are stored as they are
-      if (typeof v === 'function') throw invalidData(fn, 'Unsupported field value: a function', docPath, field);
-      if (typeof v === 'symbol' || typeof v === 'bigint') throw invalidData(fn, 'Unsupported field value: ' + String(typeof v), docPath, field);
-      if (v === SERVER_TS) { if (el || !field) throw invalidData(fn, 'FieldValue.serverTimestamp() is not currently supported inside arrays', docPath, field); return; }
-      if (v === DELETE) { if (kind === 'set') throw invalidData(fn, 'FieldValue.delete() cannot be used with set() unless you pass {merge:true}', docPath, field); if (!top) throw invalidData(fn, 'FieldValue.delete() can only appear at the top level of your update data', docPath, field); return; }
-      if (isArr(v)) { if (el || !field) throw invalidData(fn, 'FieldValue.' + (v.__au ? 'arrayUnion' : 'arrayRemove') + '() is not currently supported inside arrays', docPath, field); (v.__au || v.__ar).forEach(x => walk(x, '', true, false)); return; }
+    let fn = fn0;
+    if (data === null || typeof data !== 'object' || Array.isArray(data) || data instanceof Timestamp || data instanceof Date) throw invalidData(fn, 'Data must be an object, but it was: ' + (Array.isArray(data) ? 'an array' : data === null ? 'null' : typeof data === 'object' ? 'a custom ' + data.constructor.name + ' object' : typeof data === 'string' ? JSON.stringify(data) : String(data)), docPath, null);
+    // a name of a field: not empty, not __like_this__. The message carries the path including that name.
+    const child = (name, path) => { const c = path ? path.concat([name]) : null; if (name.length === 0) throw invalidData(fn, 'Document fields must not be empty', docPath, c); if (/^__.*__$/.test(name)) throw invalidData(fn, 'Document fields cannot begin and end with "__"', docPath, c); return c; };
+    // el: the value is an element of a list (only there a list is refused). path: null once inside a list.
+    const walk = (v, path, el, top) => {
+      if (v === undefined) throw invalidData(fn, 'Unsupported field value: undefined', docPath, path);
+      if (v === null || typeof v === 'string' || typeof v === 'boolean' || typeof v === 'number') return;   // NaN and Infinity are stored as they are
+      if (typeof v === 'function') throw invalidData(fn, 'Unsupported field value: a function', docPath, path);
+      if (typeof v === 'symbol' || typeof v === 'bigint') throw invalidData(fn, 'Unsupported field value: ' + String(typeof v), docPath, path);
+      if (v === SERVER_TS) { if (el || !path) throw invalidData(fn, 'FieldValue.serverTimestamp() is not currently supported inside arrays', docPath, path); return; }
+      if (v === DELETE) { if (el || !path) throw invalidData(fn, 'FieldValue.delete() is not currently supported inside arrays', docPath, path); if (kind === 'set') throw invalidData(fn, 'FieldValue.delete() cannot be used with set() unless you pass {merge:true}', docPath, path); if (kind === 'update' && !top) throw invalidData(fn, 'FieldValue.delete() can only appear at the top level of your update data', docPath, path); return; }   // in a merge it may sit at any depth
+      if (isArr(v)) { const name = 'FieldValue.' + (v.__au ? 'arrayUnion' : 'arrayRemove'); if (el || !path) throw invalidData(fn, name + '() is not currently supported inside arrays', docPath, path); const outer = fn; fn = name; try { (v.__au || v.__ar).forEach(x => walk(x, null, true, false)); } finally { fn = outer; } return; }   // what is wrong inside it is reported under its own name
       if (v instanceof Timestamp || v instanceof Date) return;
-      if (Array.isArray(v)) { if (el) throw invalidData(fn, 'Nested arrays are not supported', docPath, field); v.forEach(x => walk(x, '', true, false)); return; }
+      if (Array.isArray(v)) { if (el) throw invalidData(fn, 'Nested arrays are not supported', docPath, path); v.forEach(x => walk(x, null, true, false)); return; }
       const proto = Object.getPrototypeOf(v);
-      if (proto !== Object.prototype && proto !== null) throw invalidData(fn, 'Unsupported field value: a custom ' + ((v.constructor && v.constructor.name) || 'Object') + ' object', docPath, field);
+      if (proto !== Object.prototype && proto !== null) throw invalidData(fn, 'Unsupported field value: a custom ' + ((v.constructor && v.constructor.name) || 'Object') + ' object', docPath, path);
       // a map: its values are fields again, also when the map itself sits in a list (a list of maps that hold lists is fine)
-      Object.keys(v).forEach(k => { if (k === '') throw invalidData(fn, 'Document fields must not be empty', docPath, field); walk(v[k], el || !field ? '' : field + '.' + k, false, false); });
+      Object.keys(v).forEach(k => walk(v[k], child(k, path), false, false));
     };
-    Object.keys(data).forEach(k => { if (k === '') throw invalidData(fn, 'Document fields must not be empty', docPath, ''); walk(data[k], k, false, true); });
+    Object.keys(data).forEach(k => {
+      if (kind !== 'update') { walk(data[k], child(k, []), false, true); return; }
+      // update(): a key is a path. The SDK reads "a.b" as field b inside a; this stand-in keeps keys as they are, so it refuses dots instead of storing something else than Firestore would.
+      if (/[~*\/\[\]]/.test(k)) throw invalidData(fn, 'Invalid field path (' + k + "). Paths must not contain '~', '*', '/', '[', or ']'", docPath, null);
+      const parts = k.split('.'); if (parts.some(x => x.length === 0)) throw invalidData(fn, 'Invalid field path (' + k + "). Paths must not be empty, begin with '.', end with '.', or contain '..'", docPath, null);
+      if (parts.some(x => /^__.*__$/.test(x))) throw invalidData(fn, 'Document fields cannot begin and end with "__"', docPath, parts);
+      if (parts.length > 1) { const e = new Error('The stand-in does not model dotted paths in update() ("' + k + '" in ' + docPath + '): Firestore would write a nested field. Teach fakefirebase.js first.'); e.code = 'fake-unsupported'; throw e; }
+      walk(data[k], parts, false, true);
+    });
   }
   function resolveTs(data, now) { const o = {}; for (const k of Object.keys(data)) { const v = data[k]; o[k] = v === SERVER_TS ? new Timestamp(now) : v; } return o; }
   function snapDoc(path, data) {
