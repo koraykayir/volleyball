@@ -186,3 +186,76 @@ request that is still to decide.
 - **Real phones.** How the two boxes sit under a thumb can only be judged on a phone. A preview of this build is
   there for that before anything goes live.
 - Real Google sign-in and the QR library from the CDN are outside the sandbox, as before.
+
+---
+
+# Build v33 (28 November 2026): saving teams
+
+**What happened.** On the day of a session Koray tapped "Save teams" and the page answered "Function
+WriteBatch.update() called with invalid data. Nested arrays are not supported (found in document
+sessions/2026-11-28)". Nothing was written.
+
+**Why.** The page keeps teams as a list of lists of names and sent that to the database as it was. Firestore
+stores no list directly inside a list, and the SDK refuses such data at the call, before anything is sent. That
+has been so in every build since the page moved to Firebase. Generating, editing, sharing and exporting all work
+from the draft on the organizer's device, which is why nothing looked wrong until the saved result was needed.
+
+**Why no suite saw it.** Every suite runs against a stand-in for Firebase. The stand-in enforced the security
+rules but took data of any shape. The earlier reports name the security rules as the part only Google's servers
+can prove. The SDK's own checks on the data were not on that list, and they should have been tested here.
+
+## What changed
+
+- **The page.** At the edge of the Firebase backend, teams are stored as a list of maps, each with its players
+  (`{ teams: [{ p: [names] }, …], b, c }`), and read back into the form the page works with. How teams are made,
+  edited, shown and exported is untouched. A save that fails no longer shows "Already saved" next to the error.
+- **The stand-in.** It now refuses, at the call and in the SDK's words, what the SDK refuses: a list inside a
+  list, `undefined`, values that are not plain data, `serverTimestamp()` inside a list, `delete()` in the wrong
+  place. What a suite seeds is checked the same way, so a suite cannot start from data the database could not hold.
+- **Compared with the real SDK.** `firebase` 10.12.2 from npm, the version the page loads, used offline (a batch
+  checks its data without sending anything). It refuses the old form with the exact message from the live page and
+  accepts the new one. On 22 kinds of data, valid and invalid, the stand-in and the SDK give the same verdict in
+  the same words, except for how an empty field name is printed.
+
+## What the stricter stand-in found
+
+All suites were run again on it. **Apart from the save of teams, no write of the page was refused.** Three suites
+had to change, because they seeded or expected stored teams in the old form, which the database could never have
+held:
+
+- run26 and run28 seed their played sessions with teams in the stored form.
+- run33 reads what is stored in the new form. Its check that a page of an older build shows the saved teams was
+  turned around: such a page keeps working and shows no teams until it has reloaded.
+
+## Result
+
+**38 suites, 1,399 checks, 0 failures** (run36 is new with 26 checks; run30 has two more, run14final one more).
+
+In the complete run one check of run14final failed on its own expectation: it still looked for the heading "Version 2.3
+(build v32)" in the guide, which now reads "builds v32 and v33". The expectation was corrected, and run14final and
+run30 were run again on the same page.
+
+## run36: saving teams on a database as strict as Firestore
+
+- **The stand-in's own checks** (7): the old form is refused in the words Koray saw; the new form and deeper
+  mixes of maps and lists are accepted; the other refusals carry the SDK's wording; seeds are checked; the checks
+  can be switched off on purpose.
+- **Build v32, reproduced** (2): "Generate teams" works, "Save teams" is refused with the message from the live
+  page, nothing is written, players see no teams, and the draft is still there to share.
+- **This build** (14): generate, preview, save: no red box, "Teams saved", the button reads "Saved". The session
+  holds the teams as a list of maps in the order of the editor, with bench and courts, and no list inside a list
+  anywhere in the document. The save is logged. A player sees the final roster. Two players swapped by hand and
+  saved again: stored teams and the player's page follow. A device of the organizer without the draft opens the
+  saved teams from the database, and they count as saved there. A draft that was not saved yet is saved by "Mark
+  as played". Previous sessions shows the teams, for the organizer and for a player, also those of a session
+  seeded in the stored form. "Edit teams" of a played session saves in the same form. "Reopen this session"
+  brings the teams back as the final roster. At the end no document of the database holds a list inside a list.
+- **A save that fails for another reason** (2): a red box says so, nothing claims "Already saved" or "Teams
+  saved", nothing is stored, and the next tap saves.
+- **A phone still on build v32** (1) while teams are saved the new way: keeps working, shows no teams until it
+  reloads, no error.
+
+## Not covered by automation
+
+The real database is still only reached by the live page. The proof on the real system is "Save teams" there:
+"Teams saved", and the final roster on a player's phone.

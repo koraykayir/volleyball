@@ -13,6 +13,35 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
   function afterOf(ops) { const after = new Map(store); ops.forEach(op => { const cur = after.get(op.path); if (op.type === 'delete') { after.delete(op.path); return; } const data = {}; for (const k of Object.keys(op.data)) if (op.data[k] !== DELETE) data[k] = op.data[k]; const next = op.type === 'set' && !op.merge ? data : Object.assign({}, cur || {}, data); for (const k of Object.keys(op.data)) if (op.data[k] === DELETE) delete next[k]; after.set(op.path, next); }); return after; }
   const clone = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o, (k, v) => v instanceof Timestamp ? { __tsv: v.ms, __ns: v.nanoseconds } : v), (k, v) => v && typeof v === 'object' && '__tsv' in v ? new Timestamp(v.__tsv, v.__ns) : v);
   const pendingPaths = new Set();
+  // What the real SDK refuses in the data of a write, at the call itself (set() / update() throw, nothing is sent):
+  // undefined, a list directly inside a list, things that are not plain data, serverTimestamp() inside a list, delete()
+  // anywhere but the top level of an update or a merge. The wording is the SDK's, so the page shows what it would show
+  // live. Why this is here: up to build v32 the teams were stored as a list of lists. The stand-in took that, Firestore
+  // does not ("Nested arrays are not supported"), so saving teams failed on the real database only (found 28 Nov 2026).
+  // A suite can switch the checks off with window.__fakeLoose = true, to stand in for the old behaviour.
+  function invalidData(fn, why, docPath, field) { const e = new Error('Function ' + fn + '() called with invalid data. ' + why + ' (found' + (field ? ' in field ' + field : '') + ' in document ' + docPath + ')'); e.code = 'invalid-argument'; e.name = 'FirebaseError'; return e; }
+  function checkData(fn, docPath, data, kind) {
+    if (window.__fakeLoose) return;
+    if (data === null || typeof data !== 'object' || Array.isArray(data) || data instanceof Timestamp) throw invalidData(fn, 'Data must be an object, but it was: ' + (Array.isArray(data) ? 'an array' : data === null ? 'null' : typeof data), docPath, '');
+    // el: the value is an element of a list (only there a list is refused). field: its path, or '' once inside a list, where the SDK names none.
+    const walk = (v, field, el, top) => {
+      if (v === undefined) throw invalidData(fn, 'Unsupported field value: undefined', docPath, field);
+      if (v === null || typeof v === 'string' || typeof v === 'boolean') return;
+      if (typeof v === 'number') return;   // NaN and Infinity are stored as they are
+      if (typeof v === 'function') throw invalidData(fn, 'Unsupported field value: a function', docPath, field);
+      if (typeof v === 'symbol' || typeof v === 'bigint') throw invalidData(fn, 'Unsupported field value: ' + String(typeof v), docPath, field);
+      if (v === SERVER_TS) { if (el || !field) throw invalidData(fn, 'FieldValue.serverTimestamp() is not currently supported inside arrays', docPath, field); return; }
+      if (v === DELETE) { if (kind === 'set') throw invalidData(fn, 'FieldValue.delete() cannot be used with set() unless you pass {merge:true}', docPath, field); if (!top) throw invalidData(fn, 'FieldValue.delete() can only appear at the top level of your update data', docPath, field); return; }
+      if (isArr(v)) { if (el || !field) throw invalidData(fn, 'FieldValue.' + (v.__au ? 'arrayUnion' : 'arrayRemove') + '() is not currently supported inside arrays', docPath, field); (v.__au || v.__ar).forEach(x => walk(x, '', true, false)); return; }
+      if (v instanceof Timestamp || v instanceof Date) return;
+      if (Array.isArray(v)) { if (el) throw invalidData(fn, 'Nested arrays are not supported', docPath, field); v.forEach(x => walk(x, '', true, false)); return; }
+      const proto = Object.getPrototypeOf(v);
+      if (proto !== Object.prototype && proto !== null) throw invalidData(fn, 'Unsupported field value: a custom ' + ((v.constructor && v.constructor.name) || 'Object') + ' object', docPath, field);
+      // a map: its values are fields again, also when the map itself sits in a list (a list of maps that hold lists is fine)
+      Object.keys(v).forEach(k => { if (k === '') throw invalidData(fn, 'Document fields must not be empty', docPath, field); walk(v[k], el || !field ? '' : field + '.' + k, false, false); });
+    };
+    Object.keys(data).forEach(k => { if (k === '') throw invalidData(fn, 'Document fields must not be empty', docPath, ''); walk(data[k], k, false, true); });
+  }
   function resolveTs(data, now) { const o = {}; for (const k of Object.keys(data)) { const v = data[k]; o[k] = v === SERVER_TS ? new Timestamp(now) : v; } return o; }
   function snapDoc(path, data) {
     const id = path.split('/').pop();
@@ -82,8 +111,8 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
     return {
       id, path,
       collection: sub => colRef(path + '/' + sub),
-      set: (data, opts) => apply([{ type: 'set', path, data, merge: !!(opts && opts.merge) }]),
-      update: data => store.has(path) ? apply([{ type: 'update', path, data }]) : Promise.reject(Object.assign(new Error('No document to update'), { code: 'not-found' })),
+      set: (data, opts) => { checkData('DocumentReference.set', path, data, opts && opts.merge ? 'merge' : 'set'); return apply([{ type: 'set', path, data, merge: !!(opts && opts.merge) }]); },
+      update: data => { checkData('DocumentReference.update', path, data, 'update'); return store.has(path) ? apply([{ type: 'update', path, data }]) : Promise.reject(Object.assign(new Error('No document to update'), { code: 'not-found' })); },
       delete: () => apply([{ type: 'delete', path }]),
       get: () => { if (rules && rules.get) { let ok = false; try { ok = rules.get(path, currentUser, store); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([['get ' + path]]); return denied(); } } return Promise.resolve(snapDoc(path, store.get(path))); },
       onSnapshot(a, b, c) { const next = typeof a === 'function' ? a : b; const onErr = typeof a === 'function' ? b : c; if (rules && rules.get) { let ok = false; try { ok = rules.get(path, currentUser, store); } catch (e) { ok = false; } if (!ok) { window.__fake.denials = (window.__fake.denials || []).concat([['listen ' + path]]); setTimeout(() => onErr && onErr(Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' })), 5); return () => {}; } } const l = () => next(snapDoc(path, store.get(path))); listeners.add(l); setTimeout(l, FIRST_MS); return () => listeners.delete(l); }
@@ -105,7 +134,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
     };
   }
   function colRef(path) { const q = query(path, []); return Object.assign(q, { path, doc: id => docRef(path + '/' + (id || ('auto' + (++autoId) + Math.random().toString(36).slice(2, 7)))) }); }
-  const db = { collection: colRef, batch() { const ops = []; return { set(ref, data, opts) { ops.push({ type: 'set', path: ref.path, data, merge: !!(opts && opts.merge) }); }, update(ref, data) { ops.push({ type: 'update', path: ref.path, data }); }, delete(ref) { ops.push({ type: 'delete', path: ref.path }); }, commit: () => apply(ops) }; } };
+  const db = { collection: colRef, batch() { const ops = []; return { set(ref, data, opts) { checkData('WriteBatch.set', ref.path, data, opts && opts.merge ? 'merge' : 'set'); ops.push({ type: 'set', path: ref.path, data, merge: !!(opts && opts.merge) }); }, update(ref, data) { checkData('WriteBatch.update', ref.path, data, 'update'); ops.push({ type: 'update', path: ref.path, data }); }, delete(ref) { ops.push({ type: 'delete', path: ref.path }); }, commit: () => apply(ops) }; } };
   // ---- auth
   const authListeners = new Set(); let currentUser = null; let nextGoogleEmail = 'organizer@example.com'; let nextGoogleName = 'Organizer Person';
   const accounts = {}; let uidSeq = 0; let disabled = {};
@@ -148,7 +177,7 @@ if (window.top !== window) { /* frames (the map embed) don't get the stand-in */
   window.firebase = { apps: [], initializeApp(c) { this.apps.push({ options: c }); window.__fbConfig = c; return this.apps[0]; }, app() { return this.apps[0]; }, firestore: firestoreFn, auth: authFn };
   window.__fake = {
     store, notify, Timestamp,
-    seed(path, data) { store.set(path, data); notify(); },
+    seed(path, data) { checkData('seed', path, data, 'set'); store.set(path, data); notify(); },   // a suite can only seed what Firestore could hold
     failNext(code) { failNext = Object.assign(new Error(code), { code }); },
     setGoogleEmail(e, n) { nextGoogleEmail = e; if (n) nextGoogleName = n; }, disable(k, v) { disabled[k] = v; }, setLatency(ms) { latency = ms; },
     setRules(r) { rules = r; }, isServerTs: v => v === SERVER_TS, isDelete: v => v === DELETE, get user() { return currentUser; },

@@ -371,10 +371,12 @@ const openEditor = async page => { await page.click('[data-act="org-open"]'); aw
     check('a player from "Not in the roster" (Zed) leaves while being dragged onto a team: the drop does nothing, he is not put into a team he is no longer there for', mid3.on && mid3.gone && mid3.over === 'team:0' && J(T2) === J(T) && !(await pool(org)).includes(K('uZed')) && org.__errs.length === 0, [mid3, T2, org.__errs]);
     // save what was dragged
     await org.click('[data-act="roster-preview"]'); await sleep(250); const N = await org.evaluate(() => [...document.querySelectorAll('.court .team')].map(t => [...t.querySelectorAll('.chip')].map(c => c.textContent.trim()))); await org.click('[data-act="roster-save"]'); await sleep(600);
-    const saved = await org.evaluate(([id]) => { const r = window.__fake.store.get('sessions/' + id).roster; return r ? r.t : null; }, [sid]);
+    // (teams are stored as a list of maps, each with its players: Firestore takes no list directly inside a list; build v33)
+    const saved = await org.evaluate(([id]) => { const r = window.__fake.store.get('sessions/' + id).roster; return r && Array.isArray(r.teams) ? r.teams.map(x => x.p) : null; }, [sid]);
     check('saving writes the teams as they were dragged; the rules of the database accept it', Array.isArray(saved) && J(saved) === J(N) && N.flat().length >= 6, [saved, N]);
     const seen = await zed.evaluate(() => ({ ver: (document.body.textContent.match(/\(v\d+\)/) || [''])[0], teams: [...document.querySelectorAll('.court .team')].map(t => [...t.querySelectorAll('.chip')].map(c => c.textContent.trim())) }));
-    check('a page of the build that is live today ' + seen.ver + ', open next to it, shows exactly these teams (what is saved has the same form as before)', hasOld && seen.ver === '(v29)' && J(seen.teams) === J(N), seen);
+    const here = await org.evaluate(() => { const s = [...document.querySelectorAll('section')].find(x => { const h = x.querySelector(':scope > h2.sec'); return h && /^Final roster/.test(h.textContent.trim()); }); return s ? [...s.querySelectorAll('.court .team')].map(t => [...t.querySelectorAll('.chip')].map(c => c.textContent.trim())) : []; });
+    check('the final roster on the page shows exactly these teams. A page of an older build ' + seen.ver + ', open next to it, keeps working and shows no teams until it reloads: teams are stored in a new shape since build v33 (the old one was never accepted by Firestore)', hasOld && seen.ver === '(v29)' && J(here) === J(N) && seen.teams.length === 0, [here, seen]);
     check('no page errors (Firebase stand-in)', org.__errs.length === 0 && zed.__errs.length === 0, [org.__errs, zed.__errs]);
     await ctx.close();
   }

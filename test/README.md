@@ -4,6 +4,8 @@ Automated suites for the sign-up page. They run in Chromium (Playwright) against
 stand-in for the Firebase SDK (`fakefirebase.js`) that enforces a JavaScript port of `firestore.rules`
 (`fakerules.js`: rule generations v19, v20, v21, v27, v28 and v32; 10 look-ups per write and 20 per batch, like Firestore).
 
+Since build v33 the stand-in also refuses, at the call and in the SDK's words, the data the real SDK refuses: a list directly inside a list ("Nested arrays are not supported"), `undefined`, values that are not plain data, `serverTimestamp()` inside a list, `delete()` outside the top level of an update or a merge. That includes what a suite seeds. Before, the stand-in took any shape, and teams stored as a list of lists passed every suite while the real database refused them. The wording and the verdicts were compared with the real SDK (`firebase` 10.12.2 from npm, offline: `set()` / `update()` on a batch check the data without sending anything).
+
 These files are kept as they were run. They expect this layout (paths are written out in the suites):
 
 | Path | What |
@@ -14,6 +16,7 @@ These files are kept as they were run. They expect this layout (paths are writte
 | `/home/claude/fbwork/v12/index.v29.html` | build v29 (version 2.1), the page that was live before 2.2: `git show 5f5d73c:demo/index.html` |
 | `/home/claude/fbwork/v12/index.v30.html` | build v30 (version 2.2), the page that was live before build v31: `git show a83eea3:demo/index.html` |
 | `/home/claude/fbwork/v12/index.v31.html` | build v31 (version 2.2), the page that was live before 2.3: `git show be567d9:demo/index.html` |
+| `/home/claude/fbwork/v12/index.v32.html` | build v32 (version 2.3), the page that was live when the save of teams was found broken: `git show eefdb8b:demo/index.html` |
 | `/home/claude/fbwork/test/` | this folder, plus `v19-demo.html` (`git show 46d6263:demo/index.html`) and `v20-demo.html` (`git show 9eb0e8a:demo/index.html`) |
 | `/home/claude/fbwork/i18n/` | the folder `i18n/` of this folder (translation tooling, see below) |
 | `/home/claude/fbwork/build.py` | `build.py` of this folder |
@@ -42,6 +45,7 @@ and can answer slowly (`window.__fakeFirstSnapMs`, used by run26 to look at the 
 | run33 | drag and drop in the roster editor: mouse (swap, move to a team, take out, bring in, drops that do nothing, Esc, a missed mouse-up, the wheel, the page keeps its place), a finger through the browser's touch pipeline (press and hold, a swipe still scrolls, slow tap, a second finger, the system taking the touch), edges that scroll, Turkish, 320 px, changes that arrive during a drag, rules between players, saving, a v29 page next to it |
 | run34 | organizers and the level range of a session: an organizer outside the range (or without a level) gets the usual join card and joins; players are held back as before, also by the rules; list, bench and opening time count for organizers like for everyone; rejoin at the back; Turkish; a v30 page next to it; the demo organizer |
 | run35 | cash face to face: a player asks ("I will pay cash face to face") and takes it back; an organizer approves, declines, or sets and clears the mark with the box in the list; one box at a time in a row (cash hides paid and the other way round); what the rules refuse a player; "Generate roster" takes paid and approved cash, nobody else, also for a played session; adding by hand; reminders and Payments; "Mark everyone paid"; many requests approved in batches; leaving and joining again; the summary of a played session, Previous sessions and reopening; activity log; Turkish; 320 px; a v31 page next to it; the new page with the rules of 2.2; the demo page |
+| run36 | saving teams on a database that is as strict as Firestore: the stand-in's own checks against the SDK's wording; build v32 reproduces the refusal ("Nested arrays are not supported"); this build stores teams as a list of maps and reads them back: generate, save, a player's page, edit and save again, a device without the draft, a draft saved by "Mark as played", Previous sessions, teams of a played session, reopen; a save that fails does not say "Already saved"; a v32 page next to the new shape |
 | monkey | random walks through the demo page as organizer and as player (the cash boxes and buttons are among what gets tapped; the marks stay well-formed); a third walk stays in the roster editor and drags players at random (mouse and finger; dropped, called off, left hanging) |
 | run3final, run14final, explore | roster algorithm, organizer guide, layout and page weight |
 

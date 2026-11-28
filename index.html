@@ -1310,6 +1310,7 @@ function suggestCourts(cap) {
    config/app            { title, organizer, pageUrl, currentSessionId }
    sessions/{id}         { date, time, place, venueType, formats, capacity, benchCap|null, price, note, opensAt, opensAtTs, startsAtTs, duration,
                            status: 'open'|'played', playedAt, roster: {t, b, c}|null, summary: {attendees}|null, createdAt }
+                           (roster in Firestore: {teams: [{p: [names]}, …], b, c}; the Firebase backend converts both ways)
                            (before v13: courts, format, courtsList instead of capacity; roster without c)
    signups/{auto}        { sessionId, name, uid, createdAt, status: 'active'|'leaving'|'left'|'removed', paid, noshow, guestOf, addedBy: 'self'|'organizer',
                            leaveRequestedAt, leaveDeclinedAt, leftAt }      'leaving' = asked to leave, waiting for an organizer
@@ -1573,7 +1574,7 @@ function parsePairs(ctx) {
 }
 /* ================= backends ================= */
 const FB_VERSION = '10.12.2';
-const APP_VERSION = 'v32'; // build tag for the self-update check
+const APP_VERSION = 'v33'; // build tag for the self-update check
 const APP_LABEL = '2.3'; // what people see
 const APP_SHOWN = APP_LABEL + ' (' + APP_VERSION + ')'; // in the status bar, so a new build is recognisable at a glance
 // Key of a name claim (names/{key}), stored in the profile as nameKey: lowercase and accent-insensitive, so
@@ -1629,7 +1630,12 @@ function firebaseBackend(conf) {
   const readFail = e => { d.status = 'error'; d.error = lazyText(() => fbExplain(e, 'read')); emit(); };
   const opensTs = s => { const t = s ? new Date(s) : null; return t && !isNaN(t) ? firebase.firestore.Timestamp.fromDate(t) : null; };
   const startsTs = (date, time) => { if (!date) return null; const t = new Date(date + 'T' + (time || '12:00')); return isNaN(t) ? null : firebase.firestore.Timestamp.fromDate(t); };
-  const withTs = f => { const o = Object.assign({}, f); if ('opensAt' in o) o.opensAtTs = opensTs(o.opensAt); if ('date' in o || 'time' in o) o.startsAtTs = startsTs(o.date, o.time); return o; };
+  // Teams in the database: Firestore takes no list directly inside a list ("Nested arrays are not supported"), so the list of
+  // teams becomes a list of maps, each with its players: { teams: [{ p: [names] }, …], b, c }. Up to build v32 the page sent its
+  // own shape ({ t: [[names], …] }) and the real database refused every save of teams (found 28 Nov 2026).
+  const rosterOut = r => (r && Array.isArray(r.t) ? Object.assign({ teams: r.t.map(t => ({ p: (Array.isArray(t) ? t : []).map(String) })), b: (Array.isArray(r.b) ? r.b : []).map(String) }, Array.isArray(r.c) ? { c: r.c.map(String) } : null) : null);
+  const rosterIn = r => (r && Array.isArray(r.teams) ? Object.assign({ t: r.teams.map(x => (x && Array.isArray(x.p) ? x.p.map(String) : [])), b: Array.isArray(r.b) ? r.b.map(String) : [] }, Array.isArray(r.c) ? { c: r.c } : null) : null);
+  const withTs = f => { const o = Object.assign({}, f); if ('opensAt' in o) o.opensAtTs = opensTs(o.opensAt); if ('date' in o || 'time' in o) o.startsAtTs = startsTs(o.date, o.time); if ('roster' in o) o.roster = rosterOut(o.roster); return o; };
   // Activity log: one entry per change, written in the same batch as the change itself.
   const whoName = () => (d.profile && d.profile.name) || (auth.currentUser && auth.currentUser.displayName) || '';
   const addLog = (b, e) => { const u = auth.currentUser; if (!u || !e) return; b.set(fs.collection('log').doc(), { sessionId: e.sessionId || '', type: e.type, name: e.name || '', uid: e.uid || '', key: e.key || '', detail: e.detail || '', by: u.uid, byName: e.byName || whoName(), at: TS() }); };
@@ -1743,7 +1749,7 @@ function firebaseBackend(conf) {
       fs = firebase.firestore(); auth = firebase.auth();
       fs.collection('config').doc('app').onSnapshot(s => { d.config = s.exists ? (s.data() || {}) : {}; d.configLoaded = true; resubSignups(); emit(); }, readFail);
       fs.collection('sessions').onSnapshot({ includeMetadataChanges: true }, snap => {
-        d.sessions = snap.docs.map(x => { const v = x.data({ serverTimestamps: 'estimate' }) || {}; const o = Object.assign({}, v, { id: x.id, createdAt: ms(v.createdAt), playedAt: ms(v.playedAt), opensAtMs: ms(v.opensAtTs) || 0, startsAtMs: ms(v.startsAtTs) || 0 }); delete o.opensAtTs; delete o.startsAtTs; return o; });
+        d.sessions = snap.docs.map(x => { const v = x.data({ serverTimestamps: 'estimate' }) || {}; const o = Object.assign({}, v, { id: x.id, roster: rosterIn(v.roster), createdAt: ms(v.createdAt), playedAt: ms(v.playedAt), opensAtMs: ms(v.opensAtTs) || 0, startsAtMs: ms(v.startsAtTs) || 0 }); delete o.opensAtTs; delete o.startsAtTs; return o; });
         d.sessionsLoaded = true; d.status = snap.metadata.fromCache ? 'offline' : 'live'; d.error = ''; resubSignups(); emit();
       }, readFail);
       auth.onAuthStateChanged(u => { setUser(u); });
@@ -2469,7 +2475,7 @@ function rosterSaved(ctx, teams) { const cur = ctx.roster; if (!cur) return fals
 async function ensureRosterSaved(ctx) {
   const teams = draftFor(ctx); if (!ctx || !teams || !teams.some(t => t.length)) return false;
   if (rosterSaved(ctx, teams)) return false;
-  const p = rosterPayload(ctx, teams); const ok = await run(() => B.updateSession(ctx.id, { roster: { t: p.t, b: p.b, c: p.c } }, { type: 'roster', sessionId: ctx.id, detail: inEnglish(() => courtsLabel(p.c)) }).then(() => true), 'org'); return !!ok;
+  const p = rosterPayload(ctx, teams); const ok = await run(() => B.updateSession(ctx.id, { roster: { t: p.t, b: p.b, c: p.c } }, { type: 'roster', sessionId: ctx.id, detail: inEnglish(() => courtsLabel(p.c)) }).then(() => true), 'org'); return ok ? true : null;   // true: saved now, false: nothing to save, null: the save failed
 }
 function rosterData(ctx, teams, benchNames, courtsIn) {
   const ev = ctx.ev || {}; const courts = []; const cl = courtsIn || rosterCourtsFor(ctx);
@@ -3710,7 +3716,7 @@ const actions = {
   'roster-remove': () => { const r = U().roster; const ctx = activeCtx(); const d = draftFor(ctx); if (!d || !r.sel || r.sel.t == null) return; d[r.sel.t].splice(r.sel.i, 1); setDraft(ctx, d); r.sel = null; render(); },
   'roster-preview': () => { U().roster.mode = 'preview'; U().roster.sel = null; render(); },
   'roster-edit': () => { U().roster.mode = 'edit'; U().roster.sel = null; render(); },
-  'roster-save': async () => { const ctx = activeCtx(); if (!ctx) return; const did = await ensureRosterSaved(ctx); toast(did ? tt('Teams saved') : tt('Already saved')); },
+  'roster-save': async () => { const ctx = activeCtx(); if (!ctx) return; const did = await ensureRosterSaved(ctx); if (did === null) return; toast(did ? tt('Teams saved') : tt('Already saved')); },
   'export-wa': () => { const ctx = activeCtx(); if (ctx) ensureRosterSaved(ctx); },
   'export-copy': async () => { const d = activeRosterData(); if (!d) return; copyText(rosterText(d)); const ctx = activeCtx(); if (ctx) await ensureRosterSaved(ctx); },
   'copy-final': () => { const vm = S.vm; const r = vm.roster; const ctx = ctxFor(null); if (!ctx || !r || !Array.isArray(r.t)) return; copyText(rosterText(rosterData(ctx, teamsFromNames(ctx, r.t), Array.isArray(r.b) ? r.b : [], rosterCourtsOf(r) || courtList(ctx.ev)))); },
